@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://script.google.com https://*.googleusercontent.com; img-src 'self' data:; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'" />
+  <meta name="theme-color" content="#064E3B" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Aile Bütçesi" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <title>Aile Bütçesi</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <main id="main-content" class="main-content"></main>
+
+    <nav class="bottom-nav" aria-label="Ana Menü">
+      <div class="bottom-nav-grid">
+        <button type="button" data-action="switch-tab" data-tab="cuzdan" id="nav-cuzdan" class="nav-btn">
+          <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+          </svg>
+          <span>Takip</span>
+        </button>
+
+        <button type="button" data-action="switch-tab" data-tab="defter" id="nav-defter" class="nav-btn">
+          <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+          </svg>
+          <span>Defter</span>
+        </button>
+
+        <button type="button" data-action="switch-tab" data-tab="plan" id="nav-plan" class="nav-btn">
+          <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+          </svg>
+          <span>Hedef</span>
+        </button>
+
+        <button type="button" data-action="open-add-modal" class="nav-btn nav-btn-add">
+          <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>Harcama</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <div id="toast-box" class="toast-box hidden" role="status" aria-live="polite">
+    <span id="toast-text"></span>
+    <button type="button" id="toast-undo-btn" data-action="undo-last" class="toast-undo-btn hidden">Geri Al</button>
+  </div>
+
+  <!-- Bağlantı Ayarları Modalı -->
+  <div id="settings-modal" class="modal-backdrop hidden" data-action="close-modal-backdrop" data-modal="settings-modal">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title">Sunucu Bağlantısı</h3>
+          <p class="modal-sub">Apps Script Web App adresi ve güvenlik anahtarı</p>
+        </div>
+        <button type="button" data-action="close-modal" data-modal="settings-modal" class="icon-close-btn" aria-label="Kapat">✕</button>
+      </div>
+
+      <div class="modal-form">
+        <div class="form-group">
+          <label class="form-label" for="settings-url">Apps Script Web App URL (/exec)</label>
+          <input id="settings-url" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/.../exec" class="form-input" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="settings-secret">Güvenlik Anahtarı (Zorunlu)</label>
+          <input id="settings-secret" type="password" autocomplete="new-password" required placeholder="Script Özelliği WEBHOOK_SECRET" class="form-input" />
+        </div>
+
+        <button type="button" data-action="save-settings" class="btn-primary">Bağlantıyı Kaydet ve Bağlan</button>
+        <button type="button" data-action="forget-settings" class="btn-danger-outline">Bağlantıyı Unut</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Yeni Harcama Modalı -->
+  <div id="add-modal" class="modal-backdrop hidden" data-action="close-modal-backdrop" data-modal="add-modal">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title">Yeni Harcama Ekle</h3>
+          <p class="modal-sub">Defter ve haftalık takip anında güncellenir</p>
+        </div>
+        <button type="button" data-action="close-modal" data-modal="add-modal" class="icon-close-btn" aria-label="Kapat">✕</button>
+      </div>
+
+      <div class="modal-form">
+        <div class="form-group">
+          <div class="form-label-row">
+            <label class="form-label" for="add-amount">Tutar (TL)</label>
+            <div class="quick-amount-row">
+              <button type="button" data-action="quick-amount" data-delta="50" class="chip-btn">+50</button>
+              <button type="button" data-action="quick-amount" data-delta="100" class="chip-btn">+100</button>
+              <button type="button" data-action="quick-amount" data-delta="250" class="chip-btn">+250</button>
+              <button type="button" data-action="quick-amount" data-delta="500" class="chip-btn">+500</button>
+            </div>
+          </div>
+          <div class="grid-5-gap-2">
+            <input id="add-amount" type="number" step="0.01" min="0.01" max="100000" placeholder="150,00" class="form-input input-amount col-span-3" />
+            <select id="add-week" aria-label="Hafta Dilimi" class="form-input col-span-2">
+              <option value="W1">1. Hafta (5–11)</option>
+              <option value="W2">2. Hafta (12–18)</option>
+              <option value="W3">3. Hafta (19–25)</option>
+              <option value="W4">4. Hafta (26–4)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <span class="form-label">Kategori Seç</span>
+          <div id="add-category-grid" class="cat-select-grid"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="add-merchant">İş Yeri / Açıklama</label>
+          <input id="add-merchant" type="text" maxlength="120" placeholder="Örn: MARKET ALIŞVERİŞİ" class="form-input" />
+        </div>
+
+        <button type="button" data-action="submit-expense" class="btn-primary">Deftere Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Harcama Düzenleme Modalı -->
+  <div id="edit-modal" class="modal-backdrop hidden" data-action="close-modal-backdrop" data-modal="edit-modal">
+    <div class="modal-sheet modal-sheet-scroll">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <div class="min-w-0">
+          <h3 id="edit-modal-merchant" class="modal-title truncate">İş Yeri</h3>
+          <p id="edit-modal-sub" class="modal-sub">Kategori güncelleme veya silme</p>
+        </div>
+        <button type="button" data-action="close-modal" data-modal="edit-modal" class="icon-close-btn" aria-label="Kapat">✕</button>
+      </div>
+
+      <div class="modal-form">
+        <div class="form-group">
+          <span class="form-label">Yeni Kategori</span>
+          <div id="edit-category-options" class="edit-cat-list"></div>
+        </div>
+
+        <label class="checkbox-card">
+          <input id="edit-modal-learn" type="checkbox" />
+          <span>Bu iş yerini bundan sonra otomatik bu kategoriye ata</span>
+        </label>
+
+        <button type="button" data-action="save-edited-category" class="btn-dark">Kategoriyi Kaydet</button>
+
+        <div class="divider-top">
+          <button id="edit-modal-delete-btn" type="button" data-action="request-delete-expense" class="btn-danger-soft">
+            Bu Harcamayı Sil
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
