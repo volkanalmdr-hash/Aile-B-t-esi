@@ -1,0 +1,1779 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#047857" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Aile Bütçesi" />
+  <link id="dynamic-manifest" rel="manifest" href="manifest.json" />
+  <link id="apple-icon-link" rel="apple-touch-icon" href="icon.png" />
+  <link id="favicon-link" rel="icon" type="image/png" href="icon.png" />
+  <title>Aile Bütçesi — Mobil Kokpit</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['DM Sans', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'DM Sans', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            canvas: '#F4F6F9',
+            mintBrand: '#10B981',
+            skyBrand: '#0284C7',
+            amberBrand: '#F59E0B',
+            roseBrand: '#F43F5E',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body {
+      max-width: 100%;
+      overflow-x: clip;
+      font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+      background-color: #F4F6F9;
+      color: #0F172A;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+    }
+    .font-spendee-display {
+      font-family: 'Plus Jakarta Sans', 'DM Sans', system-ui, sans-serif;
+      letter-spacing: -0.028em;
+    }
+    .font-spendee-title {
+      font-family: 'Plus Jakarta Sans', 'DM Sans', system-ui, sans-serif;
+      letter-spacing: -0.02em;
+    }
+    .font-spendee-num {
+      font-family: 'Plus Jakarta Sans', 'DM Sans', system-ui, sans-serif;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.03em;
+    }
+    .font-spendee-kicker {
+      font-family: 'Plus Jakarta Sans', 'DM Sans', system-ui, sans-serif;
+      letter-spacing: 0.04em;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .spendee-card {
+      background: #FFFFFF;
+      border-radius: 24px;
+      border: 1px solid rgba(226, 232, 240, 0.75);
+      box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.04);
+    }
+    .hero-card {
+      background: linear-gradient(145deg, #064E3B 0%, #0F172A 100%);
+      border-radius: 26px;
+      box-shadow: 0 14px 32px -10px rgba(6, 78, 59, 0.35);
+    }
+    @keyframes sheetUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-sheet {
+      animation: sheetUp 0.2s ease-out forwards;
+    }
+    @keyframes tabFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-tab {
+      animation: tabFadeIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-dvh bg-canvas text-slate-800 antialiased selection:bg-emerald-100">
+
+  <!-- Mobil Uygulama Kabuğu -->
+  <div id="app-shell" class="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col bg-canvas">
+    <main id="main-content" class="w-full flex-1 px-3.5 pt-3.5 pb-28"></main>
+
+    <!-- Alt Sabit Gezinme Çubuğu -->
+    <nav class="fixed bottom-0 left-1/2 z-40 w-full max-w-[430px] -translate-x-1/2 border-t border-slate-200/80 bg-white/95 px-2.5 pt-2 pb-[max(0.65rem,env(safe-area-inset-bottom))] backdrop-blur-md">
+      <div class="grid grid-cols-4 items-center gap-1">
+        <button type="button" onclick="switchTab('cuzdan')" id="nav-cuzdan" class="nav-btn flex min-h-[44px] flex-col items-center justify-center rounded-2xl py-1.5 text-[11px] font-semibold transition">
+          <svg class="mb-0.5 h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+          </svg>
+          <span>Cüzdan</span>
+        </button>
+
+        <button type="button" onclick="switchTab('defter')" id="nav-defter" class="nav-btn flex min-h-[44px] flex-col items-center justify-center rounded-2xl py-1.5 text-[11px] font-semibold transition">
+          <svg class="mb-0.5 h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+          </svg>
+          <span>Defter</span>
+        </button>
+
+        <button type="button" onclick="switchTab('plan')" id="nav-plan" class="nav-btn flex min-h-[44px] flex-col items-center justify-center rounded-2xl py-1.5 text-[11px] font-semibold transition">
+          <svg class="mb-0.5 h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+          </svg>
+          <span>Hedef Kağıdı</span>
+        </button>
+
+        <button type="button" onclick="openAddModal()" class="font-spendee-title flex min-h-[44px] flex-col items-center justify-center rounded-2xl bg-emerald-600 py-1.5 text-[11px] font-bold text-white shadow-md shadow-emerald-600/25 transition hover:bg-emerald-700 active:scale-95">
+          <svg class="mb-0.5 h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>Harcama</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Toast Mesaj Kutusu (Geri Al Destekli) -->
+  <div id="toast-box" class="fixed top-5 left-1/2 z-[60] hidden -translate-x-1/2 items-center gap-2.5 rounded-full bg-slate-900/95 px-4 py-2 text-xs font-medium text-white shadow-xl backdrop-blur-md">
+    <span id="toast-text"></span>
+    <button type="button" id="toast-undo-btn" onclick="undoLastExpense()" class="hidden rounded-full bg-emerald-500 px-2.5 py-0.5 text-[11px] font-bold text-white transition hover:bg-emerald-400 active:scale-95">Geri Al</button>
+  </div>
+
+  <!-- Google Sheets Bağlantı Ayarları Modalı -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-end justify-center bg-slate-900/40 backdrop-blur-[2px] sm:items-center" onclick="closeSettingsModal(event)">
+    <div class="animate-sheet w-full max-w-[412px] rounded-t-3xl bg-white p-5 shadow-2xl sm:rounded-3xl" onclick="event.stopPropagation()">
+      <div class="mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-200 sm:hidden"></div>
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-spendee-title text-base font-extrabold text-slate-900">Google Sheets Bağlantısı</h3>
+          <p class="text-xs text-slate-500">Netlify yayınınız için Apps Script Web App URL'si</p>
+        </div>
+        <button type="button" onclick="closeSettingsModal()" class="rounded-full bg-slate-100 p-2 text-slate-500 hover:bg-slate-200" aria-label="Kapat">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form onsubmit="saveApiSettings(event)" class="mt-4 space-y-3">
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-slate-700">Apps Script Web App URL (/exec)</label>
+          <input
+            id="settings-url"
+            type="url"
+            placeholder="https://script.google.com/macros/s/.../exec"
+            class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-medium text-slate-800 focus:border-emerald-500 focus:bg-white focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-slate-700">Güvenlik Anahtarı (İsteğe Bağlı)</label>
+          <input
+            id="settings-secret"
+            type="text"
+            placeholder="Code.gs içindeki WEBHOOK_SECRET (boş bırakılabilir)"
+            class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-medium text-slate-800 focus:border-emerald-500 focus:bg-white focus:outline-none"
+          />
+        </div>
+
+        <button
+          type="submit"
+          class="font-spendee-title w-full rounded-2xl bg-emerald-600 py-3 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700"
+        >
+          Bağlantıyı Kaydet ve Senkronize Et
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Yeni Harcama Modalı -->
+  <div id="add-modal" class="fixed inset-0 z-50 hidden items-end justify-center bg-slate-900/40 backdrop-blur-[2px] sm:items-center" onclick="closeAddModal(event)">
+    <div class="animate-sheet w-full max-w-[412px] rounded-t-3xl bg-white p-5 shadow-2xl sm:rounded-3xl" onclick="event.stopPropagation()">
+      <div class="mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-200 sm:hidden"></div>
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-spendee-title text-base font-extrabold text-slate-900">Yeni Harcama Ekle</h3>
+          <p class="text-xs text-slate-500">Haftalık Özet, Defter ve E-Tablo anında güncellenir</p>
+        </div>
+        <button type="button" onclick="closeAddModal()" class="rounded-full bg-slate-100 p-2 text-slate-500 hover:bg-slate-200" aria-label="Kapat">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form onsubmit="submitNewExpense(event)" class="mt-3.5 space-y-3">
+        <div>
+          <div class="mb-1 flex items-center justify-between">
+            <label class="text-xs font-semibold text-slate-700">Tutar (TL)</label>
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="addQuickAmount(50)" class="font-spendee-num rounded-lg bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700 hover:bg-emerald-100 active:scale-95">+50</button>
+              <button type="button" onclick="addQuickAmount(100)" class="font-spendee-num rounded-lg bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700 hover:bg-emerald-100 active:scale-95">+100</button>
+              <button type="button" onclick="addQuickAmount(250)" class="font-spendee-num rounded-lg bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700 hover:bg-emerald-100 active:scale-95">+250</button>
+              <button type="button" onclick="addQuickAmount(500)" class="font-spendee-num rounded-lg bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700 hover:bg-emerald-100 active:scale-95">+500</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-5 gap-2">
+            <input
+              id="add-amount"
+              type="number"
+              step="0.01"
+              min="0.01"
+              required
+              placeholder="150,00"
+              class="font-spendee-num col-span-3 w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-[20px] font-extrabold text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+            />
+            <select
+              id="add-week"
+              aria-label="Hafta Dilimi"
+              class="col-span-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-semibold text-slate-800 focus:border-emerald-500 focus:bg-white focus:outline-none"
+            >
+              <option value="W1">1. Hafta (5–11)</option>
+              <option value="W2">2. Hafta (12–18)</option>
+              <option value="W3">3. Hafta (19–25)</option>
+              <option value="W4">4. Hafta (26–4)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="mb-1.5 block text-xs font-semibold text-slate-700">Kategori Seç (Tek Dokunuş)</label>
+          <input id="add-category" type="hidden" value="Market ve yemek" />
+          <div id="add-category-grid" class="grid grid-cols-2 gap-1.5"></div>
+        </div>
+
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-slate-700">İş Yeri / Not</label>
+          <input
+            id="add-merchant"
+            type="text"
+            required
+            placeholder="Örn: OZYURT MARKET veya SİMİT SARAYI"
+            class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-medium text-slate-800 focus:border-emerald-500 focus:bg-white focus:outline-none"
+          />
+        </div>
+
+        <button
+          type="submit"
+          class="font-spendee-title w-full min-h-[46px] rounded-2xl bg-emerald-600 py-3 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700 active:scale-[0.99]"
+        >
+          Deftere Kaydet
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Kategori Düzenleme Modalı -->
+  <div id="category-modal" class="fixed inset-0 z-50 hidden items-end justify-center bg-slate-900/40 backdrop-blur-[2px] sm:items-center" onclick="closeCategoryModal(event)">
+    <div class="animate-sheet w-full max-w-[412px] rounded-t-3xl bg-white p-5 shadow-2xl sm:rounded-3xl" onclick="event.stopPropagation()">
+      <div class="mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-200 sm:hidden"></div>
+      <div class="flex items-start justify-between">
+        <div>
+          <h3 id="cat-modal-merchant" class="font-spendee-title text-base font-extrabold text-slate-900">İş Yeri</h3>
+          <p id="cat-modal-sub" class="text-[15px] font-semibold text-slate-500">Yeni kategori seçin</p>
+        </div>
+        <button type="button" onclick="closeCategoryModal()" class="rounded-full bg-slate-100 p-2 text-slate-500 hover:bg-slate-200" aria-label="Kapat">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="cat-modal-options" class="mt-3.5 space-y-1.5"></div>
+
+      <label class="mt-3.5 flex cursor-pointer items-center gap-2 rounded-2xl border border-slate-100 bg-slate-50 p-3 text-xs font-medium text-slate-700">
+        <input id="cat-modal-learn" type="checkbox" class="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+        <span>Bu iş yerini bundan sonra otomatik bu kategoriye ata</span>
+      </label>
+
+      <button
+        type="button"
+        onclick="saveEditedCategory()"
+        class="font-spendee-title mt-3.5 w-full rounded-2xl bg-slate-800 py-3 text-xs font-bold text-white transition hover:bg-slate-900"
+      >
+        Kategoriyi Güncelle
+      </button>
+
+      <div class="mt-2.5 border-t border-slate-100 pt-2.5">
+        <button
+          id="cat-modal-delete-btn"
+          type="button"
+          onclick="requestDeleteExpense()"
+          class="font-spendee-title flex w-full items-center justify-center gap-1.5 rounded-2xl border border-rose-200 bg-rose-50/70 py-2.5 text-xs font-bold text-rose-600 transition hover:bg-rose-100"
+        >
+          <span>🗑️ Bu Harcamayı Sil</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CATEGORY_VISUAL_PRESETS = [
+      { keywords: ['market', 'yemek', 'gıda', 'mutfak'], emoji: '🛒', colorHex: '#10B981', badgeBg: 'bg-emerald-500 text-white' },
+      { keywords: ['meryem', 'harçlık', 'çocuk', 'okul'], emoji: '🎒', colorHex: '#0EA5E9', badgeBg: 'bg-sky-500 text-white' },
+      { keywords: ['online', 'alışveriş', 'eticaret', 'trendyol'], emoji: '🛍️', colorHex: '#8B5CF6', badgeBg: 'bg-violet-500 text-white' },
+      { keywords: ['volkan', 'kişisel', 'spor'], emoji: '🎯', colorHex: '#6366F1', badgeBg: 'bg-indigo-500 text-white' },
+      { keywords: ['kozmetik', 'bakım', 'eczane', 'sağlık'], emoji: '✨', colorHex: '#EC4899', badgeBg: 'bg-pink-500 text-white' },
+      { keywords: ['fırın', 'ulaşım', 'ufak', 'yakıt', 'fatura'], emoji: '🚌', colorHex: '#F59E0B', badgeBg: 'bg-amber-500 text-white' }
+    ];
+
+    const FALLBACK_PALETTE = [
+      { emoji: '🛒', colorHex: '#10B981', badgeBg: 'bg-emerald-500 text-white' },
+      { emoji: '🎒', colorHex: '#0EA5E9', badgeBg: 'bg-sky-500 text-white' },
+      { emoji: '🛍️', colorHex: '#8B5CF6', badgeBg: 'bg-violet-500 text-white' },
+      { emoji: '🎯', colorHex: '#6366F1', badgeBg: 'bg-indigo-500 text-white' },
+      { emoji: '✨', colorHex: '#EC4899', badgeBg: 'bg-pink-500 text-white' },
+      { emoji: '🚌', colorHex: '#F59E0B', badgeBg: 'bg-amber-500 text-white' },
+      { emoji: '💳', colorHex: '#14B8A6', badgeBg: 'bg-teal-500 text-white' },
+      { emoji: '🏠', colorHex: '#F97316', badgeBg: 'bg-orange-500 text-white' }
+    ];
+
+    const DEFAULT_CATEGORIES = [
+      { id: 'market', name: 'Market ve yemek', shortName: 'Market & Yemek', emoji: '🛒', ceiling: 20000, weeklyLimit: 5000, colorHex: '#10B981', badgeBg: 'bg-emerald-500 text-white' },
+      { id: 'meryem', name: 'Meryem harçlık', shortName: 'Meryem', emoji: '🎒', ceiling: 4000, weeklyLimit: 1000, colorHex: '#0EA5E9', badgeBg: 'bg-sky-500 text-white' },
+      { id: 'online', name: 'Online alışveriş', shortName: 'Online', emoji: '🛍️', ceiling: 4500, weeklyLimit: 1125, colorHex: '#8B5CF6', badgeBg: 'bg-violet-500 text-white' },
+      { id: 'volkan', name: 'volkan harçlık', shortName: 'Volkan', emoji: '🎯', ceiling: 5000, weeklyLimit: 1250, colorHex: '#6366F1', badgeBg: 'bg-indigo-500 text-white' },
+      { id: 'kozmetik', name: 'Kozmetik ve kişisel bakım', shortName: 'Kozmetik & Bakım', emoji: '✨', ceiling: 3500, weeklyLimit: 875, colorHex: '#EC4899', badgeBg: 'bg-pink-500 text-white' },
+      { id: 'ufak', name: 'Fırın, ulaşım, sağlık, ufak giderler', shortName: 'Ulaşım & Ufak Giderler', emoji: '🚌', ceiling: 6000, weeklyLimit: 1500, colorHex: '#F59E0B', badgeBg: 'bg-amber-500 text-white' }
+    ];
+
+    function buildShortCategoryTitle(fullName) {
+      const clean = String(fullName || '').trim();
+      const lower = clean.toLowerCase();
+      if (lower === 'market ve yemek') return 'Market & Yemek';
+      if (lower === 'meryem harçlık') return 'Meryem';
+      if (lower === 'online alışveriş') return 'Online';
+      if (lower === 'volkan harçlık') return 'Volkan';
+      if (lower === 'kozmetik ve kişisel bakım') return 'Kozmetik & Bakım';
+      if (lower === 'fırın, ulaşım, sağlık, ufak giderler') return 'Ulaşım & Ufak Giderler';
+      if (clean.length <= 24) return clean;
+      return clean.split(',')[0].slice(0, 24);
+    }
+
+    function resolveVisualStyleForCategory(name, idx) {
+      const lower = String(name || '').toLowerCase();
+      for (let i = 0; i < CATEGORY_VISUAL_PRESETS.length; i++) {
+        const preset = CATEGORY_VISUAL_PRESETS[i];
+        if (preset.keywords.some((kw) => lower.includes(kw))) {
+          return preset;
+        }
+      }
+      return FALLBACK_PALETTE[idx % FALLBACK_PALETTE.length];
+    }
+
+    function hydrateDynamicCategories(rawList) {
+      if (!Array.isArray(rawList) || rawList.length === 0) {
+        return [...DEFAULT_CATEGORIES];
+      }
+      return rawList.map((item, idx) => {
+        const fullName = String(item.name || '').trim();
+        const style = resolveVisualStyleForCategory(fullName, idx);
+        const ceiling = Number(item.ceiling) || 0;
+        const weeklyLimit = Number(item.weeklyLimit) || Math.round(ceiling / 4);
+        return {
+          id: item.id || ('cat-' + idx),
+          name: fullName,
+          shortName: buildShortCategoryTitle(fullName),
+          emoji: style.emoji,
+          ceiling: ceiling,
+          weeklyLimit: weeklyLimit,
+          colorHex: style.colorHex,
+          badgeBg: style.badgeBg
+        };
+      });
+    }
+
+    const PERIODS = {
+      'Kas 2026': {
+        id: 'Kas 2026',
+        label: 'Kas 2026',
+        fullMonthTitle: 'Kasım 2026',
+        rangeText: '5 Kas – 4 Ara 2026',
+        fullRangeText: '5 Kasım – 4 Aralık 2026',
+        stageNote: '5 Kas – 4 Ara · Aktif Dönem · Finansal Özgürlük Planı Başlangıç',
+        flexCeiling: 43000,
+        income: 103250,
+        incomeDetail: 'İş Yeri (69.000 TL) + Emekli (34.250 TL)',
+        fixedExpenses: 48200.00,
+        fixedDetail: 'Kart, Eğitim, Aidat, Fatura',
+        netDiff: 4871.13,
+        netDiffDetail: 'Avans Borcunu Düşüren Nakit (Kasım Kapanış)',
+        closingDebt: 120952.66,
+        openingDebtDetail: '30/11 Ekstre Toplam Borç (Limit: 120.000 TL)',
+        totalExpense: 98378.87,
+        totalExpenseShare: '95,3%',
+        netDiffShare: '4,7%',
+        incomeItems: [
+          { name: 'İş Yeri Maaşı', detail: 'Çetinkaya (5\'i & 20\'si)', amount: 69000.00, share: '66,8%' },
+          { name: 'Emekli Maaşı', detail: 'Garanti Emekli (18\'i)', amount: 34250.00, share: '33,2%' }
+        ],
+        expenseItems: [
+          { name: 'Kredi & Kart Taksitleri (Kasım)', detail: 'Kart ve Dönem Ödemeleri', amount: 27990.00, share: '27,1%' },
+          { name: 'Sabit Giderler', detail: 'Site (5.210) + Fatura (5.000)', amount: 10210.00, share: '9,9%' },
+          { name: 'Eğitim Danışmanlığı', detail: 'Mart 2027\'de Bitecek', amount: 10000.00, share: '9,7%' },
+          { name: 'Esnek Harcama Tavanı', detail: '5\'i-19\'u ve 20\'si-4\'ü', amount: 43000.00, share: '41,6%' },
+          { name: 'Avans Faiz, KKDF & BSMV', detail: '30/11 Kesinleşen Ekstre Faizi', amount: 7178.87, share: '7,0%' }
+        ]
+      },
+      'Ara 2026': {
+        id: 'Ara 2026',
+        label: 'Ara 2026',
+        fullMonthTitle: 'Aralık 2026',
+        rangeText: '5 Ara – 4 Oca 2027',
+        fullRangeText: '5 Aralık – 4 Ocak 2027',
+        stageNote: '5 Ara – 4 Oca · Gelecek Dönem · Finansal Özgürlük Planı 1. Aşama',
+        flexCeiling: 43000,
+        income: 103250,
+        incomeDetail: 'İş Yeri (69.000 TL) + Emekli (34.250 TL)',
+        fixedExpenses: 51507.60,
+        fixedDetail: 'Kart, Epilasyon, Eğitim, Aidat, Fatura',
+        netDiff: 2059.77,
+        netDiffDetail: 'Avans Borcunu Düşüren Nakit (Aralık Tasarrufu)',
+        closingDebt: 118892.89,
+        openingDebtDetail: 'Açılış: 120.953 TL (Limit: 120.000 TL)',
+        totalExpense: 101190.23,
+        totalExpenseShare: '98,0%',
+        netDiffShare: '2,0%',
+        incomeItems: [
+          { name: 'İş Yeri Maaşı', detail: 'Çetinkaya (5\'i & 20\'si)', amount: 69000.00, share: '66,8%' },
+          { name: 'Emekli Maaşı', detail: 'Garanti Emekli (18\'i)', amount: 34250.00, share: '33,2%' }
+        ],
+        expenseItems: [
+          { name: 'Kredi & Kart Taksitleri (Aralık)', detail: 'Kart: 26.898 TL', amount: 26897.60, share: '26,1%' },
+          { name: 'Sabit Giderler', detail: 'Site (5.210) + Fatura (5.000)', amount: 10210.00, share: '9,9%' },
+          { name: 'Epilasyon Taksiti', detail: '1. Taksit (1/5)', amount: 4400.00, share: '4,3%' },
+          { name: 'Eğitim Danışmanlığı', detail: 'Mart 2027\'de Bitecek', amount: 10000.00, share: '9,7%' },
+          { name: 'Esnek Harcama Tavanı', detail: '5\'i-19\'u ve 20\'si-4\'ü', amount: 43000.00, share: '41,6%' },
+          { name: 'Avans Faiz Tahakkuku', detail: 'Garanti KMH (%5,525)', amount: 6682.63, share: '6,5%' }
+        ]
+      },
+      'Oca 2027': {
+        id: 'Oca 2027',
+        label: 'Oca 2027',
+        fullMonthTitle: 'Ocak 2027',
+        rangeText: '5 Oca – 4 Şub 2027',
+        fullRangeText: '5 Ocak – 4 Şubat 2027',
+        stageNote: '5 Oca – 4 Şub · Planlanan Dönem · Finansal Özgürlük Planı 1. Aşama',
+        flexCeiling: 43000,
+        income: 103250,
+        incomeDetail: 'İş Yeri (69.000 TL) + Emekli (34.250 TL)',
+        fixedExpenses: 56931.00,
+        fixedDetail: 'QNB 1. Taksit, Kart, Epilasyon, Eğitim, Sabit',
+        netDiff: 2806.00,
+        netDiffDetail: 'Avans Borcunu Düşüren Nakit (Ocak Tasarrufu)',
+        closingDebt: 116086.89,
+        openingDebtDetail: 'Açılış: 118.893 TL (Limit: 120.000 TL)',
+        totalExpense: 100444.00,
+        totalExpenseShare: '97,3%',
+        netDiffShare: '2,7%',
+        incomeItems: [
+          { name: 'İş Yeri Maaşı', detail: 'Çetinkaya (5\'i & 20\'si)', amount: 69000.00, share: '66,8%' },
+          { name: 'Emekli Maaşı', detail: 'Garanti Emekli (18\'i)', amount: 34250.00, share: '33,2%' }
+        ],
+        expenseItems: [
+          { name: 'Kredi & Kart Taksitleri (Ocak)', detail: 'Kart + QNB 1. Taksit', amount: 32321.00, share: '31,3%' },
+          { name: 'Sabit Giderler', detail: 'Site (5.210) + Fatura (5.000)', amount: 10210.00, share: '9,9%' },
+          { name: 'Epilasyon Taksiti', detail: '2. Taksit (2/5)', amount: 4400.00, share: '4,3%' },
+          { name: 'Eğitim Danışmanlığı', detail: 'Mart 2027\'de Bitecek', amount: 10000.00, share: '9,7%' },
+          { name: 'Esnek Harcama Tavanı', detail: '5\'i-19\'u ve 20\'si-4\'ü', amount: 43000.00, share: '41,6%' },
+          { name: 'Avans Faiz Tahakkuku', detail: 'Garanti KMH (%5,525)', amount: 6513.00, share: '6,3%' }
+        ]
+      },
+      'Şub 2027': {
+        id: 'Şub 2027',
+        label: 'Şub 2027',
+        fullMonthTitle: 'Şubat 2027',
+        rangeText: '5 Şub – 4 Mar 2027',
+        fullRangeText: '5 Şubat – 4 Mart 2027',
+        stageNote: '5 Şub – 4 Mar · %30 Zamlı Maaş & Prim Dönemi',
+        flexCeiling: 43000,
+        income: 144575,
+        incomeDetail: 'İş Yeri + Prim (100.050 TL) + Emekli (44.525 TL)',
+        fixedExpenses: 64123.00,
+        fixedDetail: 'QNB (2. Taksit) + ING (1. Taksit) + Kart + Sabit',
+        netDiff: 31727.00,
+        netDiffDetail: 'Avans Borcunu Hızla Eriten Şubat Fazlası',
+        closingDebt: 84359.89,
+        openingDebtDetail: 'Açılış: 116.087 TL (Limit: 120.000 TL)',
+        totalExpense: 112848.00,
+        totalExpenseShare: '78,1%',
+        netDiffShare: '21,9%',
+        incomeItems: [
+          { name: 'İş Yeri Maaşı + %15 Prim', detail: 'Çetinkaya Zamlı (5\'i & 20\'si)', amount: 100050.00, share: '69,2%' },
+          { name: 'Emekli Maaşı (%30 Zamlı)', detail: 'Garanti Emekli (18\'i)', amount: 44525.00, share: '30,8%' }
+        ],
+        expenseItems: [
+          { name: 'QNB & ING Kredi Taksitleri', detail: 'QNB (5.423) + ING (7.192)', amount: 12615.00, share: '8,7%' },
+          { name: 'Kredi Kartı & Epilasyon', detail: 'Kart (26.898) + Epilasyon (4.400)', amount: 31298.00, share: '21,6%' },
+          { name: 'Sabit & Eğitim Giderleri', detail: 'Aidat, Fatura (10.210) + Eğitim (10.000)', amount: 20210.00, share: '14,0%' },
+          { name: 'Esnek Harcama Tavanı', detail: '50/50 Kuralı Korunuyor', amount: 43000.00, share: '29,7%' },
+          { name: 'Avans Faiz Tahakkuku', detail: 'Garanti KMH (%5,525)', amount: 5725.00, share: '4,0%' }
+        ]
+      },
+      'Mar 2027': {
+        id: 'Mar 2027',
+        label: 'Mar 2027',
+        fullMonthTitle: 'Mart 2027',
+        rangeText: '5 Mar – 4 Nis 2027',
+        fullRangeText: '5 Mart – 4 Nisan 2027',
+        stageNote: '5 Mar – 4 Nis · Eğitim Ödemesinin Son Ayı',
+        flexCeiling: 43000,
+        income: 134225,
+        incomeDetail: 'İş Yeri (89.700 TL) + Emekli (44.525 TL)',
+        fixedExpenses: 64123.00,
+        fixedDetail: 'QNB, ING, Kart, Epilasyon, Eğitim (Son), Sabit',
+        netDiff: 22990.00,
+        netDiffDetail: 'Avans Borcuna Aktarılan Mart Tasarrufu',
+        closingDebt: 61369.89,
+        openingDebtDetail: 'Açılış: 84.360 TL (Limit: 120.000 TL)',
+        totalExpense: 111235.00,
+        totalExpenseShare: '82,9%',
+        netDiffShare: '17,1%',
+        incomeItems: [
+          { name: 'İş Yeri Maaşı (Zamlı)', detail: 'Çetinkaya (5\'i & 20\'si)', amount: 89700.00, share: '66,8%' },
+          { name: 'Emekli Maaşı (Zamlı)', detail: 'Garanti Emekli (18\'i)', amount: 44525.00, share: '33,2%' }
+        ],
+        expenseItems: [
+          { name: 'QNB & ING Kredi Taksitleri', detail: 'QNB (5.423) + ING (7.192)', amount: 12615.00, share: '9,4%' },
+          { name: 'Kredi Kartı & Epilasyon', detail: 'Kart (26.898) + Epilasyon (4.400)', amount: 31298.00, share: '23,3%' },
+          { name: 'Sabit & Eğitim (Son Taksit)', detail: 'Aidat/Fatura (10.210) + Eğitim (10.000)', amount: 20210.00, share: '15,1%' },
+          { name: 'Esnek Harcama Tavanı', detail: '50/50 Kuralı', amount: 43000.00, share: '32,0%' },
+          { name: 'Avans Faiz Tahakkuku', detail: 'Garanti KMH (%5,525)', amount: 4112.00, share: '3,1%' }
+        ]
+      },
+      'Nis 2027': {
+        id: 'Nis 2027',
+        label: 'Nis 2027',
+        fullMonthTitle: 'Nisan 2027',
+        rangeText: '5 Nis – 4 May 2027',
+        fullRangeText: '5 Nisan – 4 Mayıs 2027',
+        stageNote: '5 Nis – 4 May · Eğitim Gideri Bitti (+10.000 TL Rahatlama)',
+        flexCeiling: 43000,
+        income: 134225,
+        incomeDetail: 'İş Yeri (89.700 TL) + Emekli (44.525 TL)',
+        fixedExpenses: 49723.00,
+        fixedDetail: 'QNB, ING, Kart, Sabit (Eğitim & Epilasyon Bitti)',
+        netDiff: 38660.00,
+        netDiffDetail: 'Avans Borcuna Aktarılan Nisan Tasarrufu',
+        closingDebt: 22709.89,
+        openingDebtDetail: 'Açılış: 61.370 TL (Borç Sıfırlanmaya Yakın)',
+        totalExpense: 95565.00,
+        totalExpenseShare: '71,2%',
+        netDiffShare: '28,8%',
+        incomeItems: [
+          { name: 'İş Yeri Maaşı (Zamlı)', detail: 'Çetinkaya (5\'i & 20\'si)', amount: 89700.00, share: '66,8%' },
+          { name: 'Emekli Maaşı (Zamlı)', detail: 'Garanti Emekli (18\'i)', amount: 44525.00, share: '33,2%' }
+        ],
+        expenseItems: [
+          { name: 'QNB & ING Kredi Taksitleri', detail: 'QNB (5.423) + ING (7.192)', amount: 12615.00, share: '9,4%' },
+          { name: 'Kredi Kartı & Sabit Giderler', detail: 'Kart (26.898) + Aidat/Fatura (10.210)', amount: 37108.00, share: '27,6%' },
+          { name: 'Esnek Harcama Tavanı', detail: '50/50 Kuralı', amount: 43000.00, share: '32,0%' },
+          { name: 'Avans Faiz Tahakkuku', detail: 'Garanti KMH (%5,525)', amount: 2842.00, share: '2,1%' }
+        ]
+      },
+      'May 2027': {
+        id: 'May 2027',
+        label: 'May 2027',
+        fullMonthTitle: 'Mayıs 2027',
+        rangeText: '5 May – 4 Haz 2027',
+        fullRangeText: '5 Mayıs – 4 Haziran 2027',
+        stageNote: '5 May – 4 Haz · 🎯 KMH Borcu Tamamen Sıfırlanıyor!',
+        flexCeiling: 43000,
+        income: 134225,
+        incomeDetail: 'İş Yeri (89.700 TL) + Emekli (44.525 TL)',
+        fixedExpenses: 49723.00,
+        fixedDetail: 'QNB, ING, Kart, Sabit Giderler',
+        netDiff: 40702.00,
+        netDiffDetail: 'Kalan 22.710 TL Kapatılır + 17.992 TL Birikime Geçer',
+        closingDebt: 0.00,
+        openingDebtDetail: 'Açılış: 22.710 TL → Kapanış: 0,00 TL (BORÇSUZ)',
+        totalExpense: 93523.00,
+        totalExpenseShare: '69,7%',
+        netDiffShare: '30,3%',
+        incomeItems: [
+          { name: 'İş Yeri Maaşı (Zamlı)', detail: 'Çetinkaya (5\'i & 20\'si)', amount: 89700.00, share: '66,8%' },
+          { name: 'Emekli Maaşı (Zamlı)', detail: 'Garanti Emekli (18\'i)', amount: 44525.00, share: '33,2%' }
+        ],
+        expenseItems: [
+          { name: 'QNB & ING Kredi Taksitleri', detail: 'QNB (5.423) + ING (7.192)', amount: 12615.00, share: '9,4%' },
+          { name: 'Kredi Kartı & Sabit Giderler', detail: 'Kart (26.898) + Aidat/Fatura (10.210)', amount: 37108.00, share: '27,6%' },
+          { name: 'Esnek Harcama Tavanı', detail: '50/50 Kuralı', amount: 43000.00, share: '32,0%' },
+          { name: 'Avans Faiz Tahakkuku', detail: 'Son Kısmi Faiz', amount: 800.00, share: '0,6%' }
+        ]
+      }
+    };
+
+    const WEEK_DEFINITIONS = {
+      W1: { id: 'W1', shortLabel: '1. Hafta (5-11)', fullLabel: '1. Hafta (5 – 11)' },
+      W2: { id: 'W2', shortLabel: '2. Hafta (12-18)', fullLabel: '2. Hafta (12 – 18)' },
+      W3: { id: 'W3', shortLabel: '3. Hafta (19-25)', fullLabel: '3. Hafta (19 – 25)' },
+      W4: { id: 'W4', shortLabel: '4. Hafta (26-4)', fullLabel: '4. Hafta (26 – 4)' }
+    };
+
+    function getActiveWeekFromDate(dateObj) {
+      const d = dateObj instanceof Date && !isNaN(dateObj.getTime()) ? dateObj : new Date();
+      const day = d.getDate();
+      if (day >= 5 && day <= 11) return WEEK_DEFINITIONS.W1;
+      if (day >= 12 && day <= 18) return WEEK_DEFINITIONS.W2;
+      if (day >= 19 && day <= 25) return WEEK_DEFINITIONS.W3;
+      return WEEK_DEFINITIONS.W4;
+    }
+
+    const INITIAL_TRANSACTIONS = [
+      { id: 'tx-1', rowNumber: 2, period: 'Kas 2026', week: 'W1', dateText: '06 Kas · 13:21', merchant: 'OZYURT MARKET', category: 'Market ve yemek', amount: 2840.00, source: 'Otomatik' },
+      { id: 'tx-2', rowNumber: 3, period: 'Kas 2026', week: 'W1', dateText: '08 Kas · 09:20', merchant: 'HAS GROSS KAYASEHIR', category: 'Market ve yemek', amount: 1450.50, source: 'Otomatik' },
+      { id: 'tx-3', rowNumber: 4, period: 'Kas 2026', week: 'W1', dateText: '10 Kas · 09:09', merchant: 'GRATIS IST KAYASEHIR', category: 'Kozmetik ve kişisel bakım', amount: 2765.50, source: 'Otomatik' },
+      { id: 'tx-4', rowNumber: 5, period: 'Kas 2026', week: 'W1', dateText: '11 Kas · 08:46', merchant: 'EKMEKCI GURME PASTAC', category: 'Fırın, ulaşım, sağlık, ufak giderler', amount: 420.00, source: 'Otomatik' },
+      { id: 'tx-5', rowNumber: 6, period: 'Kas 2026', week: 'W2', dateText: '14 Kas · 14:03', merchant: 'TRENDYOL.COM', category: 'Online alışveriş', amount: 611.10, source: 'Otomatik' },
+      { id: 'tx-6', rowNumber: 7, period: 'Kas 2026', week: 'W2', dateText: '15 Kas · 11:15', merchant: 'MERYEM HAFTALIK', category: 'Meryem harçlık', amount: 950.00, source: 'Manuel' },
+      { id: 'tx-7', rowNumber: 8, period: 'Kas 2026', week: 'W3', dateText: '20 Kas · 16:40', merchant: 'VOLKAN HAFTALIK', category: 'volkan harçlık', amount: 1200.00, source: 'Manuel' },
+      { id: 'tx-8', rowNumber: 9, period: 'Kas 2026', week: 'W4', dateText: '28 Kas · 10:12', merchant: 'OZYURT MARKET', category: 'Market ve yemek', amount: 370.00, source: 'Otomatik' },
+      { id: 'tx-9', rowNumber: 10, period: 'Kas 2026', week: 'W4', dateText: '28 Kas · 14:05', merchant: 'HAS GROSS KAYASEHIR', category: 'Market ve yemek', amount: 352.75, source: 'Otomatik' }
+    ];
+
+    function getDefaultPeriodByDate(dateObj) {
+      const d = dateObj instanceof Date && !isNaN(dateObj.getTime()) ? dateObj : new Date();
+      const y = d.getFullYear();
+      const m = d.getMonth();
+      const day = d.getDate();
+      if (y === 2026 && m === 11 && day < 5) return 'Kas 2026';
+      if (y === 2026 && m === 11 && day >= 5) return 'Ara 2026';
+      if (y === 2027 && m === 0 && day < 5) return 'Ara 2026';
+      if (y === 2027 && m === 0 && day >= 5) return 'Oca 2027';
+      if (y === 2027 && m === 1 && day < 5) return 'Oca 2027';
+      if (y === 2027 && m === 1 && day >= 5) return 'Şub 2027';
+      if (y === 2027 && m === 2 && day < 5) return 'Şub 2027';
+      if (y === 2027 && m === 2 && day >= 5) return 'Mar 2027';
+      if (y === 2027 && m === 3 && day < 5) return 'Mar 2027';
+      if (y === 2027 && m === 3 && day >= 5) return 'Nis 2027';
+      if (y === 2027 && m === 4 && day < 5) return 'Nis 2027';
+      return 'May 2027';
+    }
+
+    function renderPeriodDropdown() {
+      const orderedKeys = [
+        'Kas 2026', 'Ara 2026', 'Oca 2027', 'Şub 2027', 'Mar 2027', 'Nis 2027', 'May 2027',
+        ...Object.keys(PERIODS).filter((k) => !['Kas 2026', 'Ara 2026', 'Oca 2027', 'Şub 2027', 'Mar 2027', 'Nis 2027', 'May 2027'].includes(k))
+      ].filter((k) => Boolean(PERIODS[k]));
+
+      const optionsHtml = orderedKeys.map((key) => {
+        const p = PERIODS[key];
+        const selected = key === state.selectedPeriod ? 'selected' : '';
+        return `<option value="${escapeHtml(key)}" ${selected}>${escapeHtml(p.label || key)}</option>`;
+      }).join('');
+
+      return `
+        <div class="relative inline-flex shrink-0 items-center">
+          <select
+            aria-label="Bütçe Dönemi Seçin"
+            onchange="selectPeriod(this.value)"
+            class="font-spendee-title appearance-none rounded-full border border-slate-200/90 bg-white py-1 pr-6 pl-2.5 text-[11px] font-bold text-slate-800 shadow-2xs transition hover:border-emerald-400 focus:border-emerald-500 focus:outline-none"
+          >
+            ${optionsHtml}
+          </select>
+          <span class="pointer-events-none absolute right-2 text-[9px] text-slate-500">▼</span>
+        </div>
+      `;
+    }
+
+    function getSavedApiConfig() {
+      try {
+        return {
+          url: localStorage.getItem('aile_butcesi_api_url') || '',
+          secret: localStorage.getItem('aile_butcesi_api_secret') || ''
+        };
+      } catch (e) {
+        return { url: '', secret: '' };
+      }
+    }
+
+    const savedCfg = getSavedApiConfig();
+
+    function getSavedUiState() {
+      try {
+        const tab = localStorage.getItem('aile_butcesi_active_tab');
+        const period = localStorage.getItem('aile_butcesi_selected_period');
+        return {
+          tab: ['cuzdan', 'defter', 'plan'].includes(tab) ? tab : 'cuzdan',
+          period: period && PERIODS[period] ? period : getDefaultPeriodByDate()
+        };
+      } catch (e) {
+        return { tab: 'cuzdan', period: getDefaultPeriodByDate() };
+      }
+    }
+
+    const savedUi = getSavedUiState();
+
+    const state = {
+      activeTab: savedUi.tab,
+      selectedPeriod: savedUi.period,
+      activeWeekCode: getActiveWeekFromDate().id,
+      categories: [...DEFAULT_CATEGORIES],
+      manualCash: 357.34,
+      editingCashInline: false,
+      searchQuery: '',
+      transactions: [...INITIAL_TRANSACTIONS],
+      lastAddedTx: null,
+      selectedAddCategory: 'Market ve yemek',
+      editingTxId: null,
+      selectedEditCategory: null,
+      confirmingDeleteTxId: null,
+      isAppsScript: Boolean(window.google && google.script && google.script.run),
+      apiUrl: savedCfg.url,
+      apiSecret: savedCfg.secret,
+      syncStatus: savedCfg.url ? 'Hazır' : 'Önizleme',
+      isLive: false
+    };
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatTL(val, withDecimals) {
+      const num = Number(val) || 0;
+      return num.toLocaleString('tr-TR', {
+        minimumFractionDigits: withDecimals ? 2 : 0,
+        maximumFractionDigits: withDecimals ? 2 : 0
+      }) + ' TL';
+    }
+
+    function normalizeCategoryName(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return state.categories[state.categories.length - 1].name;
+      const lower = s.toLowerCase();
+      const found = state.categories.find((c) => c.name.toLowerCase() === lower);
+      return found ? found.name : s;
+    }
+
+    function getCategoryMeta(catName) {
+      const norm = normalizeCategoryName(catName);
+      const exact = state.categories.find((c) => c.name.toLowerCase() === norm.toLowerCase());
+      if (exact) return exact;
+      const style = resolveVisualStyleForCategory(norm, state.categories.length);
+      return {
+        id: 'custom-' + norm,
+        name: norm,
+        shortName: buildShortCategoryTitle(norm),
+        emoji: style.emoji,
+        ceiling: 0,
+        weeklyLimit: 0,
+        colorHex: style.colorHex,
+        badgeBg: style.badgeBg
+      };
+    }
+
+    function showToast(msg, allowUndo) {
+      const box = document.getElementById('toast-box');
+      const textEl = document.getElementById('toast-text');
+      const undoBtn = document.getElementById('toast-undo-btn');
+      if (!box || !textEl) return;
+      textEl.textContent = msg;
+      if (undoBtn) {
+        if (allowUndo && state.lastAddedTx) {
+          undoBtn.classList.remove('hidden');
+        } else {
+          undoBtn.classList.add('hidden');
+        }
+      }
+      box.classList.remove('hidden');
+      box.classList.add('flex');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        box.classList.add('hidden');
+        box.classList.remove('flex');
+      }, allowUndo ? 4500 : 2800);
+    }
+
+    function undoLastExpense() {
+      if (!state.lastAddedTx) return;
+      const removed = state.lastAddedTx;
+      state.transactions = state.transactions.filter((t) => t.id !== removed.id);
+      state.manualCash = Math.round((state.manualCash + (Number(removed.amount) || 0)) * 100) / 100;
+      state.lastAddedTx = null;
+      const box = document.getElementById('toast-box');
+      if (box) {
+        box.classList.add('hidden');
+        box.classList.remove('flex');
+      }
+      renderApp();
+      showToast('Son işlem geri alındı (+' + formatTL(removed.amount, true) + ')', false);
+      postRemoteAction({
+        action: 'delete_expense',
+        rowNumber: removed.rowNumber || 0,
+        merchant: removed.merchant,
+        amount: removed.amount
+      });
+    }
+
+    function applyRemoteSnapshot(data) {
+      if (!data || typeof data !== 'object') return;
+      if (Array.isArray(data.categories) && data.categories.length > 0) {
+        state.categories = hydrateDynamicCategories(data.categories);
+        if (!state.categories.some((c) => c.name.toLowerCase() === String(state.selectedAddCategory || '').toLowerCase())) {
+          state.selectedAddCategory = state.categories[0].name;
+        }
+      }
+      if (data.manualCash !== undefined && data.manualCash !== null && !isNaN(Number(data.manualCash))) {
+        state.manualCash = Number(data.manualCash);
+      }
+      if (data.periods && typeof data.periods === 'object') {
+        const validMonthRe = /^(Oca|Şub|Mar|Nis|May|Haz|Tem|Ağu|Eyl|Eki|Kas|Ara)\s+20\d{2}$/;
+        Object.keys(data.periods).forEach((k) => {
+          const cleanKey = String(k).trim();
+          if (!validMonthRe.test(cleanKey)) return;
+          PERIODS[cleanKey] = Object.assign({}, PERIODS[cleanKey] || {}, data.periods[k]);
+        });
+      }
+      if (Array.isArray(data.transactions)) {
+        state.transactions = data.transactions.map((tx, i) => ({
+          id: tx.id || ('tx-' + i),
+          rowNumber: tx.rowNumber || 0,
+          period: String(tx.period || state.selectedPeriod).trim(),
+          week: ['W1', 'W2', 'W3', 'W4'].includes(String(tx.week).trim()) ? String(tx.week).trim() : getActiveWeekFromDate().id,
+          dateText: tx.dateText || 'Güncel',
+          merchant: String(tx.merchant || 'İŞLEM').toUpperCase(),
+          category: normalizeCategoryName(tx.category),
+          amount: Number(tx.amount) || 0,
+          source: tx.source || 'Sheets'
+        }));
+      }
+    }
+
+    async function loadLiveData(silent) {
+      if (state.isAppsScript) {
+        state.syncStatus = 'Bağlanıyor...';
+        state.isLive = false;
+        renderApp();
+
+        google.script.run
+          .withSuccessHandler((res) => {
+            applyRemoteSnapshot(res);
+            const t = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+            state.syncStatus = 'Canlı · ' + t;
+            state.isLive = true;
+            renderApp();
+            if (!silent) showToast('Sheets verileri güncellendi');
+          })
+          .withFailureHandler(() => {
+            state.syncStatus = 'Hata';
+            state.isLive = false;
+            renderApp();
+          })
+          .getBudgetSnapshot();
+        return;
+      }
+
+      if (!state.apiUrl) {
+        state.syncStatus = 'Önizleme';
+        renderApp();
+        if (!silent) openSettingsModal();
+        return;
+      }
+
+      try {
+        state.syncStatus = 'Bağlanıyor...';
+        state.isLive = false;
+        renderApp();
+
+        const sep = state.apiUrl.includes('?') ? '&' : '?';
+        const reqUrl = `${state.apiUrl}${sep}action=snapshot${state.apiSecret ? '&secret=' + encodeURIComponent(state.apiSecret) : ''}`;
+        const response = await fetch(reqUrl, { method: 'GET', redirect: 'follow' });
+        const json = await response.json();
+
+        if (!json || !json.ok || !json.data) {
+          throw new Error((json && json.error) || 'Geçersiz yanıt alındı');
+        }
+
+        applyRemoteSnapshot(json.data);
+        const t = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+        state.syncStatus = 'Canlı · ' + t;
+        state.isLive = true;
+        renderApp();
+        if (!silent) showToast('Canlı E-Tablo verileri güncellendi');
+      } catch (err) {
+        state.syncStatus = 'Hata · ⚙️';
+        state.isLive = false;
+        renderApp();
+        if (!silent) showToast('Bağlantı kurulamadı: ' + err.message);
+      }
+    }
+
+    async function postRemoteAction(bodyObj) {
+      if (state.isAppsScript) {
+        if (bodyObj.action === 'add_expense') {
+          google.script.run.withSuccessHandler(() => loadLiveData(true)).addBudgetExpense(bodyObj);
+        } else if (bodyObj.action === 'update_category') {
+          google.script.run.withSuccessHandler(() => loadLiveData(true)).updateBudgetCategory(bodyObj);
+        } else if (bodyObj.action === 'update_cash') {
+          google.script.run.withSuccessHandler(() => loadLiveData(true)).updateManualCash(bodyObj);
+        } else if (bodyObj.action === 'delete_expense') {
+          google.script.run.withSuccessHandler(() => loadLiveData(true)).deleteBudgetExpense(bodyObj);
+        }
+        return;
+      }
+
+      if (!state.apiUrl) {
+        return;
+      }
+
+      try {
+        const urlObj = new URL(state.apiUrl);
+        urlObj.searchParams.set('action', bodyObj.action || 'add_expense');
+        if (state.apiSecret) urlObj.searchParams.set('secret', state.apiSecret);
+        if (bodyObj.amount !== undefined) urlObj.searchParams.set('amount', String(bodyObj.amount));
+        if (bodyObj.merchant) urlObj.searchParams.set('merchant', String(bodyObj.merchant));
+        if (bodyObj.category) urlObj.searchParams.set('category', String(bodyObj.category));
+        if (bodyObj.source) urlObj.searchParams.set('source', String(bodyObj.source));
+        if (bodyObj.period) urlObj.searchParams.set('period', String(bodyObj.period));
+        if (bodyObj.week) urlObj.searchParams.set('week', String(bodyObj.week));
+        if (bodyObj.rowNumber) urlObj.searchParams.set('rowNumber', String(bodyObj.rowNumber));
+        if (bodyObj.learnRule !== undefined) urlObj.searchParams.set('learnRule', bodyObj.learnRule ? '1' : '0');
+
+        const res = await fetch(urlObj.toString(), {
+          method: 'GET',
+          redirect: 'follow'
+        });
+
+        const result = await res.json();
+        if (!result || !result.ok) {
+          throw new Error((result && result.error) || 'E-Tablo kaydı reddedildi');
+        }
+
+        if (result.data && typeof result.data === 'object') {
+          if (result.data.manualCash !== undefined && !isNaN(Number(result.data.manualCash))) {
+            state.manualCash = Number(result.data.manualCash);
+          }
+          if (result.data.rowNumber && state.lastAddedTx && bodyObj.action === 'add_expense') {
+            state.lastAddedTx.rowNumber = Number(result.data.rowNumber);
+          }
+        }
+
+        renderApp();
+        showToast('E-Tabloya yazıldı ✓', false);
+        setTimeout(() => loadLiveData(true), 500);
+      } catch (err) {
+        showToast('E-Tablo kayıt hatası: ' + err.message);
+      }
+    }
+
+    function openSettingsModal() {
+      document.getElementById('settings-url').value = state.apiUrl || '';
+      document.getElementById('settings-secret').value = state.apiSecret || '';
+      const modal = document.getElementById('settings-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSettingsModal(event) {
+      if (event && event.target !== event.currentTarget) return;
+      const modal = document.getElementById('settings-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveApiSettings(event) {
+      event.preventDefault();
+      const urlVal = document.getElementById('settings-url').value.trim();
+      const secretVal = document.getElementById('settings-secret').value.trim();
+      state.apiUrl = urlVal;
+      state.apiSecret = secretVal;
+      try {
+        localStorage.setItem('aile_butcesi_api_url', urlVal);
+        localStorage.setItem('aile_butcesi_api_secret', secretVal);
+      } catch (e) {}
+      closeSettingsModal();
+      loadLiveData(false);
+    }
+
+    function getPeriodTransactions() {
+      return state.transactions.filter((tx) => tx.period === state.selectedPeriod);
+    }
+
+    function saveManualCash(event) {
+      if (event) event.preventDefault();
+      const inp = document.getElementById('inline-cash-input');
+      if (inp) {
+        const parsed = parseFloat(String(inp.value).replace(',', '.'));
+        if (!isNaN(parsed) && parsed >= 0) {
+          state.manualCash = parsed;
+          showToast('Hesaptaki Para güncellendi: ' + formatTL(parsed, true));
+          postRemoteAction({ action: 'update_cash', amount: parsed });
+        }
+      }
+      state.editingCashInline = false;
+      renderApp();
+    }
+
+    function selectWeek(weekCode) {
+      if (WEEK_DEFINITIONS[weekCode]) {
+        state.activeWeekCode = weekCode;
+        renderApp();
+      }
+    }
+
+    function getRemainingDaysInWeek(weekCode) {
+      const now = new Date();
+      const today = now.getDate();
+      const daysInCurrentMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+      if (weekCode === 'W1') return today >= 5 && today <= 11 ? (11 - today + 1) : 7;
+      if (weekCode === 'W2') return today >= 12 && today <= 18 ? (18 - today + 1) : 7;
+      if (weekCode === 'W3') return today >= 19 && today <= 25 ? (25 - today + 1) : 7;
+      if (today >= 26) return Math.max(1, (daysInCurrentMonth - today + 1) + 4);
+      if (today <= 4) return (4 - today + 1);
+      return 7;
+    }
+
+    function renderCuzdanTab() {
+      const period = PERIODS[state.selectedPeriod] || PERIODS['Kas 2026'];
+      const periodTx = getPeriodTransactions();
+      const activeWeekInfo = WEEK_DEFINITIONS[state.activeWeekCode] || getActiveWeekFromDate();
+      const isFirstHalf = activeWeekInfo.id === 'W1' || activeWeekInfo.id === 'W2';
+      const halfLabel = isFirstHalf ? '1. Dönem (5–19): 21.500 TL' : '2. Dönem (20–4): 21.500 TL';
+      const remainingDays = getRemainingDaysInWeek(activeWeekInfo.id);
+
+      let sumW1 = 0;
+      let sumW2 = 0;
+      let sumW3 = 0;
+      let sumW4 = 0;
+      let sumWeeklyLimits = 0;
+
+      const categoryTotals = [];
+
+      const flexCategoryCards = state.categories.map((cat) => {
+        let w1 = 0;
+        let w2 = 0;
+        let w3 = 0;
+        let w4 = 0;
+        let lastCatTx = null;
+
+        periodTx.forEach((tx) => {
+          if (normalizeCategoryName(tx.category).toLowerCase() !== cat.name.toLowerCase()) return;
+          const amt = Number(tx.amount) || 0;
+          if (tx.week === 'W1') w1 += amt;
+          else if (tx.week === 'W2') w2 += amt;
+          else if (tx.week === 'W3') w3 += amt;
+          else w4 += amt;
+          if (!lastCatTx && tx.week === activeWeekInfo.id) {
+            lastCatTx = tx;
+          }
+        });
+
+        sumW1 += w1;
+        sumW2 += w2;
+        sumW3 += w3;
+        sumW4 += w4;
+        sumWeeklyLimits += (Number(cat.weeklyLimit) || 0);
+
+        const weekMap = { W1: w1, W2: w2, W3: w3, W4: w4 };
+        const activeWeekSpent = weekMap[activeWeekInfo.id] || 0;
+        categoryTotals.push({ cat, spent: activeWeekSpent });
+
+        const weeklyLimit = Number(cat.weeklyLimit) || 0;
+        const weeklyRemaining = weeklyLimit - activeWeekSpent;
+        const weeklyRatio = weeklyLimit > 0 ? activeWeekSpent / weeklyLimit : 0;
+        const pct = Math.min(100, Math.round(weeklyRatio * 100));
+        const barColor = weeklyRatio > 1 ? 'bg-rose-500' : (weeklyRatio >= 0.8 ? 'bg-amber-500' : '');
+        const barStyle = barColor ? `width:${pct}%` : `width:${pct}%; background-color:${cat.colorHex}`;
+
+        return `
+          <div class="spendee-card p-3.5 transition hover:border-slate-300/80">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex min-w-0 items-center gap-2.5">
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl text-base shadow-xs ${cat.badgeBg}">${cat.emoji}</span>
+                <div class="min-w-0">
+                  <p class="font-spendee-title truncate text-[13px] font-bold leading-snug text-slate-900">
+                    ${escapeHtml(cat.shortName || cat.name)}
+                  </p>
+                  <p class="truncate text-[10.5px] text-slate-400">
+                    ${lastCatTx ? `Son: ${escapeHtml(lastCatTx.merchant)} (-${formatTL(lastCatTx.amount, false)})` : 'Bu hafta işlem yok'}
+                  </p>
+                </div>
+              </div>
+              <span class="font-spendee-num shrink-0 text-right text-[14px] sm:text-[15px] font-bold text-emerald-600">
+                ${formatTL(weeklyLimit, false)}
+              </span>
+            </div>
+
+            <div class="mt-3 flex items-center justify-between gap-2 text-xs">
+              <div class="min-w-0">
+                <span class="text-[11px] font-medium text-slate-400">Haftalık Kalan</span>
+                <p class="font-spendee-num truncate text-[16px] sm:text-[18px] font-extrabold ${weeklyRemaining < 0 ? 'text-rose-600' : 'text-slate-950'}">${formatTL(weeklyRemaining, false)}</p>
+              </div>
+              <div class="min-w-0 text-right">
+                <span class="text-[11px] font-medium text-slate-400">Harcanan (%${pct})</span>
+                <p class="font-spendee-num truncate text-[16px] sm:text-[18px] font-extrabold text-rose-600">${formatTL(activeWeekSpent, false)}</p>
+              </div>
+            </div>
+
+            <div class="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+              <div class="h-full rounded-full transition-all duration-500 ${barColor}" style="${barStyle}"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const weekTotalsMap = { W1: sumW1, W2: sumW2, W3: sumW3, W4: sumW4 };
+      const totalActiveWeekSpent = weekTotalsMap[activeWeekInfo.id] || 0;
+      const totalWeeklyLimit = sumWeeklyLimits > 0 ? sumWeeklyLimits : 10750;
+      const weeklyRemaining = totalWeeklyLimit - totalActiveWeekSpent;
+      const dailySafeLimit = Math.max(0, weeklyRemaining / Math.max(1, remainingDays));
+      const totalSpentPct = Math.min(100, Math.round((totalActiveWeekSpent / totalWeeklyLimit) * 100));
+
+      const stackedSegments = categoryTotals
+        .filter((item) => item.spent > 0)
+        .map((item) => {
+          const sharePct = Math.max(4, Math.round((item.spent / Math.max(totalActiveWeekSpent, 1)) * 100));
+          return `<div style="width:${sharePct}%; background-color:${item.cat.colorHex}" class="h-full first:rounded-l-full last:rounded-r-full transition-all duration-500" title="${escapeHtml(item.cat.name)}: ${formatTL(item.spent, false)}"></div>`;
+        }).join('');
+
+      const periodDropdownHtml = renderPeriodDropdown();
+
+      const weekPills = ['W1', 'W2', 'W3', 'W4'].map((wKey, idx) => {
+        const active = wKey === activeWeekInfo.id;
+        return `<button type="button" onclick="selectWeek('${wKey}')" class="font-spendee-title flex-1 rounded-xl py-1.5 text-[11px] font-bold transition ${active ? 'bg-emerald-500 text-white shadow-sm' : 'bg-white/10 text-emerald-100/80 hover:bg-white/15'}">${idx + 1}. Hafta</button>`;
+      }).join('');
+
+      return `
+        <header class="mb-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex min-w-0 items-center gap-1.5">
+              <h1 class="font-spendee-title truncate text-[17px] font-extrabold text-slate-900">Aile Bütçesi</h1>
+              <button type="button" onclick="loadLiveData(false)" class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-slate-200/80 bg-white px-2 py-0.5 text-[10px] font-bold text-slate-600 shadow-2xs transition hover:bg-slate-50" title="${escapeHtml(state.syncStatus)}">
+                <span class="h-1.5 w-1.5 shrink-0 rounded-full ${state.isLive ? 'bg-emerald-500' : 'bg-amber-400'}"></span>
+                <span>${state.isLive ? 'Canlı' : escapeHtml(state.syncStatus)}</span>
+              </button>
+            </div>
+            <div class="flex shrink-0 items-center gap-1.5">
+              ${periodDropdownHtml}
+              ${!state.isAppsScript ? `<button type="button" onclick="openSettingsModal()" class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-slate-200/80 bg-white text-[11px] text-slate-600 shadow-2xs hover:bg-slate-50" title="Sheets Bağlantı Ayarları">⚙️</button>` : ''}
+            </div>
+          </div>
+        </header>
+
+        <!-- 1. HERO HAFTALIK HESAP ÖZETİ -->
+        <section class="hero-card mb-4 p-4 text-white">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-spendee-kicker text-[10.5px] font-extrabold text-emerald-300/90 uppercase">${escapeHtml(period.rangeText)}</span>
+            <span class="font-spendee-title shrink-0 rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-bold text-emerald-200">
+              ${escapeHtml(halfLabel)}
+            </span>
+          </div>
+
+          <div class="mt-2.5 flex items-end justify-between gap-2">
+            <div class="min-w-0">
+              <span class="text-[11px] font-medium text-emerald-200/80">Haftalık Kalan Bütçe</span>
+              <div class="font-spendee-display whitespace-nowrap text-[26px] sm:text-[34px] leading-tight font-extrabold text-white tabular-nums">
+                ${formatTL(weeklyRemaining, true)}
+              </div>
+            </div>
+            <div class="shrink-0 rounded-2xl bg-white/10 px-2.5 py-1.5 text-right backdrop-blur-xs">
+              <span class="block text-[10px] font-medium text-emerald-200/80">Günlük (${remainingDays} gün)</span>
+              <span class="font-spendee-num text-[14px] font-extrabold text-emerald-300">${formatTL(dailySafeLimit, false)}/gün</span>
+            </div>
+          </div>
+
+          <!-- Hafta Geçiş Hapları -->
+          <div class="mt-3 flex items-center gap-1.5">
+            ${weekPills}
+          </div>
+
+          <div class="mt-3 h-2 w-full overflow-hidden rounded-full bg-white/15 flex gap-0.5">
+            ${stackedSegments || `<div class="h-full rounded-full bg-emerald-400" style="width:${totalSpentPct}%"></div>`}
+          </div>
+
+          <div class="mt-3 grid grid-cols-2 gap-2 border-t border-white/10 pt-3">
+            <div class="min-w-0">
+              <span class="block text-[10.5px] font-medium text-emerald-200/75">Haftalık Tavan</span>
+              <span class="font-spendee-num mt-0.5 block truncate text-[15px] sm:text-[17px] font-extrabold text-white">${formatTL(totalWeeklyLimit, true)}</span>
+            </div>
+            <div class="min-w-0 text-right">
+              <span class="block text-[10.5px] font-medium text-rose-300/90">${escapeHtml(activeWeekInfo.shortLabel)} Harcanan</span>
+              <span class="font-spendee-num mt-0.5 block truncate text-[15px] sm:text-[17px] font-extrabold text-rose-300">${formatTL(totalActiveWeekSpent, true)}</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. BÖLÜM 3: HAFTALIK TAKİP PLANI -->
+        <section>
+          <div class="mb-2.5 flex items-center justify-between gap-2 px-1">
+            <h2 class="font-spendee-kicker truncate text-[11px] font-extrabold text-slate-500 uppercase">Bölüm 3 · ${escapeHtml(activeWeekInfo.shortLabel)} Dağılımı</h2>
+            <span class="font-spendee-num shrink-0 text-[12px] font-bold text-emerald-600">Tavan: ${formatTL(totalWeeklyLimit, false)}</span>
+          </div>
+
+          <div class="space-y-2.5">
+            ${flexCategoryCards}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderDefterTab() {
+      const periodTx = getPeriodTransactions();
+      const totalSpentPeriod = periodTx.reduce((sum, tx) => sum + (Number(tx.amount) || 0), 0);
+      const instantRemaining = state.manualCash;
+
+      const q = (state.searchQuery || '').trim().toLowerCase();
+      const filtered = periodTx.filter((tx) => {
+        if (!q) return true;
+        return tx.merchant.toLowerCase().includes(q) || tx.category.toLowerCase().includes(q);
+      });
+
+      const listHtml = filtered.length === 0
+        ? '<p class="py-8 text-center text-xs text-slate-400">Eşleşen harcama kaydı bulunamadı.</p>'
+        : filtered.map((tx) => {
+            const meta = getCategoryMeta(tx.category);
+            return `
+              <button type="button" onclick="openCategoryModal('${escapeHtml(tx.id)}')" class="flex w-full items-center justify-between gap-2.5 py-3 text-left transition hover:bg-slate-50/80">
+                <div class="flex min-w-0 items-center gap-2.5">
+                  <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl text-base ${meta.badgeBg}">${meta.emoji}</span>
+                  <div class="min-w-0">
+                    <p class="font-spendee-title truncate text-xs font-bold text-slate-900">${escapeHtml(tx.merchant)}</p>
+                    <p class="truncate text-[11px] text-slate-500">${escapeHtml(tx.category)}</p>
+                    <p class="truncate text-[10px] text-slate-400">${escapeHtml(tx.period)} · ${escapeHtml(tx.dateText)} · ${escapeHtml(tx.source)}</p>
+                  </div>
+                </div>
+                <div class="shrink-0 text-right">
+                  <p class="font-spendee-num text-[15px] sm:text-[16.5px] font-extrabold text-rose-600">-${formatTL(tx.amount, true)}</p>
+                  <span class="text-[10px] font-semibold text-emerald-700">Değiştir</span>
+                </div>
+              </button>
+            `;
+          }).join('');
+
+      const cashRowHtml = state.editingCashInline
+        ? `
+          <form onsubmit="saveManualCash(event)" class="flex items-center justify-between gap-2 py-2.5">
+            <span class="text-xs font-semibold text-slate-700">Hesaptaki Para (Manuel)</span>
+            <div class="flex items-center gap-1.5">
+              <input
+                id="inline-cash-input"
+                type="number"
+                step="0.01"
+                value="${state.manualCash}"
+                class="font-spendee-num w-28 rounded-xl border border-emerald-400 bg-white px-2 py-1 text-right text-[14px] font-extrabold text-slate-800 focus:outline-none"
+                autofocus
+              />
+              <button type="submit" class="font-spendee-title rounded-xl bg-emerald-600 px-2.5 py-1 text-[11px] font-bold text-white">Kaydet</button>
+            </div>
+          </form>
+        `
+        : `
+          <button type="button" onclick="state.editingCashInline = true; renderApp();" class="flex w-full items-center justify-between gap-2 py-3 text-left transition hover:bg-emerald-50/40">
+            <span class="flex min-w-0 items-center gap-1.5 text-xs font-semibold text-slate-700">
+              <span class="truncate">Hesaptaki Para (Manuel)</span>
+              <span class="shrink-0 rounded-md bg-white px-1.5 py-0.5 text-[10px] font-medium text-slate-400 shadow-2xs">Düzenle</span>
+            </span>
+            <span class="font-spendee-num shrink-0 text-[16px] sm:text-[17.5px] font-extrabold text-slate-900">${formatTL(state.manualCash, true)}</span>
+          </button>
+        `;
+
+      return `
+        <header class="mb-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h1 class="font-spendee-title text-[20px] font-extrabold text-slate-900">Günlük Defter</h1>
+              <p class="mt-0.5 text-xs text-slate-500">Genel hesap özeti ve harcama kayıtları</p>
+            </div>
+            <span class="font-spendee-num shrink-0 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[13px] font-bold text-slate-700">${filtered.length} Kayıt</span>
+          </div>
+        </header>
+
+        <section class="mb-3.5 overflow-hidden rounded-3xl border border-emerald-100 bg-gradient-to-br from-white via-emerald-50/40 to-teal-50/50 shadow-xs">
+          <div class="flex items-center justify-between gap-2 border-b border-emerald-100/80 bg-emerald-50/70 px-4 py-2.5">
+            <h2 class="font-spendee-kicker text-[11px] font-extrabold text-emerald-900 uppercase">Genel Hesap Özeti</h2>
+            <span class="font-spendee-title rounded-full bg-white px-2.5 py-0.5 text-[10px] font-bold text-emerald-800 shadow-2xs">${escapeHtml(state.selectedPeriod)}</span>
+          </div>
+
+          <div class="divide-y divide-emerald-100/70 px-4">
+            ${cashRowHtml}
+
+            <div class="flex items-center justify-between gap-2 py-3">
+              <span class="text-xs font-semibold text-slate-700">Toplam Harcama</span>
+              <span class="font-spendee-num text-[16px] sm:text-[17.5px] font-extrabold text-rose-600">${formatTL(totalSpentPeriod, true)}</span>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 py-3.5">
+              <span class="font-spendee-title text-xs font-extrabold text-slate-900">Anlık Kalan Para</span>
+              <span class="font-spendee-display text-[22px] sm:text-[25px] font-extrabold ${instantRemaining < 0 ? 'text-rose-600' : 'text-slate-950'} tabular-nums">${formatTL(instantRemaining, true)}</span>
+            </div>
+          </div>
+        </section>
+
+        <div class="mb-3">
+          <input
+            type="search"
+            value="${escapeHtml(state.searchQuery)}"
+            oninput="state.searchQuery = this.value; renderApp();"
+            placeholder="İş yeri veya kategori ara..."
+            class="w-full rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-medium text-slate-800 shadow-2xs focus:border-emerald-500 focus:outline-none"
+          />
+        </div>
+
+        <section class="spendee-card px-4 py-1">
+          <div class="divide-y divide-slate-100">${listHtml}</div>
+        </section>
+      `;
+    }
+
+    function renderPlanTab() {
+      const period = PERIODS[state.selectedPeriod] || PERIODS['Kas 2026'];
+      const initialDebt = (PERIODS['Kas 2026'] && Number(PERIODS['Kas 2026'].closingDebt)) || 120952.66;
+      const currentDebt = Math.max(0, Number(period.closingDebt) || 0);
+      const paidOffAmount = Math.max(0, initialDebt - currentDebt);
+      const debtFreePct = currentDebt === 0
+        ? 100
+        : Math.min(99, Math.max(2, Math.round((paidOffAmount / Math.max(initialDebt, 1)) * 100)));
+
+      const periodDropdownHtml = renderPeriodDropdown();
+
+      const incomeRowsHtml = (period.incomeItems || []).map((item) => `
+        <div class="flex items-center justify-between gap-2.5 py-2.5">
+          <div class="min-w-0">
+            <p class="font-spendee-title truncate text-xs font-bold text-slate-900">${escapeHtml(item.name)}</p>
+            <p class="truncate text-[11px] text-slate-500">${escapeHtml(item.detail)}</p>
+          </div>
+          <div class="shrink-0 text-right">
+            <p class="font-spendee-num text-[14px] sm:text-[15px] font-extrabold text-slate-900">${formatTL(item.amount, true)}</p>
+            <span class="font-spendee-num text-[11px] font-semibold text-slate-400">${escapeHtml(item.share)}</span>
+          </div>
+        </div>
+      `).join('');
+
+      const expenseRowsHtml = (period.expenseItems || []).map((item) => `
+        <div class="flex items-center justify-between gap-2.5 py-2.5">
+          <div class="min-w-0">
+            <p class="font-spendee-title truncate text-xs font-bold text-slate-900">${escapeHtml(item.name)}</p>
+            <p class="truncate text-[11px] text-slate-500">${escapeHtml(item.detail)}</p>
+          </div>
+          <div class="shrink-0 text-right">
+            <p class="font-spendee-num text-[14px] sm:text-[15px] font-extrabold text-rose-600">${formatTL(item.amount, true)}</p>
+            <span class="font-spendee-num text-[11px] font-semibold text-slate-400">${escapeHtml(item.share)}</span>
+          </div>
+        </div>
+      `).join('');
+
+      return `
+        <header class="mb-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <h1 class="font-spendee-title text-[18px] font-extrabold text-slate-900">${escapeHtml(period.fullMonthTitle || period.label)}</h1>
+              <p class="mt-0.5 truncate text-[11px] font-medium text-slate-500">${escapeHtml(period.stageNote || period.rangeText)}</p>
+            </div>
+            ${periodDropdownHtml}
+          </div>
+
+          <!-- Mayıs 2027 Borç Sıfırlama İlerleme Çubuğu -->
+          <div class="mt-2.5 rounded-2xl border border-emerald-200/70 bg-white p-3 shadow-2xs">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-spendee-title font-bold text-slate-800">🎯 Mayıs 2027 Borçsuz Hedefi</span>
+              <span class="font-spendee-num font-extrabold text-emerald-600">%${debtFreePct} Tamamlandı</span>
+            </div>
+            <div class="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+              <div class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 transition-all duration-500" style="width:${debtFreePct}%"></div>
+            </div>
+            <div class="mt-1 flex justify-between text-[10px] text-slate-400">
+              <span>Başlangıç: 120.953 TL</span>
+              <span>Hedef Kapanış: ${formatTL(currentDebt, false)}</span>
+            </div>
+          </div>
+        </header>
+
+        <section class="mb-3 space-y-2.5">
+          <div class="spendee-card p-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-spendee-kicker text-[10.5px] font-extrabold text-slate-400 uppercase">Aylık Toplam Gelir</span>
+              <span class="truncate text-[11px] font-medium text-slate-400">${escapeHtml(period.incomeDetail || '')}</span>
+            </div>
+            <p class="font-spendee-display mt-1 text-[24px] sm:text-[26px] font-extrabold text-slate-950 tabular-nums">${formatTL(period.income, true)}</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div class="min-w-0 spendee-card p-3">
+              <span class="font-spendee-kicker block text-[10px] font-extrabold text-slate-400 uppercase">Sabit &amp; Taksit</span>
+              <p class="font-spendee-num mt-1 truncate text-[15px] sm:text-[17.5px] font-extrabold text-rose-600">${formatTL(period.fixedExpenses, true)}</p>
+              <p class="mt-1 line-clamp-2 text-[10px] leading-snug text-slate-400">${escapeHtml(period.fixedDetail || '')}</p>
+            </div>
+
+            <div class="min-w-0 spendee-card p-3">
+              <span class="font-spendee-kicker block text-[10px] font-extrabold text-emerald-700 uppercase">Esnek Tavan</span>
+              <p class="font-spendee-num mt-1 truncate text-[15px] sm:text-[17.5px] font-extrabold text-emerald-600">${formatTL(period.flexCeiling, true)}</p>
+              <p class="mt-1 text-[10px] leading-snug text-slate-400">Haftalık: ~10.750 TL</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="mb-4 grid grid-cols-2 gap-2">
+          <div class="min-w-0 rounded-3xl border border-emerald-200/80 bg-emerald-50/70 p-3">
+            <span class="font-spendee-kicker block text-[10px] font-extrabold text-emerald-800 uppercase">Borcu Azaltan Fark</span>
+            <p class="font-spendee-num mt-1 truncate text-[16px] sm:text-[19px] font-extrabold text-emerald-700">${formatTL(period.netDiff || 0, true)}</p>
+            <p class="mt-1 line-clamp-2 text-[10px] leading-snug text-emerald-800/80">${escapeHtml(period.netDiffDetail || '')}</p>
+          </div>
+
+          <div class="min-w-0 spendee-card p-3">
+            <span class="font-spendee-kicker block text-[10px] font-extrabold text-slate-500 uppercase">Hedef Kapanış Borcu</span>
+            <p class="font-spendee-num mt-1 truncate text-[16px] sm:text-[19px] font-extrabold text-slate-950">${formatTL(period.closingDebt, true)}</p>
+            <p class="mt-1 line-clamp-2 text-[10px] leading-snug text-slate-400">${escapeHtml(period.openingDebtDetail || '')}</p>
+          </div>
+        </section>
+
+        <section class="spendee-card overflow-hidden">
+          <div class="border-b border-slate-100 bg-slate-50/80 px-4 py-3">
+            <h2 class="font-spendee-kicker text-[11px] font-extrabold text-slate-700 uppercase">
+              📋 Bölüm 1: ${escapeHtml((period.fullMonthTitle || period.label).toUpperCase())} Gelir ve Gider Dağılımı
+            </h2>
+          </div>
+
+          <div class="divide-y divide-slate-100 px-4">
+            ${incomeRowsHtml}
+          </div>
+
+          <div class="flex items-center justify-between gap-2 border-y border-sky-100 bg-sky-50/70 px-4 py-2.5">
+            <div class="min-w-0">
+              <p class="font-spendee-title text-xs font-extrabold text-slate-900">TOPLAM GELİR</p>
+              <p class="truncate text-[10.5px] text-slate-500">${escapeHtml(period.fullRangeText || period.rangeText)}</p>
+            </div>
+            <div class="shrink-0 text-right">
+              <p class="font-spendee-num text-[15px] sm:text-[16px] font-extrabold text-slate-950">${formatTL(period.income, true)}</p>
+              <span class="font-spendee-num text-[11px] font-bold text-sky-700">100,0%</span>
+            </div>
+          </div>
+
+          <div class="divide-y divide-slate-100 px-4">
+            ${expenseRowsHtml}
+          </div>
+
+          <div class="flex items-center justify-between gap-2 border-t border-slate-200/80 bg-slate-100/80 px-4 py-2.5">
+            <div class="min-w-0">
+              <p class="font-spendee-title text-xs font-extrabold text-slate-900">TOPLAM GİDER</p>
+              <p class="truncate text-[10.5px] text-slate-500">Tüm Yükümlülükler Toplamı</p>
+            </div>
+            <div class="shrink-0 text-right">
+              <p class="font-spendee-num text-[15px] sm:text-[16px] font-extrabold text-rose-600">${formatTL(period.totalExpense || 0, true)}</p>
+              <span class="font-spendee-num text-[11px] font-bold text-slate-600">${escapeHtml(period.totalExpenseShare || '')}</span>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 bg-slate-900 px-4 py-3 text-white">
+            <div class="min-w-0">
+              <p class="font-spendee-title text-xs font-extrabold">BORCU AZALTAN NET FARK</p>
+              <p class="truncate text-[10.5px] text-slate-300">Avans Borcuna Aktarılan</p>
+            </div>
+            <div class="shrink-0 text-right">
+              <p class="font-spendee-num text-[16px] sm:text-[17px] font-extrabold text-emerald-400">${formatTL(period.netDiff || 0, true)}</p>
+              <span class="font-spendee-num text-[11px] font-bold text-emerald-300">${escapeHtml(period.netDiffShare || '')}</span>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      state.editingCashInline = false;
+      try { localStorage.setItem('aile_butcesi_active_tab', tabId); } catch (e) {}
+      renderApp();
+    }
+
+    function selectPeriod(periodKey) {
+      state.selectedPeriod = periodKey;
+      try { localStorage.setItem('aile_butcesi_selected_period', periodKey); } catch (e) {}
+      const currentCalendarPeriod = getDefaultPeriodByDate();
+      state.activeWeekCode = (periodKey === currentCalendarPeriod)
+        ? getActiveWeekFromDate().id
+        : 'W1';
+      renderApp();
+    }
+
+    function addQuickAmount(delta) {
+      const inp = document.getElementById('add-amount');
+      if (!inp) return;
+      const current = parseFloat(inp.value) || 0;
+      inp.value = (current + delta).toFixed(0);
+    }
+
+    function selectAddCategory(catName) {
+      state.selectedAddCategory = catName;
+      const hiddenInp = document.getElementById('add-category');
+      if (hiddenInp) hiddenInp.value = catName;
+      renderAddCategoryGrid();
+    }
+
+    function renderAddCategoryGrid() {
+      const grid = document.getElementById('add-category-grid');
+      if (!grid) return;
+      if (!state.selectedAddCategory && state.categories.length > 0) {
+        state.selectedAddCategory = state.categories[0].name;
+      }
+      grid.innerHTML = state.categories.map((cat) => {
+        const isSelected = String(state.selectedAddCategory || '').toLowerCase() === cat.name.toLowerCase();
+        return `
+          <button
+            type="button"
+            data-cat-name="${escapeHtml(cat.name)}"
+            onclick="selectAddCategory(this.dataset.catName)"
+            class="flex min-h-[42px] items-center gap-2 rounded-2xl border px-2.5 py-2 text-left transition active:scale-[0.98] ${isSelected ? 'border-emerald-500 bg-emerald-50/90 text-emerald-950 shadow-2xs' : 'border-slate-200/80 bg-slate-50/70 text-slate-700 hover:bg-slate-100'}"
+          >
+            <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-xl text-xs ${cat.badgeBg}">${cat.emoji}</span>
+            <span class="font-spendee-title truncate text-[11px] font-bold">${escapeHtml(cat.shortName || cat.name)}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function openAddModal() {
+      if (!state.selectedAddCategory && state.categories.length > 0) {
+        state.selectedAddCategory = state.categories[0].name;
+      }
+      document.getElementById('add-category').value = state.selectedAddCategory;
+      renderAddCategoryGrid();
+      document.getElementById('add-amount').value = '';
+      document.getElementById('add-merchant').value = '';
+      document.getElementById('add-week').value = state.activeWeekCode;
+      const modal = document.getElementById('add-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('add-amount').focus();
+    }
+
+    function closeAddModal(event) {
+      if (event && event.target !== event.currentTarget) return;
+      const modal = document.getElementById('add-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function submitNewExpense(event) {
+      event.preventDefault();
+      const amountVal = parseFloat(document.getElementById('add-amount').value);
+      const weekVal = document.getElementById('add-week').value;
+      const catVal = document.getElementById('add-category').value || state.selectedAddCategory;
+      const merchantVal = document.getElementById('add-merchant').value.trim().toUpperCase();
+
+      if (!amountVal || amountVal <= 0 || !merchantVal) return;
+
+      const now = new Date();
+      const timeText = 'Bugün · ' + now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+
+      const newTx = {
+        id: 'tx-' + Date.now(),
+        period: state.selectedPeriod,
+        week: weekVal,
+        dateText: timeText,
+        merchant: merchantVal,
+        category: catVal,
+        amount: amountVal,
+        source: 'Manuel'
+      };
+
+      state.transactions.unshift(newTx);
+      state.manualCash = Math.round((state.manualCash - amountVal) * 100) / 100;
+      state.lastAddedTx = newTx;
+
+      closeAddModal();
+      renderApp();
+      showToast(formatTL(amountVal, true) + ' bakiyeden düşüldü', true);
+      postRemoteAction({
+        action: 'add_expense',
+        amount: amountVal,
+        merchant: merchantVal,
+        category: catVal,
+        period: state.selectedPeriod,
+        week: weekVal,
+        source: 'Mobil Kokpit'
+      });
+    }
+
+    function openCategoryModal(txId) {
+      const tx = state.transactions.find((t) => t.id === txId);
+      if (!tx) return;
+      state.editingTxId = tx.id;
+      state.selectedEditCategory = tx.category;
+      state.confirmingDeleteTxId = null;
+      document.getElementById('cat-modal-merchant').textContent = tx.merchant;
+      document.getElementById('cat-modal-sub').textContent = formatTL(tx.amount, true) + ' · ' + tx.dateText;
+      document.getElementById('cat-modal-learn').checked = false;
+      resetDeleteButtonUi();
+      renderCategoryModalOptions();
+      const modal = document.getElementById('category-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function renderCategoryModalOptions() {
+      const container = document.getElementById('cat-modal-options');
+      if (!container) return;
+      container.innerHTML = state.categories.map((cat) => {
+        const isSelected = String(state.selectedEditCategory || '').toLowerCase() === cat.name.toLowerCase();
+        return `
+          <button
+            type="button"
+            data-cat-name="${escapeHtml(cat.name)}"
+            onclick="selectModalCategory(this.dataset.catName)"
+            class="flex w-full items-center justify-between rounded-2xl border px-3.5 py-2.5 text-left transition ${isSelected ? 'border-emerald-500 bg-emerald-50/90 text-emerald-950 shadow-2xs' : 'border-slate-200/80 bg-white text-slate-700 hover:bg-slate-50'}"
+          >
+            <div class="flex min-w-0 items-center gap-2.5">
+              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl text-sm ${cat.badgeBg}">${cat.emoji}</span>
+              <span class="font-spendee-title truncate text-xs font-bold">${escapeHtml(cat.name)}</span>
+            </div>
+            ${isSelected ? '<span class="text-xs font-extrabold text-emerald-600">✓</span>' : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectModalCategory(catName) {
+      state.selectedEditCategory = catName;
+      renderCategoryModalOptions();
+    }
+
+    function closeCategoryModal(event) {
+      if (event && event.target !== event.currentTarget) return;
+      state.editingTxId = null;
+      state.confirmingDeleteTxId = null;
+      const modal = document.getElementById('category-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function saveEditedCategory() {
+      const tx = state.transactions.find((t) => t.id === state.editingTxId);
+      if (!tx || !state.selectedEditCategory) return;
+      const newCat = state.selectedEditCategory;
+      const learnRule = Boolean(document.getElementById('cat-modal-learn') && document.getElementById('cat-modal-learn').checked);
+
+      tx.category = newCat;
+      closeCategoryModal();
+      renderApp();
+      showToast('Kategori güncellendi: ' + newCat);
+
+      postRemoteAction({
+        action: 'update_category',
+        rowNumber: tx.rowNumber || 0,
+        merchant: tx.merchant,
+        category: newCat,
+        learnRule: learnRule
+      });
+    }
+
+    function resetDeleteButtonUi() {
+      const btn = document.getElementById('cat-modal-delete-btn');
+      if (!btn) return;
+      btn.className = 'font-spendee-title flex w-full items-center justify-center gap-1.5 rounded-2xl border border-rose-200 bg-rose-50/70 py-2.5 text-xs font-bold text-rose-600 transition hover:bg-rose-100';
+      btn.innerHTML = '<span>🗑️ Bu Harcamayı Sil</span>';
+    }
+
+    function requestDeleteExpense() {
+      const tx = state.transactions.find((t) => t.id === state.editingTxId);
+      if (!tx) return;
+      const btn = document.getElementById('cat-modal-delete-btn');
+      if (state.confirmingDeleteTxId !== tx.id) {
+        state.confirmingDeleteTxId = tx.id;
+        if (btn) {
+          btn.className = 'font-spendee-title flex w-full items-center justify-center gap-1.5 rounded-2xl bg-rose-600 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-rose-700';
+          btn.innerHTML = '<span>⚠️ Emin misiniz? Silmek için tekrar dokunun</span>';
+        }
+        return;
+      }
+
+      state.transactions = state.transactions.filter((t) => t.id !== tx.id);
+      state.manualCash = Math.round((state.manualCash + (Number(tx.amount) || 0)) * 100) / 100;
+      state.confirmingDeleteTxId = null;
+      closeCategoryModal();
+      renderApp();
+      showToast('"' + tx.merchant + '" silindi (+' + formatTL(tx.amount, true) + ' iade)');
+      postRemoteAction({
+        action: 'delete_expense',
+        rowNumber: tx.rowNumber || 0,
+        merchant: tx.merchant,
+        amount: tx.amount
+      });
+    }
+
+    function renderApp() {
+      const main = document.getElementById('main-content');
+      if (!main) return;
+
+      let html = '';
+      if (state.activeTab === 'defter') html = renderDefterTab();
+      else if (state.activeTab === 'plan') html = renderPlanTab();
+      else html = renderCuzdanTab();
+
+      main.innerHTML = `<div class="animate-tab">${html}</div>`;
+
+      ['cuzdan', 'defter', 'plan'].forEach((t) => {
+        const btn = document.getElementById('nav-' + t);
+        if (!btn) return;
+        btn.className = 'nav-btn flex min-h-[44px] flex-col items-center justify-center rounded-2xl py-1.5 text-[11px] font-semibold transition ' +
+          (state.activeTab === t ? 'bg-emerald-50 text-emerald-700' : 'text-slate-500 hover:text-slate-800');
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setupPwaIconAndManifest();
+      renderApp();
+      if (state.isAppsScript || state.apiUrl) {
+        loadLiveData(true);
+      }
+    });
+
+    function generateSelectedAileIconPng(size) {
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const r = size * 0.22;
+
+      const grad = ctx.createLinearGradient(0, 0, size, size);
+      grad.addColorStop(0, '#0D9468');
+      grad.addColorStop(1, '#046C4E');
+
+      ctx.beginPath();
+      ctx.moveTo(r, 0);
+      ctx.lineTo(size - r, 0);
+      ctx.quadraticCurveTo(size, 0, size, r);
+      ctx.lineTo(size, size - r);
+      ctx.quadraticCurveTo(size, size, size - r, size);
+      ctx.lineTo(r, size);
+      ctx.quadraticCurveTo(0, size, 0, size - r);
+      ctx.lineTo(0, r);
+      ctx.quadraticCurveTo(0, 0, r, 0);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 ' + Math.round(size * 0.44) + 'px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('₺', size / 2, size * 0.41);
+
+      ctx.fillStyle = '#EAB308';
+      ctx.font = '700 ' + Math.round(size * 0.165) + 'px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('aile', size / 2, size * 0.76);
+
+      return canvas.toDataURL('image/png');
+    }
+
+    function setupPwaIconAndManifest() {
+      try {
+        const icon192 = generateSelectedAileIconPng(192);
+        const icon512 = generateSelectedAileIconPng(512);
+        const appleLink = document.getElementById('apple-icon-link');
+        const favLink = document.getElementById('favicon-link');
+        if (appleLink) appleLink.href = icon192;
+        if (favLink) favLink.href = icon192;
+        window.__selectedIcon512 = icon512;
+      } catch (e) {}
+    }
+  </script>
+</body>
+</html>
