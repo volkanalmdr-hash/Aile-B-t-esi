@@ -443,6 +443,20 @@
     if (data.manualCash !== undefined && !isNaN(Number(data.manualCash))) {
       state.manualCash = Number(data.manualCash);
     }
+    if (data.periodPlans && typeof data.periodPlans === 'object') {
+      Object.keys(data.periodPlans).forEach((pKey) => {
+        if (!PERIOD_PLANS[pKey]) return;
+        const incoming = data.periodPlans[pKey];
+        if (!incoming || typeof incoming !== 'object') return;
+        PERIOD_PLANS[pKey] = Object.assign({}, PERIOD_PLANS[pKey], incoming);
+        if (PERIOD_PLANS[pKey].income > 0 && PERIOD_PLANS[pKey].totalExpense > 0) {
+          PERIOD_PLANS[pKey].totalExpenseShare = ((PERIOD_PLANS[pKey].totalExpense / PERIOD_PLANS[pKey].income) * 100).toFixed(1).replace('.', ',') + '%';
+          if (PERIOD_PLANS[pKey].netDiff !== undefined) {
+            PERIOD_PLANS[pKey].netDiffShare = ((PERIOD_PLANS[pKey].netDiff / PERIOD_PLANS[pKey].income) * 100).toFixed(1).replace('.', ',') + '%';
+          }
+        }
+      });
+    }
     if (Array.isArray(data.transactions)) {
       state.transactions = data.transactions.map((tx) => ({
         id: String(tx.id || ''),
