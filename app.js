@@ -35,7 +35,7 @@
 
   const FALLBACK_COLORS = ['#10B981', '#0EA5E9', '#8B5CF6', '#6366F1', '#EC4899', '#F59E0B', '#14B8A6', '#F97316'];
 
-  // Finansal Özgürlük Planı Dönem Projeksiyonları (Yeni %4,08 Brüt / %5,304 Vergili KMH Oranıyla)
+  // Finansal Özgürlük Planı Dönem Projeksiyonları (Canlı E-Tablo verisi gelince üzerine yazılır)
   const PERIOD_PLANS = {
     'Kas 2026': {
       label: 'Kas 2026',
@@ -568,7 +568,6 @@
     const isFirstHalf = activeWeekInfo.id === 'W1' || activeWeekInfo.id === 'W2';
     const halfLabel = isFirstHalf ? '1. Dönem (5–19): 21.500 TL' : '2. Dönem (20–4): 21.500 TL';
 
-    // Üst Başlık (Orijinal Aile Bütçesi + Canlı/Durum + Dönem + Çark)
     const header = createEl('header', 'top-header');
     const hLeft = createEl('div', 'header-left');
     hLeft.appendChild(createEl('h1', 'app-title truncate', 'Aile Bütçesi'));
@@ -593,7 +592,6 @@
     header.appendChild(hRight);
     frag.appendChild(header);
 
-    // Kategori hesaplamaları
     let sumActiveWeekSpent = 0;
     let sumWeeklyLimits = 0;
     const categoryTotals = [];
@@ -670,7 +668,6 @@
     const pace = computePaceMetrics(activeWeekInfo.id, sumActiveWeekSpent, totalWeeklyLimit);
     const totalSpentPct = Math.min(100, Math.round((sumActiveWeekSpent / totalWeeklyLimit) * 100));
 
-    // 1. HERO HAFTALIK HESAP ÖZETİ (Spendee Zümrüt Gradyan)
     const hero = createEl('section', 'hero-card');
     const hTop = createEl('div', 'hero-top-row');
     hTop.appendChild(createEl('span', 'hero-kicker', period.rangeText));
@@ -695,7 +692,6 @@
     hMain.appendChild(todayBox);
     hero.appendChild(hMain);
 
-    // Harcama Hızı Çubuğu
     const paceStrip = createEl('div', 'pace-strip');
     const pTop = createEl('div', 'pace-strip-top');
     pTop.appendChild(createEl('span', 'pace-strip-title', 'Harcama Hızı (' + pace.elapsedDays + '/' + pace.totalDays + '. gün)'));
@@ -720,7 +716,6 @@
     paceStrip.appendChild(pTrackHero);
     hero.appendChild(paceStrip);
 
-    // Hafta Seçici Haplar
     const pills = createEl('div', 'week-pills');
     ['W1', 'W2', 'W3', 'W4'].forEach((wKey, idx) => {
       const btn = createEl('button', 'week-pill' + (wKey === activeWeekInfo.id ? ' active' : ''), (idx + 1) + '. Hafta');
@@ -731,7 +726,6 @@
     });
     hero.appendChild(pills);
 
-    // Çok Renkli Yığılmış Kategori Çubuğu (Orijinal Spendee Bar)
     const stackedBar = createEl('div', 'stacked-bar');
     const activeCats = categoryTotals.filter((item) => item.spent > 0);
     if (activeCats.length > 0) {
@@ -750,7 +744,6 @@
     }
     hero.appendChild(stackedBar);
 
-    // Alt Metrikler
     const metrics = createEl('div', 'hero-metrics');
     const mLeft = createEl('div', 'min-w-0');
     mLeft.appendChild(createEl('span', 'metric-label', 'Haftalık Tavan'));
@@ -765,7 +758,6 @@
     hero.appendChild(metrics);
     frag.appendChild(hero);
 
-    // 2. BÖLÜM 3: HAFTALIK TAKİP PLANI
     const secHead = createEl('div', 'section-header');
     secHead.appendChild(createEl('h2', 'section-kicker truncate', 'Bölüm 3 · ' + activeWeekInfo.shortLabel + ' Dağılımı'));
     secHead.appendChild(createEl('span', 'section-meta num', 'Tavan: ' + formatTL(totalWeeklyLimit, false)));
@@ -786,7 +778,6 @@
       return tx.merchant.toLowerCase().includes(q) || tx.category.toLowerCase().includes(q);
     });
 
-    // Başlık
     const header = createEl('header', 'defter-header');
     const hLeft = createEl('div', '');
     hLeft.appendChild(createEl('h1', 'page-title', 'Günlük Defter'));
@@ -795,7 +786,6 @@
     header.appendChild(createEl('span', 'count-pill num', filtered.length + ' Kayıt'));
     frag.appendChild(header);
 
-    // Genel Hesap Özeti Kutusu
     const sumBox = createEl('section', 'summary-box');
     const sumHead = createEl('div', 'summary-head');
     sumHead.appendChild(createEl('h2', 'summary-head-title', 'Genel Hesap Özeti'));
@@ -846,7 +836,6 @@
     sumBox.appendChild(remRow);
     frag.appendChild(sumBox);
 
-    // Arama Kutusu
     const search = createEl('input', 'search-input');
     search.type = 'search';
     search.value = state.searchQuery;
@@ -854,7 +843,6 @@
     search.dataset.action = 'search-defter';
     frag.appendChild(search);
 
-    // İşlem Listesi
     const listCard = createEl('section', 'tx-list-card');
     if (filtered.length === 0) {
       listCard.appendChild(createEl('p', 'page-sub', 'Eşleşen harcama kaydı bulunamadı.'));
@@ -901,7 +889,6 @@
       ? 100
       : Math.min(99, Math.max(2, Math.round((paidOff / initialDebt) * 100)));
 
-    // Başlık & Mayıs 2027 İlerleme Çubuğu
     const header = createEl('header', '');
     const topRow = createEl('div', 'top-header');
     const hLeft = createEl('div', 'min-w-0');
@@ -931,7 +918,6 @@
     header.appendChild(goalBox);
     frag.appendChild(header);
 
-    // Aylık Gelir Kartı
     const incCard = createEl('div', 'spendee-card');
     incCard.style.marginTop = '12px';
     const incHead = createEl('div', 'cat-card-top');
@@ -944,7 +930,6 @@
     incCard.appendChild(incVal);
     frag.appendChild(incCard);
 
-    // Sabit & Esnek Tavan 2'li Izgara
     const g1 = createEl('div', 'grid-2');
     const fixedCard = createEl('div', 'spendee-card');
     fixedCard.appendChild(createEl('span', 'section-kicker', 'Sabit & Taksit'));
@@ -960,7 +945,6 @@
     g1.appendChild(flexCard);
     frag.appendChild(g1);
 
-    // Borcu Azaltan Fark & Hedef Kapanış Borcu
     const g2 = createEl('div', 'grid-2');
     const diffCard = createEl('div', 'emerald-tint-card');
     diffCard.appendChild(createEl('span', 'summary-head-title', 'Borcu Azaltan Fark'));
@@ -976,7 +960,6 @@
     g2.appendChild(debtCard);
     frag.appendChild(g2);
 
-    // Bölüm 1: Gelir ve Gider Dağılımı Tablosu
     const sheetCard = createEl('section', 'plan-sheet-card');
     const sHead = createEl('div', 'plan-sheet-head');
     sHead.appendChild(createEl('h2', 'section-kicker', '📋 Bölüm 1: ' + (period.fullMonthTitle || period.label).toUpperCase() + ' Gelir ve Gider Dağılımı'));
