@@ -324,6 +324,8 @@
     editingTxId: null,
     selectedEditCategory: null,
     confirmDeleteTxId: null,
+    isSubmitting: false,
+    userPickedPeriod: false,
     isLive: false,
     syncStatus: 'Örnek Mod'
   };
@@ -434,6 +436,14 @@
 
   function applySnapshot(data) {
     if (!data || typeof data !== 'object') return;
+    if (data.activePeriod && PERIOD_PLANS[data.activePeriod] && !state.userPickedPeriod) {
+      state.selectedPeriod = data.activePeriod;
+      saveStorage(STORAGE_KEYS.PERIOD, state.selectedPeriod);
+      const currentCalendarPeriod = getDefaultPeriodByDate();
+      state.activeWeekCode = (data.activePeriod === currentCalendarPeriod)
+        ? getActiveWeekFromDate().id
+        : 'W1';
+    }
     if (Array.isArray(data.categories) && data.categories.length > 0) {
       state.categories = hydrateCategories(data.categories);
       if (!state.categories.some((c) => c.name === state.selectedAddCategory)) {
@@ -1158,6 +1168,8 @@
   }
 
   async function handleSubmitExpense() {
+    if (state.isSubmitting) return;
+
     const amtInp = document.getElementById('add-amount');
     const weekSel = document.getElementById('add-week');
     const merchInp = document.getElementById('add-merchant');
@@ -1197,6 +1209,7 @@
       return;
     }
 
+    state.isSubmitting = true;
     try {
       const res = await api('add_expense', {
         amount: amount,
@@ -1224,6 +1237,8 @@
       showToast(formatTL(amount, true) + ' bakiyeden düşüldü', true);
     } catch (err) {
       showToast(err.message, false);
+    } finally {
+      state.isSubmitting = false;
     }
   }
 
@@ -1436,6 +1451,7 @@
   document.addEventListener('change', (event) => {
     const target = event.target;
     if (target && target.dataset && target.dataset.action === 'change-period') {
+      state.userPickedPeriod = true;
       state.selectedPeriod = target.value;
       saveStorage(STORAGE_KEYS.PERIOD, state.selectedPeriod);
       const currentCalendarPeriod = getDefaultPeriodByDate();
