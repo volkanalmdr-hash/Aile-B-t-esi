@@ -72,30 +72,30 @@
       fullMonthTitle: 'Aralık 2026',
       rangeText: '5 Ara – 4 Oca 2027',
       fullRangeText: '5 Aralık – 4 Ocak 2027',
-      stageNote: '5 Ara – 4 Oca · Aktif Dönem · Yeni %4,08 KMH Faiziyle 1. Aşama',
+      stageNote: '5 Ara – 4 Oca · Aktif Dönem · Finansal Özgürlük Planı 1. Aşama',
       flexCeiling: 43000,
       income: 103250,
-      incomeDetail: 'Ana Maaş (69.000) + Emekli (34.250)',
-      fixedExpenses: 51507.60,
-      fixedDetail: 'Kart, Epilasyon, Eğitim, Aidat, Fatura',
-      netDiff: 2327.07,
+      incomeDetail: 'İş Yeri (69.000 TL) + Emekli (34.250 TL)',
+      fixedExpenses: 50946.23,
+      fixedDetail: 'Kart, Faiz, Epilasyon, Eğitim, Aidat, Fatura',
+      netDiff: 9303.77,
       netDiffDetail: 'Avans Borcunu Düşüren Nakit (Aralık Tasarrufu)',
-      closingDebt: 118625.59,
+      closingDebt: 111648.89,
       openingDebtDetail: 'Açılış: 120.953 TL (Limit: 120.000 TL)',
-      totalExpense: 100922.93,
-      totalExpenseShare: '97,7%',
-      netDiffShare: '2,3%',
+      totalExpense: 93946.23,
+      totalExpenseShare: '91,0%',
+      netDiffShare: '9,0%',
       incomeItems: [
-        { name: 'Ana Maaş Geliri', detail: 'Ayın 5\'i & 20\'si', amount: 69000.00, share: '66,8%' },
-        { name: 'Emekli Maaşı Geliri', detail: 'Ayın 18\'i', amount: 34250.00, share: '33,2%' }
+        { name: 'İş Yeri Maaşı', detail: 'Çetinkaya (5\'i & 20\'si)', amount: 69000.00, share: '66,8%' },
+        { name: 'Emekli Maaşı', detail: 'Garanti Emekli (18\'i)', amount: 34250.00, share: '33,2%' }
       ],
       expenseItems: [
-        { name: 'Kredi & Kart Taksitleri (Aralık)', detail: 'Kart: 26.898 TL', amount: 26897.60, share: '26,1%' },
+        { name: 'Kredi & Kart Taksitleri (Aralık)', detail: 'Kart: 21.401,36 TL', amount: 21401.36, share: '20,7%' },
         { name: 'Sabit Giderler', detail: 'Site (5.210) + Fatura (5.000)', amount: 10210.00, share: '9,9%' },
         { name: 'Epilasyon Taksiti', detail: '1. Taksit (1/5)', amount: 4400.00, share: '4,3%' },
-        { name: 'Eğitim Danışmanlığı', detail: 'Mart 2027\'de Bitecek', amount: 10000.00, share: '9,7%' },
+        { name: 'Eğitim Danışmanlığı', detail: 'Şubat 2027\'de Bitecek', amount: 10000.00, share: '9,7%' },
         { name: 'Esnek Harcama Tavanı', detail: '5\'i-19\'u ve 20\'si-4\'ü', amount: 43000.00, share: '41,6%' },
-        { name: 'Avans Faiz Tahakkuku', detail: 'KMH %4,08 Brüt (%5,304 Vergili)', amount: 6415.33, share: '6,2%' }
+        { name: 'Avans Faiz Tahakkuku', detail: 'Garanti KMH (%5,525)', amount: 4934.87, share: '4,8%' }
       ]
     },
     'Oca 2027': {
@@ -106,27 +106,27 @@
       stageNote: '5 Oca – 4 Şub · Planlanan Dönem · Finansal Özgürlük Planı 1. Aşama',
       flexCeiling: 43000,
       income: 103250,
-      incomeDetail: 'Ana Maaş (69.000) + Emekli (34.250)',
-      fixedExpenses: 56931.00,
+      incomeDetail: 'İş Yeri (69.000 TL) + Emekli (34.250 TL)',
+      fixedExpenses: 39812.00,
       fixedDetail: 'QNB 1. Taksit, Kart, Epilasyon, Eğitim, Sabit',
-      netDiff: 3027.10,
+      netDiff: 15503.00,
       netDiffDetail: 'Avans Borcunu Düşüren Nakit (Ocak Tasarrufu)',
-      closingDebt: 115598.49,
-      openingDebtDetail: 'Açılış: 118.626 TL (Limit: 120.000 TL)',
-      totalExpense: 100222.90,
-      totalExpenseShare: '97,1%',
-      netDiffShare: '2,9%',
+      closingDebt: 96145.89,
+      openingDebtDetail: 'Açılış: 111.649 TL (Limit: 120.000 TL)',
+      totalExpense: 87747.00,
+      totalExpenseShare: '85,0%',
+      netDiffShare: '15,0%',
       incomeItems: [
-        { name: 'Ana Maaş Geliri', detail: 'Ayın 5\'i & 20\'si', amount: 69000.00, share: '66,8%' },
-        { name: 'Emekli Maaşı Geliri', detail: 'Ayın 18\'i', amount: 34250.00, share: '33,2%' }
+        { name: 'İş Yeri Maaşı', detail: 'Çetinkaya (5\'i & 20\'si)', amount: 69000.00, share: '66,8%' },
+        { name: 'Emekli Maaşı', detail: 'Garanti Emekli (18\'i)', amount: 34250.00, share: '33,2%' }
       ],
       expenseItems: [
-        { name: 'Kredi & Kart Taksitleri (Ocak)', detail: 'Kart + QNB 1. Taksit', amount: 32321.00, share: '31,3%' },
+        { name: 'Kredi & Kart Taksitleri (Ocak)', detail: 'Kart + QNB 1. Taksit', amount: 15202.00, share: '14,7%' },
         { name: 'Sabit Giderler', detail: 'Site (5.210) + Fatura (5.000)', amount: 10210.00, share: '9,9%' },
         { name: 'Epilasyon Taksiti', detail: '2. Taksit (2/5)', amount: 4400.00, share: '4,3%' },
-        { name: 'Eğitim Danışmanlığı', detail: 'Mart 2027\'de Bitecek', amount: 10000.00, share: '9,7%' },
+        { name: 'Eğitim Danışmanlığı', detail: 'Şubat 2027\'de Bitecek', amount: 10000.00, share: '9,7%' },
         { name: 'Esnek Harcama Tavanı', detail: '5\'i-19\'u ve 20\'si-4\'ü', amount: 43000.00, share: '41,6%' },
-        { name: 'Avans Faiz Tahakkuku', detail: 'KMH %4,08 Brüt (%5,304 Vergili)', amount: 6291.90, share: '6,1%' }
+        { name: 'Avans Faiz Tahakkuku', detail: 'Garanti KMH (%5,525)', amount: 4935.00, share: '4,8%' }
       ]
     },
     'Şub 2027': {
@@ -138,25 +138,25 @@
       flexCeiling: 43000,
       income: 144575,
       incomeDetail: 'Ana Maaş + Prim (100.050) + Emekli (44.525)',
-      fixedExpenses: 64123.00,
+      fixedExpenses: 47004.00,
       fixedDetail: 'QNB (2. Taksit) + ING (1. Taksit) + Kart + Sabit',
-      netDiff: 31964.00,
+      netDiff: 50571.00,
       netDiffDetail: 'Avans Borcunu Hızla Eriten Şubat Fazlası',
-      closingDebt: 83634.49,
-      openingDebtDetail: 'Açılış: 115.598 TL (Limit: 120.000 TL)',
-      totalExpense: 112611.00,
-      totalExpenseShare: '77,9%',
-      netDiffShare: '22,1%',
+      closingDebt: 45574.89,
+      openingDebtDetail: 'Açılış: 96.146 TL (Limit: 120.000 TL)',
+      totalExpense: 94004.00,
+      totalExpenseShare: '65,0%',
+      netDiffShare: '35,0%',
       incomeItems: [
-        { name: 'Ana Maaş + %15 Prim', detail: 'Zamlı (5\'i & 20\'si)', amount: 100050.00, share: '69,2%' },
-        { name: 'Emekli Maaşı (%30 Zamlı)', detail: 'Ayın 18\'i', amount: 44525.00, share: '30,8%' }
+        { name: 'İş Yeri Maaşı + Prim', detail: 'Zamlı (5\'i & 20\'si)', amount: 100050.00, share: '69,2%' },
+        { name: 'Emekli Maaşı (%30 Zamlı)', detail: 'Garanti Emekli (18\'i)', amount: 44525.00, share: '30,8%' }
       ],
       expenseItems: [
         { name: 'QNB & ING Kredi Taksitleri', detail: 'QNB (5.423) + ING (7.192)', amount: 12615.00, share: '8,7%' },
-        { name: 'Kredi Kartı & Epilasyon', detail: 'Kart (26.898) + Epilasyon (4.400)', amount: 31298.00, share: '21,6%' },
-        { name: 'Sabit & Eğitim Giderleri', detail: 'Aidat, Fatura (10.210) + Eğitim (10.000)', amount: 20210.00, share: '14,0%' },
+        { name: 'Kredi Kartı & Epilasyon', detail: 'Kart + Epilasyon (4.400)', amount: 14179.00, share: '9,8%' },
+        { name: 'Sabit & Eğitim Giderleri', detail: 'Aidat/Fatura (10.210) + Eğitim (10.000)', amount: 20210.00, share: '14,0%' },
         { name: 'Esnek Harcama Tavanı', detail: '50/50 Kuralı Korunuyor', amount: 43000.00, share: '29,7%' },
-        { name: 'Avans Faiz Tahakkuku', detail: 'KMH %4,08 Brüt (%5,304 Vergili)', amount: 5488.00, share: '3,8%' }
+        { name: 'Avans Faiz Tahakkuku', detail: 'Garanti KMH (%5,525)', amount: 4000.00, share: '2,8%' }
       ]
     },
     'Mar 2027': {
@@ -167,26 +167,26 @@
       stageNote: '5 Mar – 4 Nis · Eğitim Ödemesinin Son Ayı',
       flexCeiling: 43000,
       income: 134225,
-      incomeDetail: 'Ana Maaş (89.700) + Emekli (44.525)',
-      fixedExpenses: 64123.00,
-      fixedDetail: 'QNB, ING, Kart, Epilasyon, Eğitim (Son), Sabit',
-      netDiff: 23175.00,
+      incomeDetail: 'İş Yeri (89.700) + Emekli (44.525)',
+      fixedExpenses: 37004.00,
+      fixedDetail: 'QNB, ING, Kart, Epilasyon, Sabit',
+      netDiff: 52221.00,
       netDiffDetail: 'Avans Borcuna Aktarılan Mart Tasarrufu',
-      closingDebt: 60459.49,
-      openingDebtDetail: 'Açılış: 83.634 TL (Limit: 120.000 TL)',
-      totalExpense: 111050.00,
-      totalExpenseShare: '82,7%',
-      netDiffShare: '17,3%',
+      closingDebt: 0.00,
+      openingDebtDetail: 'Açılış: 45.575 TL → Kapanış: 0,00 TL',
+      totalExpense: 82004.00,
+      totalExpenseShare: '61,1%',
+      netDiffShare: '38,9%',
       incomeItems: [
-        { name: 'Ana Maaş (Zamlı)', detail: 'Ayın 5\'i & 20\'si', amount: 89700.00, share: '66,8%' },
-        { name: 'Emekli Maaşı (Zamlı)', detail: 'Ayın 18\'i', amount: 44525.00, share: '33,2%' }
+        { name: 'İş Yeri Maaşı (Zamlı)', detail: 'Çetinkaya (5\'i & 20\'si)', amount: 89700.00, share: '66,8%' },
+        { name: 'Emekli Maaşı (Zamlı)', detail: 'Garanti Emekli (18\'i)', amount: 44525.00, share: '33,2%' }
       ],
       expenseItems: [
         { name: 'QNB & ING Kredi Taksitleri', detail: 'QNB (5.423) + ING (7.192)', amount: 12615.00, share: '9,4%' },
-        { name: 'Kredi Kartı & Epilasyon', detail: 'Kart (26.898) + Epilasyon (4.400)', amount: 31298.00, share: '23,3%' },
-        { name: 'Sabit & Eğitim (Son Taksit)', detail: 'Aidat/Fatura (10.210) + Eğitim (10.000)', amount: 20210.00, share: '15,1%' },
+        { name: 'Kredi Kartı & Epilasyon', detail: 'Kart + Epilasyon (4.400)', amount: 14179.00, share: '10,6%' },
+        { name: 'Sabit Giderler', detail: 'Aidat/Fatura (10.210)', amount: 10210.00, share: '7,6%' },
         { name: 'Esnek Harcama Tavanı', detail: '50/50 Kuralı', amount: 43000.00, share: '32,0%' },
-        { name: 'Avans Faiz Tahakkuku', detail: 'KMH %4,08 Brüt (%5,304 Vergili)', amount: 3927.00, share: '2,9%' }
+        { name: 'Avans Faiz Tahakkuku', detail: 'Garanti KMH', amount: 2000.00, share: '1,5%' }
       ]
     },
     'Nis 2027': {
@@ -194,28 +194,27 @@
       fullMonthTitle: 'Nisan 2027',
       rangeText: '5 Nis – 4 May 2027',
       fullRangeText: '5 Nisan – 4 Mayıs 2027',
-      stageNote: '5 Nis – 4 May · Eğitim Gideri Bitti (+10.000 TL Rahatlama)',
+      stageNote: '5 Nis – 4 May · Birikim Fonu Dönemi',
       flexCeiling: 43000,
       income: 134225,
-      incomeDetail: 'Ana Maaş (89.700) + Emekli (44.525)',
-      fixedExpenses: 49723.00,
-      fixedDetail: 'QNB, ING, Kart, Sabit (Eğitim & Epilasyon Bitti)',
-      netDiff: 38792.00,
-      netDiffDetail: 'Avans Borcuna Aktarılan Nisan Tasarrufu',
-      closingDebt: 21667.49,
-      openingDebtDetail: 'Açılış: 60.459 TL (Borç Sıfırlanmaya Yakın)',
-      totalExpense: 95433.00,
-      totalExpenseShare: '71,1%',
-      netDiffShare: '28,9%',
+      incomeDetail: 'İş Yeri (89.700) + Emekli (44.525)',
+      fixedExpenses: 32604.00,
+      fixedDetail: 'QNB, ING, Kart, Sabit Giderler',
+      netDiff: 58621.00,
+      netDiffDetail: 'Birikim Fonuna Aktarılan Net Fazla',
+      closingDebt: 0.00,
+      openingDebtDetail: 'KMH Borcu Sıfırlandı (BORÇSUZ)',
+      totalExpense: 75604.00,
+      totalExpenseShare: '56,3%',
+      netDiffShare: '43,7%',
       incomeItems: [
-        { name: 'Ana Maaş (Zamlı)', detail: 'Ayın 5\'i & 20\'si', amount: 89700.00, share: '66,8%' },
-        { name: 'Emekli Maaşı (Zamlı)', detail: 'Ayın 18\'i', amount: 44525.00, share: '33,2%' }
+        { name: 'İş Yeri Maaşı (Zamlı)', detail: 'Çetinkaya (5\'i & 20\'si)', amount: 89700.00, share: '66,8%' },
+        { name: 'Emekli Maaşı (Zamlı)', detail: 'Garanti Emekli (18\'i)', amount: 44525.00, share: '33,2%' }
       ],
       expenseItems: [
         { name: 'QNB & ING Kredi Taksitleri', detail: 'QNB (5.423) + ING (7.192)', amount: 12615.00, share: '9,4%' },
-        { name: 'Kredi Kartı & Sabit Giderler', detail: 'Kart (26.898) + Aidat/Fatura (10.210)', amount: 37108.00, share: '27,6%' },
-        { name: 'Esnek Harcama Tavanı', detail: '50/50 Kuralı', amount: 43000.00, share: '32,0%' },
-        { name: 'Avans Faiz Tahakkuku', detail: 'KMH %4,08 Brüt (%5,304 Vergili)', amount: 2710.00, share: '2,0%' }
+        { name: 'Kredi Kartı & Sabit Giderler', detail: 'Kart + Aidat/Fatura (10.210)', amount: 19989.00, share: '14,9%' },
+        { name: 'Esnek Harcama Tavanı', detail: '50/50 Kuralı', amount: 43000.00, share: '32,0%' }
       ]
     },
     'May 2027': {
@@ -223,28 +222,27 @@
       fullMonthTitle: 'Mayıs 2027',
       rangeText: '5 May – 4 Haz 2027',
       fullRangeText: '5 Mayıs – 4 Haziran 2027',
-      stageNote: '5 May – 4 Haz · 🎯 KMH Borcu Tamamen Sıfırlanıyor!',
+      stageNote: '5 May – 4 Haz · 🎯 Tam Borçsuz & Birikim Dönemi',
       flexCeiling: 43000,
       income: 134225,
-      incomeDetail: 'Ana Maaş (89.700) + Emekli (44.525)',
-      fixedExpenses: 49723.00,
+      incomeDetail: 'İş Yeri (89.700) + Emekli (44.525)',
+      fixedExpenses: 32604.00,
       fixedDetail: 'QNB, ING, Kart, Sabit Giderler',
-      netDiff: 40762.00,
-      netDiffDetail: 'Kalan 21.667 TL Kapatılır + 19.095 TL Birikime Geçer',
+      netDiff: 58621.00,
+      netDiffDetail: 'Doğrudan Birikim Fonuna Aktarılır',
       closingDebt: 0.00,
-      openingDebtDetail: 'Açılış: 21.667 TL → Kapanış: 0,00 TL (BORÇSUZ)',
-      totalExpense: 93463.00,
-      totalExpenseShare: '69,6%',
-      netDiffShare: '30,4%',
+      openingDebtDetail: 'Kapanış: 0,00 TL (BORÇSUZ)',
+      totalExpense: 75604.00,
+      totalExpenseShare: '56,3%',
+      netDiffShare: '43,7%',
       incomeItems: [
-        { name: 'Ana Maaş (Zamlı)', detail: 'Ayın 5\'i & 20\'si', amount: 89700.00, share: '66,8%' },
-        { name: 'Emekli Maaşı (Zamlı)', detail: 'Ayın 18\'i', amount: 44525.00, share: '33,2%' }
+        { name: 'İş Yeri Maaşı (Zamlı)', detail: 'Çetinkaya (5\'i & 20\'si)', amount: 89700.00, share: '66,8%' },
+        { name: 'Emekli Maaşı (Zamlı)', detail: 'Garanti Emekli (18\'i)', amount: 44525.00, share: '33,2%' }
       ],
       expenseItems: [
         { name: 'QNB & ING Kredi Taksitleri', detail: 'QNB (5.423) + ING (7.192)', amount: 12615.00, share: '9,4%' },
-        { name: 'Kredi Kartı & Sabit Giderler', detail: 'Kart (26.898) + Aidat/Fatura (10.210)', amount: 37108.00, share: '27,6%' },
-        { name: 'Esnek Harcama Tavanı', detail: '50/50 Kuralı', amount: 43000.00, share: '32,0%' },
-        { name: 'Avans Faiz Tahakkuku', detail: 'Son Kısmi Faiz (%4,08)', amount: 740.00, share: '0,6%' }
+        { name: 'Kredi Kartı & Sabit Giderler', detail: 'Kart + Aidat/Fatura (10.210)', amount: 19989.00, share: '14,9%' },
+        { name: 'Esnek Harcama Tavanı', detail: '50/50 Kuralı', amount: 43000.00, share: '32,0%' }
       ]
     }
   };
@@ -407,7 +405,6 @@
     }, allowUndo ? 4500 : 2800);
   }
 
-  // Tek merkezi POST API istemcisi (GET yok, URL parametresi yok, anahtar gövdede)
   async function api(action, veri) {
     if (!state.apiUrl || !state.apiSecret) {
       throw new Error('Bağlantı URL ve güvenlik anahtarı zorunludur.');
@@ -458,13 +455,27 @@
         if (!PERIOD_PLANS[pKey]) return;
         const incoming = data.periodPlans[pKey];
         if (!incoming || typeof incoming !== 'object') return;
-        PERIOD_PLANS[pKey] = Object.assign({}, PERIOD_PLANS[pKey], incoming);
-        if (PERIOD_PLANS[pKey].income > 0 && PERIOD_PLANS[pKey].totalExpense > 0) {
-          PERIOD_PLANS[pKey].totalExpenseShare = ((PERIOD_PLANS[pKey].totalExpense / PERIOD_PLANS[pKey].income) * 100).toFixed(1).replace('.', ',') + '%';
-          if (PERIOD_PLANS[pKey].netDiff !== undefined) {
-            PERIOD_PLANS[pKey].netDiffShare = ((PERIOD_PLANS[pKey].netDiff / PERIOD_PLANS[pKey].income) * 100).toFixed(1).replace('.', ',') + '%';
+
+        const merged = Object.assign({}, PERIOD_PLANS[pKey], incoming);
+        if (Array.isArray(incoming.incomeItems) && incoming.incomeItems.length > 0) {
+          merged.incomeItems = incoming.incomeItems;
+        }
+        if (Array.isArray(incoming.expenseItems) && incoming.expenseItems.length > 0) {
+          merged.expenseItems = incoming.expenseItems;
+          if (!incoming.fixedExpenses) {
+            const nonFlexSum = incoming.expenseItems
+              .filter((it) => String(it.name || '').toLowerCase().indexOf('esnek') === -1)
+              .reduce((s, it) => s + (Number(it.amount) || 0), 0);
+            if (nonFlexSum > 0) merged.fixedExpenses = Math.round(nonFlexSum * 100) / 100;
           }
         }
+        if (merged.income > 0 && merged.totalExpense > 0) {
+          merged.totalExpenseShare = ((merged.totalExpense / merged.income) * 100).toFixed(1).replace('.', ',') + '%';
+          if (merged.netDiff !== undefined) {
+            merged.netDiffShare = ((merged.netDiff / merged.income) * 100).toFixed(1).replace('.', ',') + '%';
+          }
+        }
+        PERIOD_PLANS[pKey] = merged;
       });
     }
     if (Array.isArray(data.transactions)) {
