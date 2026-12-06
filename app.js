@@ -967,14 +967,31 @@
     frag.appendChild(g1);
 
     const g2 = createEl('div', 'grid-2');
+    const isDebtFree = currentDebt === 0;
+    const cumMatch = String(period.openingDebtDetail || '').match(/Kümülatif Birikim:\s*([\d.,]+)/i);
+    const cumulativeSavings = cumMatch
+      ? (parseFloat(cumMatch[1].replace(/\./g, '').replace(',', '.')) || 0)
+      : 0;
+
     const diffCard = createEl('div', 'emerald-tint-card');
-    diffCard.appendChild(createEl('span', 'summary-head-title', 'Borcu Azaltan Fark'));
+    diffCard.appendChild(createEl('span', 'summary-head-title', isDebtFree ? 'Birikime Aktarılan Fark' : 'Borcu Azaltan Fark'));
     diffCard.appendChild(createEl('p', 'cat-mid-val num text-emerald', formatTL(period.netDiff || 0, true)));
-    diffCard.appendChild(createEl('p', 'cat-sub', period.netDiffDetail || ''));
+    diffCard.appendChild(
+      createEl(
+        'p',
+        'cat-sub',
+        isDebtFree ? 'Birikim Fonuna Aktarılan Net Fazla' : (period.netDiffDetail || '')
+      )
+    );
 
     const debtCard = createEl('div', 'spendee-card');
-    debtCard.appendChild(createEl('span', 'section-kicker', 'Hedef Kapanış Borcu'));
-    debtCard.appendChild(createEl('p', 'cat-mid-val num', formatTL(period.closingDebt, true)));
+    debtCard.appendChild(createEl('span', 'section-kicker', isDebtFree ? 'Kümülatif Birikim' : 'Hedef Kapanış Borcu'));
+    const debtMainVal = createEl(
+      'p',
+      'cat-mid-val num' + (isDebtFree && cumulativeSavings > 0 ? ' text-emerald' : ''),
+      formatTL(isDebtFree && cumulativeSavings > 0 ? cumulativeSavings : period.closingDebt, true)
+    );
+    debtCard.appendChild(debtMainVal);
     debtCard.appendChild(createEl('p', 'cat-sub', period.openingDebtDetail || ''));
 
     g2.appendChild(diffCard);
