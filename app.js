@@ -1057,8 +1057,18 @@
 
     const netBar = createEl('div', 'plan-net-diff');
     const nbL = createEl('div', 'min-w-0');
-    nbL.appendChild(createEl('p', 'modal-title', 'BORCU AZALTAN NET FARK')).style.color = '#FFFFFF';
-    nbL.appendChild(createEl('p', 'tx-meta', 'Avans Borcuna Aktarılan'));
+    nbL.appendChild(
+      createEl('p', 'modal-title', isDebtFree ? 'BİRİKİME AKTARILAN NET FARK' : 'BORCU AZALTAN NET FARK')
+    ).style.color = '#FFFFFF';
+    nbL.appendChild(
+      createEl(
+        'p',
+        'tx-meta',
+        isDebtFree
+          ? ('Birikim Fonuna Aktarılan' + (cumulativeSavings > 0 ? (' · Kümülatif: ' + formatTL(cumulativeSavings, false)) : ''))
+          : 'Avans Borcuna Aktarılan'
+      )
+    );
     const nbR = createEl('div', 'tx-right');
     const nbVal = createEl('p', 'cat-mid-val num', formatTL(period.netDiff || 0, true));
     nbVal.style.color = '#34D399';
