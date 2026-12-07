@@ -226,23 +226,247 @@
       flexCeiling: 43000,
       income: 134225,
       incomeDetail: 'İş Yeri (89.700) + Emekli (44.525)',
-      fixedExpenses: 32604.00,
-      fixedDetail: 'QNB, ING, Kart, Sabit Giderler',
-      netDiff: 58621.00,
-      netDiffDetail: 'Doğrudan Birikim Fonuna Aktarılır',
+      fixedExpenses: 27708.56,
+      fixedDetail: 'ING Kredisi + Sabit Giderler',
+      netDiff: 63516.44,
+      netDiffDetail: 'Birikim Fonuna Aktarılan Net Fazla',
       closingDebt: 0.00,
-      openingDebtDetail: 'Kapanış: 0,00 TL (BORÇSUZ)',
-      totalExpense: 75604.00,
-      totalExpenseShare: '56,3%',
-      netDiffShare: '43,7%',
+      openingDebtDetail: '🎉 Borç kapandı! Kümülatif Birikim: 70.604 TL',
+      totalExpense: 70708.56,
+      totalExpenseShare: '52,7%',
+      netDiffShare: '47,3%',
       incomeItems: [
-        { name: 'İş Yeri Maaşı (Zamlı)', detail: 'Çetinkaya (5\'i & 20\'si)', amount: 89700.00, share: '66,8%' },
-        { name: 'Emekli Maaşı (Zamlı)', detail: 'Garanti Emekli (18\'i)', amount: 44525.00, share: '33,2%' }
+        { name: 'İş Yeri Maaşı', detail: 'Çetinkaya (5\'i & 20\'si)', amount: 89700.00, share: '66,8%' },
+        { name: 'Emekli Maaşı', detail: 'Garanti Emekli (18\'i)', amount: 44525.00, share: '33,2%' }
       ],
       expenseItems: [
-        { name: 'QNB & ING Kredi Taksitleri', detail: 'QNB (5.423) + ING (7.192)', amount: 12615.00, share: '9,4%' },
-        { name: 'Kredi Kartı & Sabit Giderler', detail: 'Kart + Aidat/Fatura (10.210)', amount: 19989.00, share: '14,9%' },
-        { name: 'Esnek Harcama Tavanı', detail: '50/50 Kuralı', amount: 43000.00, share: '32,0%' }
+        { name: 'Kredi & Kart Taksitleri (Mayıs)', detail: 'Kart: 0 TL | ING: 17.499 TL', amount: 17498.56, share: '13,0%' },
+        { name: 'Sabit Giderler', detail: 'Site (5.210) + Fatura (5.000)', amount: 10210.00, share: '7,6%' },
+        { name: 'Esnek Harcama Tavanı', detail: '5\'i-19\'u ve 20\'si-4\'ü', amount: 43000.00, share: '32,0%' }
+      ]
+    },
+    'Haz 2027': {
+      label: 'Haz 2027',
+      fullMonthTitle: 'Haziran 2027',
+      rangeText: '5 Haz – 4 Tem 2027',
+      fullRangeText: '5 Haziran – 4 Temmuz 2027',
+      stageNote: '5 Haz – 4 Tem · Birikim Fonu Büyüme Dönemi',
+      flexCeiling: 43000,
+      income: 134225,
+      incomeDetail: 'İş Yeri (89.700) + Emekli (44.525)',
+      fixedExpenses: 27708.56,
+      fixedDetail: 'ING Kredisi + Sabit Giderler',
+      netDiff: 63516.44,
+      netDiffDetail: 'Birikim Fonuna Aktarılan Net Fazla',
+      closingDebt: 0.00,
+      openingDebtDetail: 'Kümülatif Birikim: 134.120 TL',
+      totalExpense: 70708.56,
+      totalExpenseShare: '52,7%',
+      netDiffShare: '47,3%',
+      incomeItems: [
+        { name: 'İş Yeri Maaşı', detail: 'Çetinkaya (5\'i & 20\'si)', amount: 89700.00, share: '66,8%' },
+        { name: 'Emekli Maaşı', detail: 'Garanti Emekli (18\'i)', amount: 44525.00, share: '33,2%' }
+      ],
+      expenseItems: [
+        { name: 'Kredi & Kart Taksitleri (Haziran)', detail: 'ING: 17.499 TL', amount: 17498.56, share: '13,0%' },
+        { name: 'Sabit Giderler', detail: 'Site (5.210) + Fatura (5.000)', amount: 10210.00, share: '7,6%' },
+        { name: 'Esnek Harcama Tavanı', detail: '5\'i-19\'u ve 20\'si-4\'ü', amount: 43000.00, share: '32,0%' }
+      ]
+    },
+    'Tem 2027': {
+      label: 'Tem 2027',
+      fullMonthTitle: 'Temmuz 2027',
+      rangeText: '5 Tem – 4 Ağu 2027',
+      fullRangeText: '5 Temmuz – 4 Ağustos 2027',
+      stageNote: '5 Tem – 4 Ağu · Birikim Fonu Büyüme Dönemi',
+      flexCeiling: 43000,
+      income: 134225,
+      incomeDetail: 'İş Yeri (89.700) + Emekli (44.525)',
+      fixedExpenses: 27708.56,
+      fixedDetail: 'ING Kredisi + Sabit Giderler',
+      netDiff: 63516.44,
+      netDiffDetail: 'Birikim Fonuna Aktarılan Net Fazla',
+      closingDebt: 0.00,
+      openingDebtDetail: 'Kümülatif Birikim: 197.637 TL',
+      totalExpense: 70708.56,
+      totalExpenseShare: '52,7%',
+      netDiffShare: '47,3%',
+      incomeItems: [
+        { name: 'İş Yeri Maaşı', detail: 'Çetinkaya (5\'i & 20\'si)', amount: 89700.00, share: '66,8%' },
+        { name: 'Emekli Maaşı', detail: 'Garanti Emekli (18\'i)', amount: 44525.00, share: '33,2%' }
+      ],
+      expenseItems: [
+        { name: 'Kredi & Kart Taksitleri (Temmuz)', detail: 'ING: 17.499 TL', amount: 17498.56, share: '13,0%' },
+        { name: 'Sabit Giderler', detail: 'Site (5.210) + Fatura (5.000)', amount: 10210.00, share: '7,6%' },
+        { name: 'Esnek Harcama Tavanı', detail: '5\'i-19\'u ve 20\'si-4\'ü', amount: 43000.00, share: '32,0%' }
+      ]
+    },
+    'Ağu 2027': {
+      label: 'Ağu 2027',
+      fullMonthTitle: 'Ağustos 2027',
+      rangeText: '5 Ağu – 4 Eyl 2027',
+      fullRangeText: '5 Ağustos – 4 Eylül 2027',
+      stageNote: '5 Ağu – 4 Eyl · Birikim Fonu Büyüme Dönemi',
+      flexCeiling: 43000,
+      income: 134225,
+      incomeDetail: 'İş Yeri (89.700) + Emekli (44.525)',
+      fixedExpenses: 27708.56,
+      fixedDetail: 'ING Kredisi + Sabit Giderler',
+      netDiff: 63516.44,
+      netDiffDetail: 'Birikim Fonuna Aktarılan Net Fazla',
+      closingDebt: 0.00,
+      openingDebtDetail: 'Kümülatif Birikim: 261.153 TL',
+      totalExpense: 70708.56,
+      totalExpenseShare: '52,7%',
+      netDiffShare: '47,3%',
+      incomeItems: [
+        { name: 'İş Yeri Maaşı', detail: 'Çetinkaya (5\'i & 20\'si)', amount: 89700.00, share: '66,8%' },
+        { name: 'Emekli Maaşı', detail: 'Garanti Emekli (18\'i)', amount: 44525.00, share: '33,2%' }
+      ],
+      expenseItems: [
+        { name: 'Kredi & Kart Taksitleri (Ağustos)', detail: 'ING: 17.499 TL', amount: 17498.56, share: '13,0%' },
+        { name: 'Sabit Giderler', detail: 'Site (5.210) + Fatura (5.000)', amount: 10210.00, share: '7,6%' },
+        { name: 'Esnek Harcama Tavanı', detail: '5\'i-19\'u ve 20\'si-4\'ü', amount: 43000.00, share: '32,0%' }
+      ]
+    },
+    'Eyl 2027': {
+      label: 'Eyl 2027',
+      fullMonthTitle: 'Eylül 2027',
+      rangeText: '5 Eyl – 4 Eki 2027',
+      fullRangeText: '5 Eylül – 4 Ekim 2027',
+      stageNote: '5 Eyl – 4 Eki · Birikim Fonu Büyüme Dönemi',
+      flexCeiling: 43000,
+      income: 134225,
+      incomeDetail: 'İş Yeri (89.700) + Emekli (44.525)',
+      fixedExpenses: 27708.56,
+      fixedDetail: 'ING Kredisi + Sabit Giderler',
+      netDiff: 63516.44,
+      netDiffDetail: 'Birikim Fonuna Aktarılan Net Fazla',
+      closingDebt: 0.00,
+      openingDebtDetail: 'Kümülatif Birikim: 324.670 TL',
+      totalExpense: 70708.56,
+      totalExpenseShare: '52,7%',
+      netDiffShare: '47,3%',
+      incomeItems: [
+        { name: 'İş Yeri Maaşı', detail: 'Çetinkaya (5\'i & 20\'si)', amount: 89700.00, share: '66,8%' },
+        { name: 'Emekli Maaşı', detail: 'Garanti Emekli (18\'i)', amount: 44525.00, share: '33,2%' }
+      ],
+      expenseItems: [
+        { name: 'Kredi & Kart Taksitleri (Eylül)', detail: 'ING: 17.499 TL', amount: 17498.56, share: '13,0%' },
+        { name: 'Sabit Giderler', detail: 'Site (5.210) + Fatura (5.000)', amount: 10210.00, share: '7,6%' },
+        { name: 'Esnek Harcama Tavanı', detail: '5\'i-19\'u ve 20\'si-4\'ü', amount: 43000.00, share: '32,0%' }
+      ]
+    },
+    'Eki 2027': {
+      label: 'Eki 2027',
+      fullMonthTitle: 'Ekim 2027',
+      rangeText: '5 Eki – 4 Kas 2027',
+      fullRangeText: '5 Ekim – 4 Kasım 2027',
+      stageNote: '5 Eki – 4 Kas · Birikim Fonu Büyüme Dönemi',
+      flexCeiling: 43000,
+      income: 134225,
+      incomeDetail: 'İş Yeri (89.700) + Emekli (44.525)',
+      fixedExpenses: 27708.56,
+      fixedDetail: 'ING Kredisi + Sabit Giderler',
+      netDiff: 63516.44,
+      netDiffDetail: 'Birikim Fonuna Aktarılan Net Fazla',
+      closingDebt: 0.00,
+      openingDebtDetail: 'Kümülatif Birikim: 388.186 TL',
+      totalExpense: 70708.56,
+      totalExpenseShare: '52,7%',
+      netDiffShare: '47,3%',
+      incomeItems: [
+        { name: 'İş Yeri Maaşı', detail: 'Çetinkaya (5\'i & 20\'si)', amount: 89700.00, share: '66,8%' },
+        { name: 'Emekli Maaşı', detail: 'Garanti Emekli (18\'i)', amount: 44525.00, share: '33,2%' }
+      ],
+      expenseItems: [
+        { name: 'Kredi & Kart Taksitleri (Ekim)', detail: 'ING: 17.499 TL', amount: 17498.56, share: '13,0%' },
+        { name: 'Sabit Giderler', detail: 'Site (5.210) + Fatura (5.000)', amount: 10210.00, share: '7,6%' },
+        { name: 'Esnek Harcama Tavanı', detail: '5\'i-19\'u ve 20\'si-4\'ü', amount: 43000.00, share: '32,0%' }
+      ]
+    },
+    'Kas 2027': {
+      label: 'Kas 2027',
+      fullMonthTitle: 'Kasım 2027',
+      rangeText: '5 Kas – 4 Ara 2027',
+      fullRangeText: '5 Kasım – 4 Aralık 2027',
+      stageNote: '5 Kas – 4 Ara · Birikim Fonu Büyüme Dönemi',
+      flexCeiling: 43000,
+      income: 134225,
+      incomeDetail: 'İş Yeri (89.700) + Emekli (44.525)',
+      fixedExpenses: 27708.56,
+      fixedDetail: 'ING Kredisi + Sabit Giderler',
+      netDiff: 63516.44,
+      netDiffDetail: 'Birikim Fonuna Aktarılan Net Fazla',
+      closingDebt: 0.00,
+      openingDebtDetail: 'Kümülatif Birikim: 451.703 TL',
+      totalExpense: 70708.56,
+      totalExpenseShare: '52,7%',
+      netDiffShare: '47,3%',
+      incomeItems: [
+        { name: 'İş Yeri Maaşı', detail: 'Çetinkaya (5\'i & 20\'si)', amount: 89700.00, share: '66,8%' },
+        { name: 'Emekli Maaşı', detail: 'Garanti Emekli (18\'i)', amount: 44525.00, share: '33,2%' }
+      ],
+      expenseItems: [
+        { name: 'Kredi & Kart Taksitleri (Kasım)', detail: 'ING: 17.499 TL', amount: 17498.56, share: '13,0%' },
+        { name: 'Sabit Giderler', detail: 'Site (5.210) + Fatura (5.000)', amount: 10210.00, share: '7,6%' },
+        { name: 'Esnek Harcama Tavanı', detail: '5\'i-19\'u ve 20\'si-4\'ü', amount: 43000.00, share: '32,0%' }
+      ]
+    },
+    'Ara 2027': {
+      label: 'Ara 2027',
+      fullMonthTitle: 'Aralık 2027',
+      rangeText: '5 Ara – 4 Oca 2028',
+      fullRangeText: '5 Aralık – 4 Ocak 2028',
+      stageNote: '5 Ara – 4 Oca · 2027 Yıl Sonu Birikim Hedefi',
+      flexCeiling: 43000,
+      income: 134225,
+      incomeDetail: 'İş Yeri (89.700) + Emekli (44.525)',
+      fixedExpenses: 27708.56,
+      fixedDetail: 'ING Kredisi + Sabit Giderler',
+      netDiff: 63516.44,
+      netDiffDetail: 'Birikim Fonuna Aktarılan Net Fazla',
+      closingDebt: 0.00,
+      openingDebtDetail: 'Kümülatif Birikim: 515.219 TL',
+      totalExpense: 70708.56,
+      totalExpenseShare: '52,7%',
+      netDiffShare: '47,3%',
+      incomeItems: [
+        { name: 'İş Yeri Maaşı', detail: 'Çetinkaya (5\'i & 20\'si)', amount: 89700.00, share: '66,8%' },
+        { name: 'Emekli Maaşı', detail: 'Garanti Emekli (18\'i)', amount: 44525.00, share: '33,2%' }
+      ],
+      expenseItems: [
+        { name: 'Kredi & Kart Taksitleri (Aralık)', detail: 'ING: 17.499 TL', amount: 17498.56, share: '13,0%' },
+        { name: 'Sabit Giderler', detail: 'Site (5.210) + Fatura (5.000)', amount: 10210.00, share: '7,6%' },
+        { name: 'Esnek Harcama Tavanı', detail: '5\'i-19\'u ve 20\'si-4\'ü', amount: 43000.00, share: '32,0%' }
+      ]
+    },
+    'Oca 2028': {
+      label: 'Oca 2028',
+      fullMonthTitle: 'Ocak 2028',
+      rangeText: '5 Oca – 4 Şub 2028',
+      fullRangeText: '5 Ocak – 4 Şubat 2028',
+      stageNote: '5 Oca – 4 Şub · 🎯 2028 Ocak Birikim Hedefi',
+      flexCeiling: 43000,
+      income: 134225,
+      incomeDetail: 'İş Yeri (89.700) + Emekli (44.525)',
+      fixedExpenses: 27708.56,
+      fixedDetail: 'ING Kredisi + Sabit Giderler',
+      netDiff: 63516.44,
+      netDiffDetail: 'Birikim Fonuna Aktarılan Net Fazla',
+      closingDebt: 0.00,
+      openingDebtDetail: 'Kümülatif Birikim: 578.736 TL',
+      totalExpense: 70708.56,
+      totalExpenseShare: '52,7%',
+      netDiffShare: '47,3%',
+      incomeItems: [
+        { name: 'İş Yeri Maaşı', detail: 'Çetinkaya (5\'i & 20\'si)', amount: 89700.00, share: '66,8%' },
+        { name: 'Emekli Maaşı', detail: 'Garanti Emekli (18\'i)', amount: 44525.00, share: '33,2%' }
+      ],
+      expenseItems: [
+        { name: 'Kredi & Kart Taksitleri (Ocak 2028)', detail: 'ING: 17.499 TL', amount: 17498.56, share: '13,0%' },
+        { name: 'Sabit Giderler', detail: 'Site (5.210) + Fatura (5.000)', amount: 10210.00, share: '7,6%' },
+        { name: 'Esnek Harcama Tavanı', detail: '5\'i-19\'u ve 20\'si-4\'ü', amount: 43000.00, share: '32,0%' }
       ]
     }
   };
@@ -265,21 +489,40 @@
 
   function getDefaultPeriodByDate(dateObj) {
     const d = dateObj instanceof Date && !isNaN(dateObj.getTime()) ? dateObj : new Date();
-    const y = d.getFullYear();
-    const m = d.getMonth();
-    const day = d.getDate();
-    if (y === 2026 && m === 11 && day < 5) return 'Kas 2026';
-    if (y === 2026 && m === 11 && day >= 5) return 'Ara 2026';
-    if (y === 2027 && m === 0 && day < 5) return 'Ara 2026';
-    if (y === 2027 && m === 0 && day >= 5) return 'Oca 2027';
-    if (y === 2027 && m === 1 && day < 5) return 'Oca 2027';
-    if (y === 2027 && m === 1 && day >= 5) return 'Şub 2027';
-    if (y === 2027 && m === 2 && day < 5) return 'Şub 2027';
-    if (y === 2027 && m === 2 && day >= 5) return 'Mar 2027';
-    if (y === 2027 && m === 3 && day < 5) return 'Mar 2027';
-    if (y === 2027 && m === 3 && day >= 5) return 'Nis 2027';
-    if (y === 2027 && m === 4 && day < 5) return 'Nis 2027';
-    return 'May 2027';
+    const months = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+    let y = d.getFullYear();
+    let m = d.getMonth();
+    if (d.getDate() < 5) {
+      m -= 1;
+      if (m < 0) {
+        m = 11;
+        y -= 1;
+      }
+    }
+    const candidate = months[m] + ' ' + y;
+    if (PERIOD_PLANS[candidate]) return candidate;
+    if (y < 2026 || (y === 2026 && m < 10)) return 'Kas 2026';
+    return 'Oca 2028';
+  }
+
+  function computeCumulativeSavingsForPeriod(targetKey) {
+    const periodKeys = Object.keys(PERIOD_PLANS);
+    const targetIdx = periodKeys.indexOf(targetKey);
+    if (targetIdx === -1) return 0;
+
+    let running = 0;
+    for (let i = 0; i <= targetIdx; i++) {
+      const p = PERIOD_PLANS[periodKeys[i]];
+      if (!p || (Number(p.closingDebt) || 0) > 0) continue;
+
+      const match = String(p.openingDebtDetail || '').match(/Kümülatif Birikim:\s*([\d.,]+)/i);
+      if (match) {
+        running = parseFloat(match[1].replace(/\./g, '').replace(',', '.')) || running;
+      } else {
+        running += Math.max(0, Number(p.netDiff) || 0);
+      }
+    }
+    return Math.round(running * 100) / 100;
   }
 
   function loadStorage(key, fallback) {
@@ -968,10 +1211,7 @@
 
     const g2 = createEl('div', 'grid-2');
     const isDebtFree = currentDebt === 0;
-    const cumMatch = String(period.openingDebtDetail || '').match(/Kümülatif Birikim:\s*([\d.,]+)/i);
-    const cumulativeSavings = cumMatch
-      ? (parseFloat(cumMatch[1].replace(/\./g, '').replace(',', '.')) || 0)
-      : 0;
+    const cumulativeSavings = isDebtFree ? computeCumulativeSavingsForPeriod(state.selectedPeriod) : 0;
 
     const diffCard = createEl('div', 'emerald-tint-card');
     diffCard.appendChild(createEl('span', 'summary-head-title', isDebtFree ? 'Birikime Aktarılan Fark' : 'Borcu Azaltan Fark'));
