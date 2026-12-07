@@ -104,7 +104,7 @@
       fullMonthTitle: 'Ocak 2027',
       rangeText: '5 Oca – 4 Şub 2027',
       fullRangeText: '5 Ocak – 4 Şubat 2027',
-      stageNote: '5 Oca – 4 Şub · Aktif Dönem · Finansal Özgürlük Planı 1. Aşama',
+      stageNote: '5 Oca – 4 Şub · Planlanan Dönem · Finansal Özgürlük Planı 1. Aşama',
       flexCeiling: 43000,
       income: 103250,
       incomeDetail: 'İş Yeri (69.000 TL) + Emekli (34.250 TL)',
@@ -329,23 +329,23 @@
     syncStatus: 'Örnek Mod'
   };
 
-  function persistCurrentSnapshotCache() {
+  function persistSnapshotCache() {
     if (!state.apiUrl || !state.apiSecret) return;
-    const periodPlansCopy = {};
+    const plansCopy = {};
     Object.keys(PERIOD_PLANS).forEach((k) => {
-      periodPlansCopy[k] = Object.assign({}, PERIOD_PLANS[k]);
+      plansCopy[k] = Object.assign({}, PERIOD_PLANS[k]);
     });
     saveStorage(STORAGE_KEYS.SNAPSHOT, JSON.stringify({
       activePeriod: state.selectedPeriod,
       categories: state.categories,
       manualCash: state.manualCash,
-      periodPlans: periodPlansCopy,
+      periodPlans: plansCopy,
       transactions: state.transactions,
       savedAt: Date.now()
     }));
   }
 
-  function restoreCachedSnapshot() {
+  function restoreSnapshotCache() {
     if (!state.apiUrl || !state.apiSecret) return false;
     const raw = loadStorage(STORAGE_KEYS.SNAPSHOT, '');
     if (!raw) return false;
@@ -535,7 +535,7 @@
       return;
     }
 
-    const hadCache = restoreCachedSnapshot();
+    const hadCache = restoreSnapshotCache();
     if (!hadCache) {
       state.syncStatus = 'Bağlanıyor...';
       state.isLive = false;
@@ -548,7 +548,7 @@
       const t = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
       state.isLive = true;
       state.syncStatus = 'Canlı · ' + t;
-      persistCurrentSnapshotCache();
+      persistSnapshotCache();
       renderApp();
       if (!silent) showToast('Canlı E-Tablo verileri güncellendi', false);
     } catch (err) {
@@ -1306,11 +1306,6 @@
         source: 'Mobil Kokpit'
       });
 
-      if (res && res.ignored) {
-        showToast('İşlem sunucu kuralı nedeniyle atlandı.', false);
-        return;
-      }
-
       const createdTx = {
         id: res.id,
         period: res.period || state.selectedPeriod,
@@ -1324,7 +1319,7 @@
       state.transactions.unshift(createdTx);
       if (res.manualCash !== undefined) state.manualCash = Number(res.manualCash);
       state.lastAddedTx = createdTx;
-      persistCurrentSnapshotCache();
+      persistSnapshotCache();
       renderApp();
       showToast(formatTL(amount, true) + ' bakiyeden düşüldü', true);
     } catch (err) {
@@ -1358,7 +1353,7 @@
         learnRule: learnRule
       });
       tx.category = newCat;
-      persistCurrentSnapshotCache();
+      persistSnapshotCache();
       renderApp();
       showToast('Kategori güncellendi: ' + newCat, false);
     } catch (err) {
@@ -1394,7 +1389,7 @@
       const res = await api('delete_expense', { id: tx.id });
       state.transactions = state.transactions.filter((t) => t.id !== tx.id);
       if (res && res.manualCash !== undefined) state.manualCash = Number(res.manualCash);
-      persistCurrentSnapshotCache();
+      persistSnapshotCache();
       renderApp();
       showToast('"' + tx.merchant + '" silindi (+' + formatTL(tx.amount, true) + ' iade)', false);
     } catch (err) {
@@ -1420,7 +1415,7 @@
       const res = await api('delete_expense', { id: removed.id });
       state.transactions = state.transactions.filter((t) => t.id !== removed.id);
       if (res && res.manualCash !== undefined) state.manualCash = Number(res.manualCash);
-      persistCurrentSnapshotCache();
+      persistSnapshotCache();
       renderApp();
       showToast('Son işlem geri alındı (+' + formatTL(removed.amount, true) + ')', false);
     } catch (err) {
@@ -1448,7 +1443,7 @@
     try {
       const res = await api('update_cash', { amount: parsed });
       state.manualCash = res && res.manualCash !== undefined ? Number(res.manualCash) : parsed;
-      persistCurrentSnapshotCache();
+      persistSnapshotCache();
       renderApp();
       showToast('Hesaptaki Para güncellendi: ' + formatTL(state.manualCash, true), false);
     } catch (err) {
@@ -1577,7 +1572,7 @@
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
     if (state.apiUrl && state.apiSecret) {
-      restoreCachedSnapshot();
+      restoreSnapshotCache();
     }
     renderApp();
     if (state.apiUrl && state.apiSecret) {
