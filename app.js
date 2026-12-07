@@ -5,7 +5,8 @@
     URL: 'ab_api_url_v2',
     SECRET: 'ab_api_secret_v2',
     TAB: 'ab_active_tab_v2',
-    PERIOD: 'ab_selected_period_v2'
+    PERIOD: 'ab_selected_period_v2',
+    SNAPSHOT: 'ab_snapshot_cache_v2'
   };
 
   // Repoda sıfır kişisel veri: yalnızca bağlantı yokken görünen anonim örnekler
@@ -328,6 +329,39 @@
     syncStatus: 'Örnek Mod'
   };
 
+  function persistCurrentSnapshotCache() {
+    if (!state.apiUrl || !state.apiSecret) return;
+    const periodPlansCopy = {};
+    Object.keys(PERIOD_PLANS).forEach((k) => {
+      periodPlansCopy[k] = Object.assign({}, PERIOD_PLANS[k]);
+    });
+    saveStorage(STORAGE_KEYS.SNAPSHOT, JSON.stringify({
+      activePeriod: state.selectedPeriod,
+      categories: state.categories,
+      manualCash: state.manualCash,
+      periodPlans: periodPlansCopy,
+      transactions: state.transactions,
+      savedAt: Date.now()
+    }));
+  }
+
+  function restoreCachedSnapshot() {
+    if (!state.apiUrl || !state.apiSecret) return false;
+    const raw = loadStorage(STORAGE_KEYS.SNAPSHOT, '');
+    if (!raw) return false;
+    try {
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return false;
+      applySnapshot(parsed);
+      state.isLive = true;
+      state.syncStatus = 'Bağlı';
+      return true;
+    } catch (_) {
+      removeStorage(STORAGE_KEYS.SNAPSHOT);
+      return false;
+    }
+  }
+
   function formatTL(val, withDecimals) {
     const num = Number(val) || 0;
     return num.toLocaleString('tr-TR', {
@@ -501,9 +535,14 @@
       return;
     }
 
-    state.syncStatus = 'Bağlanıyor...';
-    state.isLive = false;
-    renderApp();
+    const hadCache = restoreCachedSnapshot();
+    if (!hadCache) {
+      state.syncStatus = 'Bağlanıyor...';
+      state.isLive = false;
+      renderApp();
+    } else {
+      renderApp();
+    }
 
     try {
       const data = await api('snapshot', {});
@@ -511,11 +550,14 @@
       const t = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
       state.isLive = true;
       state.syncStatus = 'Canlı · ' + t;
+      persistCurrentSnapshotCache();
       renderApp();
       if (!silent) showToast('Canlı E-Tablo verileri güncellendi', false);
     } catch (err) {
-      state.isLive = false;
-      state.syncStatus = 'Hata · ⚙';
+      if (!hadCache) {
+        state.isLive = false;
+        state.syncStatus = 'Hata · ⚙';
+      }
       renderApp();
       if (!silent) showToast(err.message, false);
     }
@@ -1180,6 +1222,7 @@
     state.apiSecret = secVal;
     saveStorage(STORAGE_KEYS.URL, urlVal);
     saveStorage(STORAGE_KEYS.SECRET, secVal);
+    removeStorage(STORAGE_KEYS.SNAPSHOT);
     closeModal('settings-modal');
     await syncSnapshot(false);
   }
@@ -1194,6 +1237,7 @@
     state.manualCash = 1000.00;
     removeStorage(STORAGE_KEYS.URL);
     removeStorage(STORAGE_KEYS.SECRET);
+    removeStorage(STORAGE_KEYS.SNAPSHOT);
 
     const urlInp = document.getElementById('settings-url');
     const secInp = document.getElementById('settings-secret');
@@ -1258,6 +1302,11 @@
         source: 'Mobil Kokpit'
       });
 
+      if (res && res.ignored) {
+        showToast('İşlem sunucu kuralı nedeniyle atlandı.', false);
+        return;
+      }
+
       const createdTx = {
         id: res.id,
         period: res.period || state.selectedPeriod,
@@ -1271,6 +1320,7 @@
       state.transactions.unshift(createdTx);
       if (res.manualCash !== undefined) state.manualCash = Number(res.manualCash);
       state.lastAddedTx = createdTx;
+      persistCurrentSnapshotCache();
       renderApp();
       showToast(formatTL(amount, true) + ' bakiyeden düşüldü', true);
     } catch (err) {
@@ -1304,6 +1354,7 @@
         learnRule: learnRule
       });
       tx.category = newCat;
+      persistCurrentSnapshotCache();
       renderApp();
       showToast('Kategori güncellendi: ' + newCat, false);
     } catch (err) {
@@ -1339,6 +1390,7 @@
       const res = await api('delete_expense', { id: tx.id });
       state.transactions = state.transactions.filter((t) => t.id !== tx.id);
       if (res && res.manualCash !== undefined) state.manualCash = Number(res.manualCash);
+      persistCurrentSnapshotCache();
       renderApp();
       showToast('"' + tx.merchant + '" silindi (+' + formatTL(tx.amount, true) + ' iade)', false);
     } catch (err) {
@@ -1364,6 +1416,7 @@
       const res = await api('delete_expense', { id: removed.id });
       state.transactions = state.transactions.filter((t) => t.id !== removed.id);
       if (res && res.manualCash !== undefined) state.manualCash = Number(res.manualCash);
+      persistCurrentSnapshotCache();
       renderApp();
       showToast('Son işlem geri alındı (+' + formatTL(removed.amount, true) + ')', false);
     } catch (err) {
@@ -1391,6 +1444,7 @@
     try {
       const res = await api('update_cash', { amount: parsed });
       state.manualCash = res && res.manualCash !== undefined ? Number(res.manualCash) : parsed;
+      persistCurrentSnapshotCache();
       renderApp();
       showToast('Hesaptaki Para güncellendi: ' + formatTL(state.manualCash, true), false);
     } catch (err) {
@@ -1508,9 +1562,18 @@
     }
   });
 
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && state.apiUrl && state.apiSecret) {
+      syncSnapshot(true);
+    }
+  });
+
   window.addEventListener('DOMContentLoaded', () => {
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+    if (state.apiUrl && state.apiSecret) {
+      restoreCachedSnapshot();
     }
     renderApp();
     if (state.apiUrl && state.apiSecret) {
@@ -1518,3 +1581,10 @@
     }
   });
 })();
+```[cite: 5, 6]
+
+### Yapılan Güncellemeler
+* **Anında Açılış (`localStorage` Snapshot):** `DOMContentLoaded` anında `ab_snapshot_cache_v2` varsa arayüz hemen çizilir; hemen ardından arka planda sessizce canlı `snapshot` çekilip önbellek güncellenir.
+* **Ekran Geri Geldiğinde Tazeleme:** Uygulama arka plandan tekrar öne geldiğinde (`visibilitychange`) canlı veri sessizce kontrol edilir.
+* **Mutasyonlarda Önbellek Senkronizasyonu:** Harcama ekleme, kategori güncelleme, silme, geri alma ve bakiye güncelleme sonrası `ab_snapshot_cache_v2` güncel durumla senkronize edilir; `res.ignored` durumunda sahte kayıt oluşturulmaz.
+* **Tasarım Koruması:** `index.html` ve `app.js` içindeki tüm CSS sınıfları, kart yapısı, butonlar ve modallar aynı bırakıldı[cite: 5, 6].
