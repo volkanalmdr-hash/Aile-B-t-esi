@@ -5,8 +5,7 @@
     URL: 'ab_api_url_v2',
     SECRET: 'ab_api_secret_v2',
     TAB: 'ab_active_tab_v2',
-    PERIOD: 'ab_selected_period_v2',
-    SNAPSHOT: 'ab_snapshot_cache_v3'
+    PERIOD: 'ab_selected_period_v2'
   };
 
   // Repoda sıfır kişisel veri: yalnızca bağlantı yokken görünen anonim örnekler
@@ -46,7 +45,7 @@
       stageNote: '5 Kas – 4 Ara · Tamamlanan Dönem · Finansal Özgürlük Planı Başlangıç',
       flexCeiling: 43000,
       income: 103250,
-      incomeDetail: 'İş Yeri (69.000 TL) + Emekli (34.250 TL)',
+      incomeDetail: 'Ana Maaş + Emekli Maaşı',
       fixedExpenses: 48200.00,
       fixedDetail: 'Kart, Eğitim, Aidat, Fatura',
       netDiff: 4871.13,
@@ -57,13 +56,13 @@
       totalExpenseShare: '95,3%',
       netDiffShare: '4,7%',
       incomeItems: [
-        { name: 'İş Yeri Maaşı', detail: 'Çetinkaya (5\'i & 20\'si)', amount: 69000.00, share: '66,8%' },
-        { name: 'Emekli Maaşı', detail: 'Garanti Emekli (18\'i)', amount: 34250.00, share: '33,2%' }
+        { name: 'Ana Maaş Geliri', detail: 'Ayın 5\'i & 20\'si', amount: 69000.00, share: '66,8%' },
+        { name: 'Emekli Maaşı Geliri', detail: 'Ayın 18\'i', amount: 34250.00, share: '33,2%' }
       ],
       expenseItems: [
         { name: 'Kredi & Kart Taksitleri (Kasım)', detail: 'Kart ve Dönem Ödemeleri', amount: 27990.00, share: '27,1%' },
         { name: 'Sabit Giderler', detail: 'Site (5.210) + Fatura (5.000)', amount: 10210.00, share: '9,9%' },
-        { name: 'Eğitim Danışmanlığı', detail: 'Şubat 2027\'de Bitecek', amount: 10000.00, share: '9,7%' },
+        { name: 'Eğitim Danışmanlığı', detail: 'Mart 2027\'de Bitecek', amount: 10000.00, share: '9,7%' },
         { name: 'Esnek Harcama Tavanı', detail: '5\'i-19\'u ve 20\'si-4\'ü', amount: 43000.00, share: '41,6%' },
         { name: 'Avans Faiz, KKDF & BSMV', detail: '30/11 Kesinleşen Ekstre Faizi', amount: 7178.87, share: '7,0%' }
       ]
@@ -104,30 +103,30 @@
       fullMonthTitle: 'Ocak 2027',
       rangeText: '5 Oca – 4 Şub 2027',
       fullRangeText: '5 Ocak – 4 Şubat 2027',
-      stageNote: '5 Oca – 4 Şub · Aktif Dönem · Finansal Özgürlük Planı 1. Aşama',
+      stageNote: '5 Oca – 4 Şub · Planlanan Dönem · Finansal Özgürlük Planı 1. Aşama',
       flexCeiling: 43000,
       income: 103250,
       incomeDetail: 'İş Yeri (69.000 TL) + Emekli (34.250 TL)',
-      fixedExpenses: 53113.92,
-      fixedDetail: 'Kart, Faiz, Epilasyon, Eğitim, Aidat, Fatura, QNB',
-      netDiff: 7136.08,
+      fixedExpenses: 39812.00,
+      fixedDetail: 'QNB 1. Taksit, Kart, Epilasyon, Eğitim, Sabit',
+      netDiff: 15503.00,
       netDiffDetail: 'Avans Borcunu Düşüren Nakit (Ocak Tasarrufu)',
-      closingDebt: 104512.81,
+      closingDebt: 96145.89,
       openingDebtDetail: 'Açılış: 111.649 TL (Limit: 120.000 TL)',
-      totalExpense: 96113.92,
-      totalExpenseShare: '93,1%',
-      netDiffShare: '6,9%',
+      totalExpense: 87747.00,
+      totalExpenseShare: '85,0%',
+      netDiffShare: '15,0%',
       incomeItems: [
         { name: 'İş Yeri Maaşı', detail: 'Çetinkaya (5\'i & 20\'si)', amount: 69000.00, share: '66,8%' },
         { name: 'Emekli Maaşı', detail: 'Garanti Emekli (18\'i)', amount: 34250.00, share: '33,2%' }
       ],
       expenseItems: [
-        { name: 'Kredi & Kart Taksitleri (Ocak)', detail: 'Kart: 5.369 TL | QNB: 18.579 TL', amount: 23948.65, share: '23,2%' },
+        { name: 'Kredi & Kart Taksitleri (Ocak)', detail: 'Kart + QNB 1. Taksit', amount: 15202.00, share: '14,7%' },
         { name: 'Sabit Giderler', detail: 'Site (5.210) + Fatura (5.000)', amount: 10210.00, share: '9,9%' },
         { name: 'Epilasyon Taksiti', detail: '2. Taksit (2/5)', amount: 4400.00, share: '4,3%' },
         { name: 'Eğitim Danışmanlığı', detail: 'Şubat 2027\'de Bitecek', amount: 10000.00, share: '9,7%' },
         { name: 'Esnek Harcama Tavanı', detail: '5\'i-19\'u ve 20\'si-4\'ü', amount: 43000.00, share: '41,6%' },
-        { name: 'Avans Faiz Tahakkuku', detail: 'Garanti KMH (%5,525)', amount: 4555.27, share: '4,4%' }
+        { name: 'Avans Faiz Tahakkuku', detail: 'Garanti KMH (%5,525)', amount: 4935.00, share: '4,8%' }
       ]
     },
     'Şub 2027': {
@@ -135,26 +134,29 @@
       fullMonthTitle: 'Şubat 2027',
       rangeText: '5 Şub – 4 Mar 2027',
       fullRangeText: '5 Şubat – 4 Mart 2027',
-      stageNote: '5 Şub – 4 Mar · %30 Zam Dönemi · Borç 100.000 TL Altına İniyor',
+      stageNote: '5 Şub – 4 Mar · %30 Zamlı Maaş & Prim Dönemi',
       flexCeiling: 43000,
-      income: 134225.00,
-      incomeDetail: 'Zamlı İş Yeri + Zamlı Emekli (134.225 TL)',
-      fixedExpenses: 72745.51,
-      fixedDetail: 'QNB, Kart, Epilasyon, Eğitim, Sabit & Faiz',
-      netDiff: 18479.49,
-      netDiffDetail: 'Avans Borcunu Düşüren Nakit (Şubat Tasarrufu)',
-      closingDebt: 86033.33,
-      openingDebtDetail: 'Açılış: 104.513 TL (Limit: 120.000 TL)',
-      totalExpense: 115745.51,
-      totalExpenseShare: '86,2%',
-      netDiffShare: '13,8%',
+      income: 144575,
+      incomeDetail: 'Ana Maaş + Prim (100.050) + Emekli (44.525)',
+      fixedExpenses: 47004.00,
+      fixedDetail: 'QNB (2. Taksit) + ING (1. Taksit) + Kart + Sabit',
+      netDiff: 50571.00,
+      netDiffDetail: 'Avans Borcunu Hızla Eriten Şubat Fazlası',
+      closingDebt: 45574.89,
+      openingDebtDetail: 'Açılış: 96.146 TL (Limit: 120.000 TL)',
+      totalExpense: 94004.00,
+      totalExpenseShare: '65,0%',
+      netDiffShare: '35,0%',
       incomeItems: [
-        { name: 'İş Yeri Maaşı (%30 Zamlı)', detail: 'Çetinkaya (5\'i & 20\'si)', amount: 89700.00, share: '66,8%' },
-        { name: 'Emekli Maaşı (%30 Zamlı)', detail: 'Garanti Emekli (18\'i)', amount: 44525.00, share: '33,2%' }
+        { name: 'İş Yeri Maaşı + Prim', detail: 'Zamlı (5\'i & 20\'si)', amount: 100050.00, share: '69,2%' },
+        { name: 'Emekli Maaşı (%30 Zamlı)', detail: 'Garanti Emekli (18\'i)', amount: 44525.00, share: '30,8%' }
       ],
       expenseItems: [
-        { name: 'Sabit, Kredi & Taksit Yükümlülükleri', detail: 'QNB, Kart, Epilasyon, Eğitim, Aidat, Fatura, Faiz', amount: 72745.51, share: '54,2%' },
-        { name: 'Esnek Harcama Tavanı', detail: '5\'i-19\'u ve 20\'si-4\'ü (50/50 Kuralı)', amount: 43000.00, share: '32,0%' }
+        { name: 'QNB & ING Kredi Taksitleri', detail: 'QNB (5.423) + ING (7.192)', amount: 12615.00, share: '8,7%' },
+        { name: 'Kredi Kartı & Epilasyon', detail: 'Kart + Epilasyon (4.400)', amount: 14179.00, share: '9,8%' },
+        { name: 'Sabit & Eğitim Giderleri', detail: 'Aidat/Fatura (10.210) + Eğitim (10.000)', amount: 20210.00, share: '14,0%' },
+        { name: 'Esnek Harcama Tavanı', detail: '50/50 Kuralı Korunuyor', amount: 43000.00, share: '29,7%' },
+        { name: 'Avans Faiz Tahakkuku', detail: 'Garanti KMH (%5,525)', amount: 4000.00, share: '2,8%' }
       ]
     },
     'Mar 2027': {
@@ -162,26 +164,29 @@
       fullMonthTitle: 'Mart 2027',
       rangeText: '5 Mar – 4 Nis 2027',
       fullRangeText: '5 Mart – 4 Nisan 2027',
-      stageNote: '5 Mar – 4 Nis · QNB Kredisi ve Eğitim Ödemesi Bitiyor',
+      stageNote: '5 Mar – 4 Nis · Eğitim Ödemesinin Son Ayı',
       flexCeiling: 43000,
-      income: 134225.00,
-      incomeDetail: 'Zamlı İş Yeri + Zamlı Emekli (134.225 TL)',
-      fixedExpenses: 55180.71,
-      fixedDetail: 'QNB Son Taksit, Eğitim Son Ay, Kart, Epilasyon, Sabit',
-      netDiff: 36044.29,
+      income: 134225,
+      incomeDetail: 'İş Yeri (89.700) + Emekli (44.525)',
+      fixedExpenses: 37004.00,
+      fixedDetail: 'QNB, ING, Kart, Epilasyon, Sabit',
+      netDiff: 52221.00,
       netDiffDetail: 'Avans Borcuna Aktarılan Mart Tasarrufu',
-      closingDebt: 49989.04,
-      openingDebtDetail: 'Açılış: 86.033 TL → Kapanış: 49.989,04 TL',
-      totalExpense: 98180.71,
-      totalExpenseShare: '73,1%',
-      netDiffShare: '26,9%',
+      closingDebt: 0.00,
+      openingDebtDetail: 'Açılış: 45.575 TL → Kapanış: 0,00 TL',
+      totalExpense: 82004.00,
+      totalExpenseShare: '61,1%',
+      netDiffShare: '38,9%',
       incomeItems: [
         { name: 'İş Yeri Maaşı (Zamlı)', detail: 'Çetinkaya (5\'i & 20\'si)', amount: 89700.00, share: '66,8%' },
         { name: 'Emekli Maaşı (Zamlı)', detail: 'Garanti Emekli (18\'i)', amount: 44525.00, share: '33,2%' }
       ],
       expenseItems: [
-        { name: 'Sabit, Kredi & Taksit Yükümlülükleri', detail: 'QNB, Epilasyon, Eğitim (Son), Kart, Aidat, Fatura', amount: 55180.71, share: '41,1%' },
-        { name: 'Esnek Harcama Tavanı', detail: '5\'i-19\'u ve 20\'si-4\'ü (50/50 Kuralı)', amount: 43000.00, share: '32,0%' }
+        { name: 'QNB & ING Kredi Taksitleri', detail: 'QNB (5.423) + ING (7.192)', amount: 12615.00, share: '9,4%' },
+        { name: 'Kredi Kartı & Epilasyon', detail: 'Kart + Epilasyon (4.400)', amount: 14179.00, share: '10,6%' },
+        { name: 'Sabit Giderler', detail: 'Aidat/Fatura (10.210)', amount: 10210.00, share: '7,6%' },
+        { name: 'Esnek Harcama Tavanı', detail: '50/50 Kuralı', amount: 43000.00, share: '32,0%' },
+        { name: 'Avans Faiz Tahakkuku', detail: 'Garanti KMH', amount: 2000.00, share: '1,5%' }
       ]
     },
     'Nis 2027': {
@@ -189,26 +194,27 @@
       fullMonthTitle: 'Nisan 2027',
       rangeText: '5 Nis – 4 May 2027',
       fullRangeText: '5 Nisan – 4 Mayıs 2027',
-      stageNote: '5 Nis – 4 May · Epilasyon Bitiyor · Avans Kapanıyor & Birikim Başlıyor',
+      stageNote: '5 Nis – 4 May · Birikim Fonu Dönemi',
       flexCeiling: 43000,
-      income: 134225.00,
-      incomeDetail: 'Zamlı İş Yeri + Zamlı Emekli (134.225 TL)',
-      fixedExpenses: 34148.11,
-      fixedDetail: 'Epilasyon (Son), Kart, Sabit & Kalan Avans Faizi',
-      netDiff: 57076.89,
-      netDiffDetail: 'Borç Kapatma & Birikim Fonuna Aktarılan Fark',
+      income: 134225,
+      incomeDetail: 'İş Yeri (89.700) + Emekli (44.525)',
+      fixedExpenses: 32604.00,
+      fixedDetail: 'QNB, ING, Kart, Sabit Giderler',
+      netDiff: 58621.00,
+      netDiffDetail: 'Birikim Fonuna Aktarılan Net Fazla',
       closingDebt: 0.00,
-      openingDebtDetail: 'Açılış: 49.989 TL · Kümülatif Birikim: 7.087,85 TL',
-      totalExpense: 77148.11,
-      totalExpenseShare: '57,5%',
-      netDiffShare: '42,5%',
+      openingDebtDetail: 'KMH Borcu Sıfırlandı (BORÇSUZ)',
+      totalExpense: 75604.00,
+      totalExpenseShare: '56,3%',
+      netDiffShare: '43,7%',
       incomeItems: [
         { name: 'İş Yeri Maaşı (Zamlı)', detail: 'Çetinkaya (5\'i & 20\'si)', amount: 89700.00, share: '66,8%' },
         { name: 'Emekli Maaşı (Zamlı)', detail: 'Garanti Emekli (18\'i)', amount: 44525.00, share: '33,2%' }
       ],
       expenseItems: [
-        { name: 'Sabit, Kart & Taksit Yükümlülükleri', detail: 'Epilasyon, Kart, Aidat, Fatura & Avans Faizi', amount: 34148.11, share: '25,4%' },
-        { name: 'Esnek Harcama Tavanı', detail: '5\'i-19\'u ve 20\'si-4\'ü (50/50 Kuralı)', amount: 43000.00, share: '32,0%' }
+        { name: 'QNB & ING Kredi Taksitleri', detail: 'QNB (5.423) + ING (7.192)', amount: 12615.00, share: '9,4%' },
+        { name: 'Kredi Kartı & Sabit Giderler', detail: 'Kart + Aidat/Fatura (10.210)', amount: 19989.00, share: '14,9%' },
+        { name: 'Esnek Harcama Tavanı', detail: '50/50 Kuralı', amount: 43000.00, share: '32,0%' }
       ]
     },
     'May 2027': {
@@ -218,24 +224,25 @@
       fullRangeText: '5 Mayıs – 4 Haziran 2027',
       stageNote: '5 May – 4 Haz · 🎯 Tam Borçsuz & Birikim Dönemi',
       flexCeiling: 43000,
-      income: 134225.00,
-      incomeDetail: 'Zamlı İş Yeri + Zamlı Emekli (134.225 TL)',
-      fixedExpenses: 27708.56,
-      fixedDetail: 'Kart, Site Aidatı, Fatura ve Abonelikler',
-      netDiff: 63516.44,
+      income: 134225,
+      incomeDetail: 'İş Yeri (89.700) + Emekli (44.525)',
+      fixedExpenses: 32604.00,
+      fixedDetail: 'QNB, ING, Kart, Sabit Giderler',
+      netDiff: 58621.00,
       netDiffDetail: 'Doğrudan Birikim Fonuna Aktarılır',
       closingDebt: 0.00,
-      openingDebtDetail: 'Kapanış: 0,00 TL (BORÇSUZ) · Kümülatif Birikim: 70.604,29 TL',
-      totalExpense: 70708.56,
-      totalExpenseShare: '52,7%',
-      netDiffShare: '47,3%',
+      openingDebtDetail: 'Kapanış: 0,00 TL (BORÇSUZ)',
+      totalExpense: 75604.00,
+      totalExpenseShare: '56,3%',
+      netDiffShare: '43,7%',
       incomeItems: [
         { name: 'İş Yeri Maaşı (Zamlı)', detail: 'Çetinkaya (5\'i & 20\'si)', amount: 89700.00, share: '66,8%' },
         { name: 'Emekli Maaşı (Zamlı)', detail: 'Garanti Emekli (18\'i)', amount: 44525.00, share: '33,2%' }
       ],
       expenseItems: [
-        { name: 'Sabit & Kart Giderleri', detail: 'Kart, Site Aidatı (5.210) + Fatura (5.000)', amount: 27708.56, share: '20,6%' },
-        { name: 'Esnek Harcama Tavanı', detail: '5\'i-19\'u ve 20\'si-4\'ü (50/50 Kuralı)', amount: 43000.00, share: '32,0%' }
+        { name: 'QNB & ING Kredi Taksitleri', detail: 'QNB (5.423) + ING (7.192)', amount: 12615.00, share: '9,4%' },
+        { name: 'Kredi Kartı & Sabit Giderler', detail: 'Kart + Aidat/Fatura (10.210)', amount: 19989.00, share: '14,9%' },
+        { name: 'Esnek Harcama Tavanı', detail: '50/50 Kuralı', amount: 43000.00, share: '32,0%' }
       ]
     }
   };
@@ -320,39 +327,6 @@
     isLive: false,
     syncStatus: 'Örnek Mod'
   };
-
-  function persistSnapshotCache() {
-    if (!state.apiUrl || !state.apiSecret) return;
-    const plansCopy = {};
-    Object.keys(PERIOD_PLANS).forEach((k) => {
-      plansCopy[k] = Object.assign({}, PERIOD_PLANS[k]);
-    });
-    saveStorage(STORAGE_KEYS.SNAPSHOT, JSON.stringify({
-      activePeriod: state.selectedPeriod,
-      categories: state.categories,
-      manualCash: state.manualCash,
-      periodPlans: plansCopy,
-      transactions: state.transactions,
-      savedAt: Date.now()
-    }));
-  }
-
-  function restoreSnapshotCache() {
-    if (!state.apiUrl || !state.apiSecret) return false;
-    const raw = loadStorage(STORAGE_KEYS.SNAPSHOT, '');
-    if (!raw) return false;
-    try {
-      const parsed = JSON.parse(raw);
-      if (!parsed || typeof parsed !== 'object') return false;
-      applySnapshot(parsed);
-      state.isLive = true;
-      state.syncStatus = 'Bağlı';
-      return true;
-    } catch (_) {
-      removeStorage(STORAGE_KEYS.SNAPSHOT);
-      return false;
-    }
-  }
 
   function formatTL(val, withDecimals) {
     const num = Number(val) || 0;
@@ -527,11 +501,8 @@
       return;
     }
 
-    const hadCache = restoreSnapshotCache();
-    if (!hadCache) {
-      state.syncStatus = 'Bağlanıyor...';
-      state.isLive = false;
-    }
+    state.syncStatus = 'Bağlanıyor...';
+    state.isLive = false;
     renderApp();
 
     try {
@@ -540,14 +511,11 @@
       const t = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
       state.isLive = true;
       state.syncStatus = 'Canlı · ' + t;
-      persistSnapshotCache();
       renderApp();
       if (!silent) showToast('Canlı E-Tablo verileri güncellendi', false);
     } catch (err) {
-      if (!hadCache) {
-        state.isLive = false;
-        state.syncStatus = 'Hata · ⚙';
-      }
+      state.isLive = false;
+      state.syncStatus = 'Hata · ⚙';
       renderApp();
       if (!silent) showToast(err.message, false);
     }
@@ -1120,19 +1088,13 @@
     const main = document.getElementById('main-content');
     if (!main) return;
 
-    try {
-      main.textContent = '';
-      if (state.activeTab === 'defter') {
-        main.appendChild(renderDefterTab());
-      } else if (state.activeTab === 'plan') {
-        main.appendChild(renderPlanTab());
-      } else {
-        main.appendChild(renderCuzdanTab());
-      }
-    } catch (err) {
-      removeStorage(STORAGE_KEYS.SNAPSHOT);
-      main.textContent = '';
-      main.appendChild(createEl('p', 'page-sub', 'Görünüm hatası: ' + (err && err.message ? err.message : 'Bilinmeyen hata')));
+    main.textContent = '';
+    if (state.activeTab === 'defter') {
+      main.appendChild(renderDefterTab());
+    } else if (state.activeTab === 'plan') {
+      main.appendChild(renderPlanTab());
+    } else {
+      main.appendChild(renderCuzdanTab());
     }
 
     ['cuzdan', 'defter', 'plan'].forEach((t) => {
@@ -1218,7 +1180,6 @@
     state.apiSecret = secVal;
     saveStorage(STORAGE_KEYS.URL, urlVal);
     saveStorage(STORAGE_KEYS.SECRET, secVal);
-    removeStorage(STORAGE_KEYS.SNAPSHOT);
     closeModal('settings-modal');
     await syncSnapshot(false);
   }
@@ -1233,7 +1194,6 @@
     state.manualCash = 1000.00;
     removeStorage(STORAGE_KEYS.URL);
     removeStorage(STORAGE_KEYS.SECRET);
-    removeStorage(STORAGE_KEYS.SNAPSHOT);
 
     const urlInp = document.getElementById('settings-url');
     const secInp = document.getElementById('settings-secret');
@@ -1311,7 +1271,6 @@
       state.transactions.unshift(createdTx);
       if (res.manualCash !== undefined) state.manualCash = Number(res.manualCash);
       state.lastAddedTx = createdTx;
-      persistSnapshotCache();
       renderApp();
       showToast(formatTL(amount, true) + ' bakiyeden düşüldü', true);
     } catch (err) {
@@ -1345,7 +1304,6 @@
         learnRule: learnRule
       });
       tx.category = newCat;
-      persistSnapshotCache();
       renderApp();
       showToast('Kategori güncellendi: ' + newCat, false);
     } catch (err) {
@@ -1381,7 +1339,6 @@
       const res = await api('delete_expense', { id: tx.id });
       state.transactions = state.transactions.filter((t) => t.id !== tx.id);
       if (res && res.manualCash !== undefined) state.manualCash = Number(res.manualCash);
-      persistSnapshotCache();
       renderApp();
       showToast('"' + tx.merchant + '" silindi (+' + formatTL(tx.amount, true) + ' iade)', false);
     } catch (err) {
@@ -1407,7 +1364,6 @@
       const res = await api('delete_expense', { id: removed.id });
       state.transactions = state.transactions.filter((t) => t.id !== removed.id);
       if (res && res.manualCash !== undefined) state.manualCash = Number(res.manualCash);
-      persistSnapshotCache();
       renderApp();
       showToast('Son işlem geri alındı (+' + formatTL(removed.amount, true) + ')', false);
     } catch (err) {
@@ -1435,7 +1391,6 @@
     try {
       const res = await api('update_cash', { amount: parsed });
       state.manualCash = res && res.manualCash !== undefined ? Number(res.manualCash) : parsed;
-      persistSnapshotCache();
       renderApp();
       showToast('Hesaptaki Para güncellendi: ' + formatTL(state.manualCash, true), false);
     } catch (err) {
@@ -1553,18 +1508,9 @@
     }
   });
 
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && state.apiUrl && state.apiSecret) {
-      syncSnapshot(true);
-    }
-  });
-
   window.addEventListener('DOMContentLoaded', () => {
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
-    }
-    if (state.apiUrl && state.apiSecret) {
-      restoreSnapshotCache();
     }
     renderApp();
     if (state.apiUrl && state.apiSecret) {
