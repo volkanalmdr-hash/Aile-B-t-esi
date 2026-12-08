@@ -1093,8 +1093,10 @@
       const isExpanded = hasExpandableDetails && state.expandedCategoryName === cat.name;
 
       const card = createEl('div', 'spendee-card');
+      card.dataset.catCard = cat.name;
       card.style.padding = '0';
       card.style.overflow = 'hidden';
+      card.style.scrollMarginBottom = '105px';
       if (isExpanded) {
         card.style.borderColor = cat.colorHex;
       }
@@ -1995,8 +1997,19 @@
       }
     } else if (action === 'toggle-category-detail') {
       const catName = target.dataset.categoryName || '';
-      state.expandedCategoryName = (state.expandedCategoryName === catName) ? null : catName;
+      const willOpen = state.expandedCategoryName !== catName;
+      state.expandedCategoryName = willOpen ? catName : null;
       renderApp();
+      if (willOpen) {
+        requestAnimationFrame(() => {
+          const cardEl = Array.from(document.querySelectorAll('[data-cat-card]')).find(
+            (el) => el.dataset.catCard === catName
+          );
+          if (cardEl) {
+            cardEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        });
+      }
     } else if (action === 'set-defter-cat-filter') {
       state.defterCategoryFilter = target.dataset.categoryName || 'ALL';
       renderApp();
