@@ -610,9 +610,11 @@
     categories: DEMO_CATEGORIES.slice(),
     manualCash: 1000.00,
     searchQuery: '',
+    defterCategoryFilter: 'ALL',
     transactions: DEMO_TRANSACTIONS.slice(),
     lastAddedTx: null,
     selectedAddCategory: DEMO_CATEGORIES[0].name,
+    expandedCategoryName: null,
     editingTxId: null,
     selectedEditCategory: null,
     confirmDeleteTxId: null,
@@ -939,28 +941,26 @@
     return { elapsedDays, totalDays, remainingDays, remainingBudget, todayAllowance, expectedPct, actualPct, diffPct };
   }
 
-  // Dönem sonu ve hafta geçişi akıllı durum özeti bandı hesaplayıcı
+  // 5. Öneri: Dönem sonu ve hafta geçişi akıllı durum özeti
   function buildSmartStatusBanner(weekInfo, pace, periodKey) {
-    const currentCalendarPeriod = getDefaultPeriodByDate();
-    const currentCalendarWeek = getActiveWeekFromDate().id;
-    const isViewingCurrentWeek = (periodKey === currentCalendarPeriod) && (weekInfo.id === currentCalendarWeek);
+    const currentCalPeriod = getDefaultPeriodByDate();
+    const currentCalWeek = getActiveWeekFromDate().id;
+    const isCurrentWeek = periodKey === currentCalPeriod && weekInfo.id === currentCalWeek;
     const weekNum = weekInfo.id.replace('W', '');
 
-    let icon = '📊';
-    let text = '';
-    let tone = 'normal';
-
-    if (!isViewingCurrentWeek) {
+    if (!isCurrentWeek) {
       if (pace.actualPct > 100) {
-        icon = '⚠️';
-        text = weekNum + '. Hafta tamamlandı · Tavan %' + (pace.actualPct - 100) + ' aşıldı';
-        tone = 'danger';
-      } else {
-        icon = '✅';
-        text = weekNum + '. Hafta özeti · Bütçenin %' + pace.actualPct + '\'i kullanıldı (' + formatTL(pace.remainingBudget, false) + ' arttı)';
-        tone = 'good';
+        return {
+          icon: '⚠️',
+          text: weekNum + '. Hafta tamamlandı · Tavan %' + (pace.actualPct - 100) + ' aşıldı',
+          tone: 'danger'
+        };
       }
-      return { icon, text, tone };
+      return {
+        icon: '✅',
+        text: weekNum + '. Hafta özeti · Bütçenin %' + pace.actualPct + '\'i kullanıldı (' + formatTL(pace.remainingBudget, false) + ' arttı)',
+        tone: 'good'
+      };
     }
 
     const daysLeftAfterToday = Math.max(0, pace.totalDays - pace.elapsedDays);
@@ -969,28 +969,38 @@
       : (weekNum + '. Hafta bitimine ' + daysLeftAfterToday + ' gün kaldı');
 
     if (pace.actualPct > 100) {
-      icon = '🚨';
-      text = dayInfo + ' · Haftalık tavan ' + formatTL(Math.abs(pace.remainingBudget), false) + ' aşıldı';
-      tone = 'danger';
-    } else if (pace.actualPct >= 85) {
-      icon = '⚠️';
-      text = dayInfo + ' · Tavanın %' + pace.actualPct + '\'i doldu (Kalan: ' + formatTL(pace.remainingBudget, false) + ')';
-      tone = 'warn';
-    } else if (pace.diffPct > 8) {
-      icon = '⚡';
-      text = dayInfo + ' · Harcama hızı planın %' + pace.diffPct + ' üzerinde';
-      tone = 'warn';
-    } else if (pace.diffPct <= -5) {
-      icon = '🌿';
-      text = dayInfo + ' · Hedef hızın %' + Math.abs(pace.diffPct) + ' altındasınız';
-      tone = 'good';
-    } else {
-      icon = '🎯';
-      text = dayInfo + ' · Harcama hızı planla tam uyumlu';
-      tone = 'normal';
+      return {
+        icon: '🚨',
+        text: dayInfo + ' · Haftalık tavan ' + formatTL(Math.abs(pace.remainingBudget), false) + ' aşıldı',
+        tone: 'danger'
+      };
     }
-
-    return { icon, text, tone };
+    if (pace.actualPct >= 85) {
+      return {
+        icon: '⚠️',
+        text: dayInfo + ' · Tavanın %' + pace.actualPct + '\'i doldu (Kalan: ' + formatTL(pace.remainingBudget, false) + ')',
+        tone: 'warn'
+      };
+    }
+    if (pace.diffPct > 8) {
+      return {
+        icon: '⚡',
+        text: dayInfo + ' · Harcama hızı planın %' + pace.diffPct + ' üzerinde',
+        tone: 'warn'
+      };
+    }
+    if (pace.diffPct <= -5) {
+      return {
+        icon: '🌿',
+        text: dayInfo + ' · Hedef hızın %' + Math.abs(pace.diffPct) + ' altındasınız',
+        tone: 'good'
+      };
+    }
+    return {
+      icon: '🎯',
+      text: dayInfo + ' · Harcama hızı planla tam uyumlu',
+      tone: 'normal'
+    };
   }
 
   function createEl(tag, className, text) {
@@ -1059,11 +1069,13 @@
     state.categories.forEach((cat) => {
       let activeWeekSpent = 0;
       let lastCatTx = null;
+      const catWeekTxs = [];
 
       periodTx.forEach((tx) => {
         if (tx.category.toLowerCase() !== cat.name.toLowerCase()) return;
         if (tx.week === activeWeekInfo.id) {
           activeWeekSpent += (Number(tx.amount) || 0);
+          catWeekTxs.push(tx);
           if (!lastCatTx) lastCatTx = tx;
         }
       });
@@ -1076,14 +1088,21 @@
       const weeklyRemaining = weeklyLimit - activeWeekSpent;
       const ratio = weeklyLimit > 0 ? activeWeekSpent / weeklyLimit : 0;
       const pct = Math.min(100, Math.round(ratio * 100));
+      const isExpanded = state.expandedCategoryName === cat.name;
 
       const card = createEl('div', 'spendee-card');
-      card.style.cursor = 'pointer';
-      card.setAttribute('role', 'button');
-      card.setAttribute('tabindex', '0');
-      card.setAttribute('aria-label', (cat.shortName || cat.name) + ' harcamalarını Defterde gör');
-      card.dataset.action = 'filter-category-in-defter';
-      card.dataset.categoryName = cat.name;
+      card.style.padding = '0';
+      card.style.overflow = 'hidden';
+      if (isExpanded) {
+        card.style.borderColor = cat.colorHex;
+      }
+
+      const toggleBtn = createEl('button', '');
+      toggleBtn.type = 'button';
+      toggleBtn.style.cssText = 'width:100%;background:transparent;border:none;padding:13px;text-align:left;cursor:pointer;touch-action:manipulation;display:block;';
+      toggleBtn.dataset.action = 'toggle-category-detail';
+      toggleBtn.dataset.categoryName = cat.name;
+      toggleBtn.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
 
       const top = createEl('div', 'cat-card-top');
       const cLeft = createEl('div', 'cat-card-left');
@@ -1103,8 +1122,8 @@
       );
       cLeft.appendChild(tBox);
       top.appendChild(cLeft);
-      top.appendChild(createEl('span', 'cat-limit num', formatTL(weeklyLimit, false) + ' ›'));
-      card.appendChild(top);
+      top.appendChild(createEl('span', 'cat-limit num', formatTL(weeklyLimit, false) + (isExpanded ? ' ▾' : ' ›')));
+      toggleBtn.appendChild(top);
 
       const mid = createEl('div', 'cat-card-mid');
       const remDiv = createEl('div', 'min-w-0');
@@ -1117,14 +1136,54 @@
 
       mid.appendChild(remDiv);
       mid.appendChild(spDiv);
-      card.appendChild(mid);
+      toggleBtn.appendChild(mid);
 
       const pTrack = createEl('div', 'progress-track');
       const pFill = createEl('div', 'progress-fill');
       pFill.style.width = pct + '%';
       pFill.style.backgroundColor = ratio > 1 ? '#F43F5E' : (ratio >= 0.8 ? '#F59E0B' : cat.colorHex);
       pTrack.appendChild(pFill);
-      card.appendChild(pTrack);
+      toggleBtn.appendChild(pTrack);
+
+      card.appendChild(toggleBtn);
+
+      if (isExpanded) {
+        const drawer = createEl('div', '');
+        drawer.style.cssText = 'background:#F8FAFC;border-top:1px solid #E2E8F0;padding:10px 13px 12px;';
+
+        const dHead = createEl('div', '');
+        dHead.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:11px;font-weight:700;color:#475569;';
+        dHead.appendChild(createEl('span', '', activeWeekInfo.shortLabel + ' Harcamaları (' + catWeekTxs.length + ')'));
+        drawer.appendChild(dHead);
+
+        if (catWeekTxs.length === 0) {
+          const emptyMsg = createEl('p', 'cat-sub', 'Bu hafta bu kategoride henüz harcama girilmedi.');
+          emptyMsg.style.margin = '4px 0';
+          drawer.appendChild(emptyMsg);
+        } else {
+          catWeekTxs.forEach((tx) => {
+            const rowBtn = createEl('button', 'tx-row');
+            rowBtn.type = 'button';
+            rowBtn.style.padding = '8px 0';
+            rowBtn.dataset.action = 'open-edit-tx';
+            rowBtn.dataset.txId = tx.id;
+
+            const rLeft = createEl('div', 'min-w-0');
+            rLeft.appendChild(createEl('p', 'tx-merchant truncate', tx.merchant));
+            rLeft.appendChild(createEl('p', 'tx-meta truncate', tx.dateText + ' · ' + tx.source));
+
+            const rRight = createEl('div', 'tx-right');
+            rRight.appendChild(createEl('p', 'tx-amount num', '-' + formatTL(tx.amount, true)));
+            rRight.appendChild(createEl('span', 'tx-edit-hint', 'Düzenle'));
+
+            rowBtn.appendChild(rLeft);
+            rowBtn.appendChild(rRight);
+            drawer.appendChild(rowBtn);
+          });
+        }
+
+        card.appendChild(drawer);
+      }
 
       cardsStack.appendChild(card);
     });
@@ -1135,18 +1194,10 @@
 
     const hero = createEl('section', 'hero-card');
 
-    // Dönem sonu ve hafta geçişi akıllı durum özeti bandı
+    // 5. Öneri: Hafta geçişi / dönem sonu akıllı uyarı şeridi
     const smartInfo = buildSmartStatusBanner(activeWeekInfo, pace, state.selectedPeriod);
     const smartStrip = createEl('div', 'smart-status-strip');
-    smartStrip.style.display = 'flex';
-    smartStrip.style.alignItems = 'center';
-    smartStrip.style.gap = '6px';
-    smartStrip.style.padding = '7px 10px';
-    smartStrip.style.marginBottom = '10px';
-    smartStrip.style.borderRadius = '10px';
-    smartStrip.style.fontSize = '11.5px';
-    smartStrip.style.fontWeight = '600';
-    smartStrip.style.lineHeight = '1.35';
+    smartStrip.style.cssText = 'display:flex;align-items:center;gap:6px;padding:7px 10px;margin-bottom:10px;border-radius:10px;font-size:11.5px;font-weight:600;line-height:1.35;';
     if (smartInfo.tone === 'danger') {
       smartStrip.style.backgroundColor = 'rgba(244, 63, 94, 0.22)';
       smartStrip.style.border = '1px solid rgba(251, 113, 133, 0.45)';
@@ -1272,7 +1323,10 @@
     const totalSpentPeriod = periodTx.reduce((sum, tx) => sum + (Number(tx.amount) || 0), 0);
 
     const q = (state.searchQuery || '').trim().toLowerCase();
+    const activeCatFilter = state.defterCategoryFilter || 'ALL';
     const filtered = periodTx.filter((tx) => {
+      const catMatch = activeCatFilter === 'ALL' || tx.category.toLowerCase() === activeCatFilter.toLowerCase();
+      if (!catMatch) return false;
       if (!q) return true;
       return tx.merchant.toLowerCase().includes(q) || tx.category.toLowerCase().includes(q);
     });
@@ -1316,42 +1370,104 @@
     const search = createEl('input', 'search-input');
     search.type = 'search';
     search.value = state.searchQuery;
-    search.placeholder = 'İş yeri veya kategori ara...';
+    search.placeholder = 'İş yeri veya not ara...';
     search.dataset.action = 'search-defter';
     frag.appendChild(search);
 
-    const listCard = createEl('section', 'tx-list-card');
+    // Yatay taşmayı önleyen çok satırlı kategori filtre etiketleri
+    const chipsBar = createEl('div', '');
+    chipsBar.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 12px;width:100%;max-width:100%;box-sizing:border-box;';
+
+    const allChip = createEl('button', '', 'Tümü (' + periodTx.length + ')');
+    allChip.type = 'button';
+    allChip.dataset.action = 'set-defter-cat-filter';
+    allChip.dataset.categoryName = 'ALL';
+    const isAllActive = activeCatFilter === 'ALL';
+    allChip.style.cssText = 'border-radius:999px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;max-width:100%;border:1px solid ' + (isAllActive ? '#0F172A' : '#CBD5E1') + ';background:' + (isAllActive ? '#0F172A' : '#FFFFFF') + ';color:' + (isAllActive ? '#FFFFFF' : '#334155') + ';';
+    chipsBar.appendChild(allChip);
+
+    state.categories.forEach((cat) => {
+      const catCount = periodTx.filter((t) => t.category.toLowerCase() === cat.name.toLowerCase()).length;
+      const isSelected = activeCatFilter.toLowerCase() === cat.name.toLowerCase();
+      const chip = createEl('button', '', cat.emoji + ' ' + (cat.shortName || cat.name) + ' (' + catCount + ')');
+      chip.type = 'button';
+      chip.dataset.action = 'set-defter-cat-filter';
+      chip.dataset.categoryName = cat.name;
+      chip.style.cssText = 'border-radius:999px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:1px solid ' + (isSelected ? cat.colorHex : '#CBD5E1') + ';background:' + (isSelected ? cat.colorHex : '#FFFFFF') + ';color:' + (isSelected ? '#FFFFFF' : '#334155') + ';';
+      chipsBar.appendChild(chip);
+    });
+    frag.appendChild(chipsBar);
+
     if (filtered.length === 0) {
-      listCard.appendChild(createEl('p', 'page-sub', 'Eşleşen harcama kaydı bulunamadı.'));
-    } else {
-      filtered.forEach((tx) => {
-        const meta = getCategoryMeta(tx.category);
+      const emptyCard = createEl('section', 'tx-list-card');
+      emptyCard.appendChild(createEl('p', 'page-sub', 'Bu filtreye uygun harcama kaydı bulunamadı.'));
+      frag.appendChild(emptyCard);
+      return frag;
+    }
+
+    // Kategori bazında gruplanmış defter kartları
+    const groupsMap = {};
+    filtered.forEach((tx) => {
+      const key = tx.category || 'Diğer';
+      if (!groupsMap[key]) groupsMap[key] = [];
+      groupsMap[key].push(tx);
+    });
+
+    const orderedCatNames = state.categories.map((c) => c.name);
+    Object.keys(groupsMap).forEach((k) => {
+      if (!orderedCatNames.includes(k)) orderedCatNames.push(k);
+    });
+
+    orderedCatNames.forEach((catName) => {
+      const items = groupsMap[catName];
+      if (!items || items.length === 0) return;
+
+      const meta = getCategoryMeta(catName);
+      const groupTotal = items.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+
+      const groupCard = createEl('section', 'tx-list-card');
+      groupCard.style.paddingTop = '10px';
+      groupCard.style.paddingBottom = '6px';
+
+      const gHead = createEl('div', '');
+      gHead.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:8px;margin-bottom:4px;border-bottom:1px solid #E2E8F0;';
+
+      const gLeft = createEl('div', 'cat-card-left');
+      gLeft.style.cssText = 'display:flex;align-items:center;gap:8px;min-width:0;flex:1;';
+      const gBadge = createEl('span', 'mini-badge', meta.emoji);
+      gBadge.style.backgroundColor = meta.colorHex;
+      gLeft.appendChild(gBadge);
+      const gTitle = createEl('span', 'cat-name truncate', meta.shortName || meta.name);
+      gTitle.style.cssText = 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;';
+      gLeft.appendChild(gTitle);
+
+      const gRight = createEl('span', 'cat-limit num', formatTL(groupTotal, true));
+      gRight.style.flexShrink = '0';
+      gHead.appendChild(gLeft);
+      gHead.appendChild(gRight);
+      groupCard.appendChild(gHead);
+
+      items.forEach((tx) => {
         const btn = createEl('button', 'tx-row');
         btn.type = 'button';
         btn.dataset.action = 'open-edit-tx';
         btn.dataset.txId = tx.id;
 
-        const left = createEl('div', 'cat-card-left');
-        const badge = createEl('span', 'cat-badge', meta.emoji);
-        badge.style.backgroundColor = meta.colorHex;
-        left.appendChild(badge);
-
         const info = createEl('div', 'min-w-0');
         info.appendChild(createEl('p', 'tx-merchant truncate', tx.merchant));
-        info.appendChild(createEl('p', 'tx-cat truncate', tx.category));
-        info.appendChild(createEl('p', 'tx-meta truncate', tx.period + ' · ' + tx.dateText + ' · ' + tx.source));
-        left.appendChild(info);
+        info.appendChild(createEl('p', 'tx-meta truncate', tx.week + ' · ' + tx.dateText + ' · ' + tx.source));
 
         const right = createEl('div', 'tx-right');
         right.appendChild(createEl('p', 'tx-amount num', '-' + formatTL(tx.amount, true)));
         right.appendChild(createEl('span', 'tx-edit-hint', 'Değiştir'));
 
-        btn.appendChild(left);
+        btn.appendChild(info);
         btn.appendChild(right);
-        listCard.appendChild(btn);
+        groupCard.appendChild(btn);
       });
-    }
-    frag.appendChild(listCard);
+
+      frag.appendChild(groupCard);
+    });
 
     return frag;
   }
@@ -1664,6 +1780,33 @@
     showToast('Bağlantı bilgileri silindi.', false);
   }
 
+  // 3. Öneri: Akıllı klavye, otomatik odaklanma ve Enter ile alan geçişi
+  function setupSmartExpenseInputs() {
+    const amtInp = document.getElementById('add-amount');
+    const merchInp = document.getElementById('add-merchant');
+
+    if (amtInp) {
+      amtInp.setAttribute('inputmode', 'decimal');
+      amtInp.setAttribute('enterkeyhint', 'next');
+      amtInp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          if (merchInp) merchInp.focus();
+        }
+      });
+    }
+
+    if (merchInp) {
+      merchInp.setAttribute('enterkeyhint', 'done');
+      merchInp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleSubmitExpense();
+        }
+      });
+    }
+  }
+
   async function handleSubmitExpense() {
     if (state.isSubmitting) return;
 
@@ -1836,33 +1979,6 @@
     }
   }
 
-  // Harcama ekleme modalında akıllı klavye ve Enter ile alan geçişi
-  function setupSmartExpenseInputs() {
-    const amtInp = document.getElementById('add-amount');
-    const merchInp = document.getElementById('add-merchant');
-
-    if (amtInp) {
-      amtInp.setAttribute('inputmode', 'decimal');
-      amtInp.setAttribute('enterkeyhint', 'next');
-      amtInp.addEventListener('keydown', (event) => {
-        if (event.key === 'Enter') {
-          event.preventDefault();
-          if (merchInp) merchInp.focus();
-        }
-      });
-    }
-
-    if (merchInp) {
-      merchInp.setAttribute('enterkeyhint', 'done');
-      merchInp.addEventListener('keydown', (event) => {
-        if (event.key === 'Enter') {
-          event.preventDefault();
-          handleSubmitExpense();
-        }
-      });
-    }
-  }
-
   document.addEventListener('click', (event) => {
     const target = event.target.closest('[data-action]');
     if (!target) return;
@@ -1876,14 +1992,13 @@
       if (state.activeTab === 'plan') {
         fetchPeriodPlanIfNeeded(state.selectedPeriod);
       }
-    } else if (action === 'filter-category-in-defter') {
+    } else if (action === 'toggle-category-detail') {
       const catName = target.dataset.categoryName || '';
-      state.searchQuery = catName;
-      state.activeTab = 'defter';
-      saveStorage(STORAGE_KEYS.TAB, state.activeTab);
+      state.expandedCategoryName = (state.expandedCategoryName === catName) ? null : catName;
       renderApp();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      showToast('Defter filtrelendi: ' + catName, false);
+    } else if (action === 'set-defter-cat-filter') {
+      state.defterCategoryFilter = target.dataset.categoryName || 'ALL';
+      renderApp();
     } else if (action === 'select-week') {
       state.activeWeekCode = target.dataset.week || 'W1';
       renderApp();
@@ -1909,9 +2024,7 @@
       renderAddCategoryGrid();
       openModal('add-modal');
       if (amtInp) {
-        requestAnimationFrame(() => {
-          amtInp.focus();
-        });
+        requestAnimationFrame(() => amtInp.focus());
       }
     } else if (action === 'quick-amount') {
       const delta = Number(target.dataset.delta) || 0;
@@ -1924,9 +2037,7 @@
       state.selectedAddCategory = target.dataset.category;
       renderAddCategoryGrid();
       const merchInp = document.getElementById('add-merchant');
-      if (merchInp && !merchInp.value.trim()) {
-        merchInp.focus();
-      }
+      if (merchInp && !merchInp.value.trim()) merchInp.focus();
     } else if (action === 'submit-expense') {
       handleSubmitExpense();
     } else if (action === 'open-edit-tx') {
