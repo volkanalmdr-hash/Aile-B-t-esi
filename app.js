@@ -1088,7 +1088,9 @@
       const weeklyRemaining = weeklyLimit - activeWeekSpent;
       const ratio = weeklyLimit > 0 ? activeWeekSpent / weeklyLimit : 0;
       const pct = Math.min(100, Math.round(ratio * 100));
-      const isExpanded = state.expandedCategoryName === cat.name;
+      const isSingleCompleted = catWeekTxs.length === 1 && activeWeekSpent >= weeklyLimit;
+      const hasExpandableDetails = catWeekTxs.length > 0 && !isSingleCompleted;
+      const isExpanded = hasExpandableDetails && state.expandedCategoryName === cat.name;
 
       const card = createEl('div', 'spendee-card');
       card.style.padding = '0';
@@ -1097,12 +1099,16 @@
         card.style.borderColor = cat.colorHex;
       }
 
-      const toggleBtn = createEl('button', '');
-      toggleBtn.type = 'button';
-      toggleBtn.style.cssText = 'width:100%;background:transparent;border:none;padding:13px;text-align:left;cursor:pointer;touch-action:manipulation;display:block;';
-      toggleBtn.dataset.action = 'toggle-category-detail';
-      toggleBtn.dataset.categoryName = cat.name;
-      toggleBtn.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
+      const toggleBtn = createEl(hasExpandableDetails ? 'button' : 'div', '');
+      if (hasExpandableDetails) {
+        toggleBtn.type = 'button';
+        toggleBtn.dataset.action = 'toggle-category-detail';
+        toggleBtn.dataset.categoryName = cat.name;
+        toggleBtn.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
+        toggleBtn.style.cssText = 'width:100%;background:transparent;border:none;padding:13px;text-align:left;cursor:pointer;touch-action:manipulation;display:block;';
+      } else {
+        toggleBtn.style.cssText = 'width:100%;padding:13px;display:block;';
+      }
 
       const top = createEl('div', 'cat-card-top');
       const cLeft = createEl('div', 'cat-card-left');
@@ -1122,7 +1128,8 @@
       );
       cLeft.appendChild(tBox);
       top.appendChild(cLeft);
-      top.appendChild(createEl('span', 'cat-limit num', formatTL(weeklyLimit, false) + (isExpanded ? ' ▾' : ' ›')));
+      const chevron = hasExpandableDetails ? (isExpanded ? ' ▾' : ' ›') : '';
+      top.appendChild(createEl('span', 'cat-limit num', formatTL(weeklyLimit, false) + chevron));
       toggleBtn.appendChild(top);
 
       const mid = createEl('div', 'cat-card-mid');
@@ -1147,7 +1154,7 @@
 
       card.appendChild(toggleBtn);
 
-      if (isExpanded) {
+      if (isExpanded && hasExpandableDetails) {
         const drawer = createEl('div', '');
         drawer.style.cssText = 'background:#F8FAFC;border-top:1px solid #E2E8F0;padding:10px 13px 12px;';
 
@@ -1156,31 +1163,25 @@
         dHead.appendChild(createEl('span', '', activeWeekInfo.shortLabel + ' Harcamaları (' + catWeekTxs.length + ')'));
         drawer.appendChild(dHead);
 
-        if (catWeekTxs.length === 0) {
-          const emptyMsg = createEl('p', 'cat-sub', 'Bu hafta bu kategoride henüz harcama girilmedi.');
-          emptyMsg.style.margin = '4px 0';
-          drawer.appendChild(emptyMsg);
-        } else {
-          catWeekTxs.forEach((tx) => {
-            const rowBtn = createEl('button', 'tx-row');
-            rowBtn.type = 'button';
-            rowBtn.style.padding = '8px 0';
-            rowBtn.dataset.action = 'open-edit-tx';
-            rowBtn.dataset.txId = tx.id;
+        catWeekTxs.forEach((tx) => {
+          const rowBtn = createEl('button', 'tx-row');
+          rowBtn.type = 'button';
+          rowBtn.style.padding = '8px 0';
+          rowBtn.dataset.action = 'open-edit-tx';
+          rowBtn.dataset.txId = tx.id;
 
-            const rLeft = createEl('div', 'min-w-0');
-            rLeft.appendChild(createEl('p', 'tx-merchant truncate', tx.merchant));
-            rLeft.appendChild(createEl('p', 'tx-meta truncate', tx.dateText + ' · ' + tx.source));
+          const rLeft = createEl('div', 'min-w-0');
+          rLeft.appendChild(createEl('p', 'tx-merchant truncate', tx.merchant));
+          rLeft.appendChild(createEl('p', 'tx-meta truncate', tx.dateText + ' · ' + tx.source));
 
-            const rRight = createEl('div', 'tx-right');
-            rRight.appendChild(createEl('p', 'tx-amount num', '-' + formatTL(tx.amount, true)));
-            rRight.appendChild(createEl('span', 'tx-edit-hint', 'Düzenle'));
+          const rRight = createEl('div', 'tx-right');
+          rRight.appendChild(createEl('p', 'tx-amount num', '-' + formatTL(tx.amount, true)));
+          rRight.appendChild(createEl('span', 'tx-edit-hint', 'Düzenle'));
 
-            rowBtn.appendChild(rLeft);
-            rowBtn.appendChild(rRight);
-            drawer.appendChild(rowBtn);
-          });
-        }
+          rowBtn.appendChild(rLeft);
+          rowBtn.appendChild(rRight);
+          drawer.appendChild(rowBtn);
+        });
 
         card.appendChild(drawer);
       }
