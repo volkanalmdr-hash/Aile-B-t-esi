@@ -939,6 +939,60 @@
     return { elapsedDays, totalDays, remainingDays, remainingBudget, todayAllowance, expectedPct, actualPct, diffPct };
   }
 
+  // Dönem sonu ve hafta geçişi akıllı durum özeti bandı hesaplayıcı
+  function buildSmartStatusBanner(weekInfo, pace, periodKey) {
+    const currentCalendarPeriod = getDefaultPeriodByDate();
+    const currentCalendarWeek = getActiveWeekFromDate().id;
+    const isViewingCurrentWeek = (periodKey === currentCalendarPeriod) && (weekInfo.id === currentCalendarWeek);
+    const weekNum = weekInfo.id.replace('W', '');
+
+    let icon = '📊';
+    let text = '';
+    let tone = 'normal';
+
+    if (!isViewingCurrentWeek) {
+      if (pace.actualPct > 100) {
+        icon = '⚠️';
+        text = weekNum + '. Hafta tamamlandı · Tavan %' + (pace.actualPct - 100) + ' aşıldı';
+        tone = 'danger';
+      } else {
+        icon = '✅';
+        text = weekNum + '. Hafta özeti · Bütçenin %' + pace.actualPct + '\'i kullanıldı (' + formatTL(pace.remainingBudget, false) + ' arttı)';
+        tone = 'good';
+      }
+      return { icon, text, tone };
+    }
+
+    const daysLeftAfterToday = Math.max(0, pace.totalDays - pace.elapsedDays);
+    const dayInfo = daysLeftAfterToday === 0
+      ? (weekNum + '. Haftanın son günü')
+      : (weekNum + '. Hafta bitimine ' + daysLeftAfterToday + ' gün kaldı');
+
+    if (pace.actualPct > 100) {
+      icon = '🚨';
+      text = dayInfo + ' · Haftalık tavan ' + formatTL(Math.abs(pace.remainingBudget), false) + ' aşıldı';
+      tone = 'danger';
+    } else if (pace.actualPct >= 85) {
+      icon = '⚠️';
+      text = dayInfo + ' · Tavanın %' + pace.actualPct + '\'i doldu (Kalan: ' + formatTL(pace.remainingBudget, false) + ')';
+      tone = 'warn';
+    } else if (pace.diffPct > 8) {
+      icon = '⚡';
+      text = dayInfo + ' · Harcama hızı planın %' + pace.diffPct + ' üzerinde';
+      tone = 'warn';
+    } else if (pace.diffPct <= -5) {
+      icon = '🌿';
+      text = dayInfo + ' · Hedef hızın %' + Math.abs(pace.diffPct) + ' altındasınız';
+      tone = 'good';
+    } else {
+      icon = '🎯';
+      text = dayInfo + ' · Harcama hızı planla tam uyumlu';
+      tone = 'normal';
+    }
+
+    return { icon, text, tone };
+  }
+
   function createEl(tag, className, text) {
     const el = document.createElement(tag);
     if (className) el.className = className;
@@ -1073,6 +1127,40 @@
     const totalSpentPct = Math.min(100, Math.round((sumActiveWeekSpent / totalWeeklyLimit) * 100));
 
     const hero = createEl('section', 'hero-card');
+
+    // Dönem sonu ve hafta geçişi akıllı durum özeti bandı
+    const smartInfo = buildSmartStatusBanner(activeWeekInfo, pace, state.selectedPeriod);
+    const smartStrip = createEl('div', 'smart-status-strip');
+    smartStrip.style.display = 'flex';
+    smartStrip.style.alignItems = 'center';
+    smartStrip.style.gap = '6px';
+    smartStrip.style.padding = '7px 10px';
+    smartStrip.style.marginBottom = '10px';
+    smartStrip.style.borderRadius = '10px';
+    smartStrip.style.fontSize = '11.5px';
+    smartStrip.style.fontWeight = '600';
+    smartStrip.style.lineHeight = '1.35';
+    if (smartInfo.tone === 'danger') {
+      smartStrip.style.backgroundColor = 'rgba(244, 63, 94, 0.22)';
+      smartStrip.style.border = '1px solid rgba(251, 113, 133, 0.45)';
+      smartStrip.style.color = '#FFE4E6';
+    } else if (smartInfo.tone === 'warn') {
+      smartStrip.style.backgroundColor = 'rgba(245, 158, 11, 0.22)';
+      smartStrip.style.border = '1px solid rgba(251, 191, 36, 0.45)';
+      smartStrip.style.color = '#FEF3C7';
+    } else if (smartInfo.tone === 'good') {
+      smartStrip.style.backgroundColor = 'rgba(16, 185, 129, 0.22)';
+      smartStrip.style.border = '1px solid rgba(52, 211, 153, 0.4)';
+      smartStrip.style.color = '#D1FAE5';
+    } else {
+      smartStrip.style.backgroundColor = 'rgba(255, 255, 255, 0.1)';
+      smartStrip.style.border = '1px solid rgba(255, 255, 255, 0.16)';
+      smartStrip.style.color = '#E2E8F0';
+    }
+    smartStrip.appendChild(createEl('span', '', smartInfo.icon));
+    smartStrip.appendChild(createEl('span', 'truncate', smartInfo.text));
+    hero.appendChild(smartStrip);
+
     const hTop = createEl('div', 'hero-top-row');
     hTop.appendChild(createEl('span', 'hero-kicker', period.rangeText));
     hTop.appendChild(createEl('span', 'hero-badge', halfLabel));
@@ -1583,10 +1671,12 @@
 
     if (!amount || amount <= 0 || amount > 100000) {
       showToast('Tutar 0 ile 100.000 TL arasında olmalıdır.', false);
+      if (amtInp) amtInp.focus();
       return;
     }
     if (!merchant) {
       showToast('Lütfen iş yeri veya not girin.', false);
+      if (merchInp) merchInp.focus();
       return;
     }
 
@@ -1739,6 +1829,33 @@
     }
   }
 
+  // Harcama ekleme modalında akıllı klavye ve Enter ile alan geçişi
+  function setupSmartExpenseInputs() {
+    const amtInp = document.getElementById('add-amount');
+    const merchInp = document.getElementById('add-merchant');
+
+    if (amtInp) {
+      amtInp.setAttribute('inputmode', 'decimal');
+      amtInp.setAttribute('enterkeyhint', 'next');
+      amtInp.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          if (merchInp) merchInp.focus();
+        }
+      });
+    }
+
+    if (merchInp) {
+      merchInp.setAttribute('enterkeyhint', 'done');
+      merchInp.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          handleSubmitExpense();
+        }
+      });
+    }
+  }
+
   document.addEventListener('click', (event) => {
     const target = event.target.closest('[data-action]');
     if (!target) return;
@@ -1776,6 +1893,11 @@
       if (weekSel) weekSel.value = state.activeWeekCode;
       renderAddCategoryGrid();
       openModal('add-modal');
+      if (amtInp) {
+        requestAnimationFrame(() => {
+          amtInp.focus();
+        });
+      }
     } else if (action === 'quick-amount') {
       const delta = Number(target.dataset.delta) || 0;
       const amtInp = document.getElementById('add-amount');
@@ -1786,6 +1908,10 @@
     } else if (action === 'pick-add-category') {
       state.selectedAddCategory = target.dataset.category;
       renderAddCategoryGrid();
+      const merchInp = document.getElementById('add-merchant');
+      if (merchInp && !merchInp.value.trim()) {
+        merchInp.focus();
+      }
     } else if (action === 'submit-expense') {
       handleSubmitExpense();
     } else if (action === 'open-edit-tx') {
@@ -1852,6 +1978,7 @@
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
+    setupSmartExpenseInputs();
     hydrateFromCacheOnBoot();
     hydratePeriodPlansFromCache();
     renderApp();
