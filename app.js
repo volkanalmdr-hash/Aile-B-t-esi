@@ -1078,6 +1078,13 @@
       const pct = Math.min(100, Math.round(ratio * 100));
 
       const card = createEl('div', 'spendee-card');
+      card.style.cursor = 'pointer';
+      card.setAttribute('role', 'button');
+      card.setAttribute('tabindex', '0');
+      card.setAttribute('aria-label', (cat.shortName || cat.name) + ' harcamalarını Defterde gör');
+      card.dataset.action = 'filter-category-in-defter';
+      card.dataset.categoryName = cat.name;
+
       const top = createEl('div', 'cat-card-top');
       const cLeft = createEl('div', 'cat-card-left');
 
@@ -1096,7 +1103,7 @@
       );
       cLeft.appendChild(tBox);
       top.appendChild(cLeft);
-      top.appendChild(createEl('span', 'cat-limit num', formatTL(weeklyLimit, false)));
+      top.appendChild(createEl('span', 'cat-limit num', formatTL(weeklyLimit, false) + ' ›'));
       card.appendChild(top);
 
       const mid = createEl('div', 'cat-card-mid');
@@ -1869,6 +1876,14 @@
       if (state.activeTab === 'plan') {
         fetchPeriodPlanIfNeeded(state.selectedPeriod);
       }
+    } else if (action === 'filter-category-in-defter') {
+      const catName = target.dataset.categoryName || '';
+      state.searchQuery = catName;
+      state.activeTab = 'defter';
+      saveStorage(STORAGE_KEYS.TAB, state.activeTab);
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('Defter filtrelendi: ' + catName, false);
     } else if (action === 'select-week') {
       state.activeWeekCode = target.dataset.week || 'W1';
       renderApp();
