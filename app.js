@@ -557,7 +557,6 @@
     activeWeekCode: getActiveWeekFromDate().id,
     categories: DEMO_CATEGORIES.slice(),
     manualCash: 1000.00,
-    editingCashInline: false,
     searchQuery: '',
     transactions: DEMO_TRANSACTIONS.slice(),
     lastAddedTx: null,
@@ -1056,32 +1055,10 @@
     sumHead.appendChild(createEl('span', 'summary-period-badge', state.selectedPeriod));
     sumBox.appendChild(sumHead);
 
-    if (state.editingCashInline) {
-      const row = createEl('div', 'summary-row');
-      row.appendChild(createEl('span', 'form-label', 'Hesaptaki Para (Manuel)'));
-      const form = createEl('div', 'inline-cash-form');
-      const inp = createEl('input', 'inline-cash-input num');
-      inp.id = 'inline-cash-input';
-      inp.type = 'number';
-      inp.step = '0.01';
-      inp.value = String(state.manualCash);
-      const saveBtn = createEl('button', 'inline-cash-save', 'Kaydet');
-      saveBtn.type = 'button';
-      saveBtn.dataset.action = 'save-inline-cash';
-      form.appendChild(inp);
-      form.appendChild(saveBtn);
-      row.appendChild(form);
-      sumBox.appendChild(row);
-    } else {
-      const cashBtn = createEl('button', 'summary-row summary-row-btn');
-      cashBtn.type = 'button';
-      cashBtn.dataset.action = 'edit-inline-cash';
-      const leftSpan = createEl('span', 'form-label', 'Hesaptaki Para (Manuel)');
-      leftSpan.appendChild(createEl('span', 'edit-chip', 'Düzenle'));
-      cashBtn.appendChild(leftSpan);
-      cashBtn.appendChild(createEl('span', 'cat-mid-val num', formatTL(state.manualCash, true)));
-      sumBox.appendChild(cashBtn);
-    }
+    const cashRow = createEl('div', 'summary-row');
+    cashRow.appendChild(createEl('span', 'form-label', 'Hesaptaki Gerçek Para'));
+    cashRow.appendChild(createEl('span', 'cat-mid-val num', formatTL(state.manualCash, true)));
+    sumBox.appendChild(cashRow);
 
     const spentRow = createEl('div', 'summary-row');
     spentRow.appendChild(createEl('span', 'form-label', 'Toplam Harcama'));
@@ -1611,34 +1588,6 @@
     }
   }
 
-  async function handleSaveInlineCash() {
-    const inp = document.getElementById('inline-cash-input');
-    const parsed = inp ? parseFloat(String(inp.value).replace(',', '.')) : NaN;
-    state.editingCashInline = false;
-
-    if (isNaN(parsed) || parsed < 0 || parsed > 10000000) {
-      renderApp();
-      return;
-    }
-
-    if (!state.apiUrl || !state.apiSecret) {
-      state.manualCash = parsed;
-      renderApp();
-      showToast('Hesaptaki Para güncellendi: ' + formatTL(parsed, true), false);
-      return;
-    }
-
-    try {
-      const res = await api('update_cash', { amount: parsed });
-      state.manualCash = res && res.manualCash !== undefined ? Number(res.manualCash) : parsed;
-      renderApp();
-      showToast('Hesaptaki Para güncellendi: ' + formatTL(state.manualCash, true), false);
-    } catch (err) {
-      renderApp();
-      showToast(err.message, false);
-    }
-  }
-
   document.addEventListener('click', (event) => {
     const target = event.target.closest('[data-action]');
     if (!target) return;
@@ -1647,7 +1596,6 @@
 
     if (action === 'switch-tab') {
       state.activeTab = target.dataset.tab || 'cuzdan';
-      state.editingCashInline = false;
       saveStorage(STORAGE_KEYS.TAB, state.activeTab);
       renderApp();
     } else if (action === 'select-week') {
@@ -1712,11 +1660,6 @@
       handleDeleteExpense();
     } else if (action === 'undo-last') {
       handleUndoLast();
-    } else if (action === 'edit-inline-cash') {
-      state.editingCashInline = true;
-      renderApp();
-    } else if (action === 'save-inline-cash') {
-      handleSaveInlineCash();
     } else if (action === 'close-modal') {
       closeModal(target.dataset.modal);
     } else if (action === 'close-modal-backdrop') {
@@ -1758,3 +1701,9 @@
     }
   });
 })();
+```[cite: 2]
+
+<ElicitationsGroup message="Mobil Kokpit ve E-Tablo entegrasyonunda başka ne yapmak istersiniz?">
+  <Elicitation label="Cüzdan sekmesindeki Esnek Hesap ve Genel Gider kartlarını Kokpit'e ekle" query="app.js dosyasına Cüzdan sekmesindeki Esnek Hesap (kalan/harcanan) ve Genel Gider özet kartlarını da ekleyelim."/>
+  <Elicitation label="Kullanım Rehberi sekmesini güncel yapıya göre düzenle" query="Aile Bütçesi tablosundaki Kullanım Rehberi sekmesini kaldırılan Genel Hesap Özeti ve yeni Cüzdan sekmesine göre güncelle."/>
+</ElicitationsGroup>
