@@ -28,9 +28,9 @@
 
   const VISUAL_PRESETS = [
     { keywords: ['market', 'yemek', 'gıda', 'mutfak'], emoji: '🛒', colorHex: '#10B981' },
-    { keywords: ['harçlık', 'çocuk', 'okul'], emoji: '🎒', colorHex: '#0EA5E9' },
+    { keywords: ['harçlık', 'çocuk', 'okul', 'meryem'], emoji: '🎒', colorHex: '#0EA5E9' },
     { keywords: ['online', 'alışveriş', 'eticaret'], emoji: '🛍️', colorHex: '#8B5CF6' },
-    { keywords: ['kişisel', 'spor'], emoji: '🎯', colorHex: '#6366F1' },
+    { keywords: ['kişisel', 'spor', 'volkan'], emoji: '🎯', colorHex: '#6366F1' },
     { keywords: ['kozmetik', 'bakım', 'eczane', 'sağlık'], emoji: '✨', colorHex: '#EC4899' },
     { keywords: ['fırın', 'ulaşım', 'ufak', 'yakıt', 'fatura'], emoji: '🚌', colorHex: '#F59E0B' }
   ];
@@ -58,14 +58,14 @@
       totalExpenseShare: '95,3%',
       netDiffShare: '4,7%',
       incomeItems: [
-        { name: 'Ana Maaş Geliri', detail: 'Ayın 5\'i & 20\'si', amount: 69000.00, share: '66,8%' },
-        { name: 'Emekli Maaşı Geliri', detail: 'Ayın 18\'i', amount: 34250.00, share: '33,2%' }
+        { name: 'Ana Maaş Geliri', detail: "Ayın 5'i & 20'si", amount: 69000.00, share: '66,8%' },
+        { name: 'Emekli Maaşı Geliri', detail: "Ayın 18'i", amount: 34250.00, share: '33,2%' }
       ],
       expenseItems: [
         { name: 'Kredi & Kart Taksitleri (Kasım)', detail: 'Kart ve Dönem Ödemeleri', amount: 27990.00, share: '27,1%' },
         { name: 'Sabit Giderler', detail: 'Site (5.210) + Fatura (5.000)', amount: 10210.00, share: '9,9%' },
-        { name: 'Eğitim Danışmanlığı', detail: 'Mart 2027\'de Bitecek', amount: 10000.00, share: '9,7%' },
-        { name: 'Esnek Harcama Tavanı', detail: '5\'i-19\'u ve 20\'si-4\'ü', amount: 43000.00, share: '41,6%' },
+        { name: 'Eğitim Danışmanlığı', detail: "Mart 2027'de Bitecek", amount: 10000.00, share: '9,7%' },
+        { name: 'Esnek Harcama Tavanı', detail: "5'i-19'u ve 20'si-4'ü", amount: 43000.00, share: '41,6%' },
         { name: 'Avans Faiz, KKDF & BSMV', detail: '30/11 Kesinleşen Ekstre Faizi', amount: 7178.87, share: '7,0%' }
       ]
     },
@@ -88,15 +88,15 @@
       totalExpenseShare: '91,0%',
       netDiffShare: '9,0%',
       incomeItems: [
-        { name: 'İş Yeri Maaşı', detail: 'Çetinkaya (5\'i & 20\'si)', amount: 69000.00, share: '66,8%' },
-        { name: 'Emekli Maaşı', detail: 'Garanti Emekli (18\'i)', amount: 34250.00, share: '33,2%' }
+        { name: 'İş Yeri Maaşı', detail: "Çetinkaya (5'i & 20'si)", amount: 69000.00, share: '66,8%' },
+        { name: 'Emekli Maaşı', detail: "Garanti Emekli (18'i)", amount: 34250.00, share: '33,2%' }
       ],
       expenseItems: [
         { name: 'Kredi & Kart Taksitleri (Aralık)', detail: 'Kart: 21.401,36 TL', amount: 21401.36, share: '20,7%' },
         { name: 'Sabit Giderler', detail: 'Site (5.210) + Fatura (5.000)', amount: 10210.00, share: '9,9%' },
         { name: 'Epilasyon Taksiti', detail: '1. Taksit (1/5)', amount: 4400.00, share: '4,3%' },
-        { name: 'Eğitim Danışmanlığı', detail: 'Şubat 2027\'de Bitecek', amount: 10000.00, share: '9,7%' },
-        { name: 'Esnek Harcama Tavanı', detail: '5\'i-19\'u ve 20\'si-4\'ü', amount: 43000.00, share: '41,6%' },
+        { name: 'Eğitim Danışmanlığı', detail: "Şubat 2027'de Bitecek", amount: 10000.00, share: '9,7%' },
+        { name: 'Esnek Harcama Tavanı', detail: "5'i-19'u ve 20'si-4'ü", amount: 43000.00, share: '41,6%' },
         { name: 'Avans Faiz Tahakkuku', detail: 'Garanti KMH (%5,525)', amount: 4934.87, share: '4,8%' }
       ]
     },
@@ -119,15 +119,15 @@
       totalExpenseShare: '85,0%',
       netDiffShare: '15,0%',
       incomeItems: [
-        { name: 'İş Yeri Maaşı', detail: 'Çetinkaya (5\'i & 20\'si)', amount: 69000.00, share: '66,8%' },
-        { name: 'Emekli Maaşı', detail: 'Garanti Emekli (18\'i)', amount: 34250.00, share: '33,2%' }
+        { name: 'İş Yeri Maaşı', detail: "Çetinkaya (5'i & 20'si)", amount: 69000.00, share: '66,8%' },
+        { name: 'Emekli Maaşı', detail: "Garanti Emekli (18'i)", amount: 34250.00, share: '33,2%' }
       ],
       expenseItems: [
         { name: 'Kredi & Kart Taksitleri (Ocak)', detail: 'Kart + QNB 1. Taksit', amount: 15202.00, share: '14,7%' },
         { name: 'Sabit Giderler', detail: 'Site (5.210) + Fatura (5.000)', amount: 10210.00, share: '9,9%' },
         { name: 'Epilasyon Taksiti', detail: '2. Taksit (2/5)', amount: 4400.00, share: '4,3%' },
-        { name: 'Eğitim Danışmanlığı', detail: 'Şubat 2027\'de Bitecek', amount: 10000.00, share: '9,7%' },
-        { name: 'Esnek Harcama Tavanı', detail: '5\'i-19\'u ve 20\'si-4\'ü', amount: 43000.00, share: '41,6%' },
+        { name: 'Eğitim Danışmanlığı', detail: "Şubat 2027'de Bitecek", amount: 10000.00, share: '9,7%' },
+        { name: 'Esnek Harcama Tavanı', detail: "5'i-19'u ve 20'si-4'ü", amount: 43000.00, share: '41,6%' },
         { name: 'Avans Faiz Tahakkuku', detail: 'Garanti KMH (%5,525)', amount: 4935.00, share: '4,8%' }
       ]
     },
@@ -150,8 +150,8 @@
       totalExpenseShare: '65,0%',
       netDiffShare: '35,0%',
       incomeItems: [
-        { name: 'İş Yeri Maaşı + Prim', detail: 'Zamlı (5\'i & 20\'si)', amount: 100050.00, share: '69,2%' },
-        { name: 'Emekli Maaşı (%30 Zamlı)', detail: 'Garanti Emekli (18\'i)', amount: 44525.00, share: '30,8%' }
+        { name: 'İş Yeri Maaşı + Prim', detail: "Zamlı (5'i & 20'si)", amount: 100050.00, share: '69,2%' },
+        { name: 'Emekli Maaşı (%30 Zamlı)', detail: "Garanti Emekli (18'i)", amount: 44525.00, share: '30,8%' }
       ],
       expenseItems: [
         { name: 'QNB & ING Kredi Taksitleri', detail: 'QNB (5.423) + ING (7.192)', amount: 12615.00, share: '8,7%' },
@@ -180,8 +180,8 @@
       totalExpenseShare: '61,1%',
       netDiffShare: '38,9%',
       incomeItems: [
-        { name: 'İş Yeri Maaşı (Zamlı)', detail: 'Çetinkaya (5\'i & 20\'si)', amount: 89700.00, share: '66,8%' },
-        { name: 'Emekli Maaşı (Zamlı)', detail: 'Garanti Emekli (18\'i)', amount: 44525.00, share: '33,2%' }
+        { name: 'İş Yeri Maaşı (Zamlı)', detail: "Çetinkaya (5'i & 20'si)", amount: 89700.00, share: '66,8%' },
+        { name: 'Emekli Maaşı (Zamlı)', detail: "Garanti Emekli (18'i)", amount: 44525.00, share: '33,2%' }
       ],
       expenseItems: [
         { name: 'QNB & ING Kredi Taksitleri', detail: 'QNB (5.423) + ING (7.192)', amount: 12615.00, share: '9,4%' },
@@ -210,8 +210,8 @@
       totalExpenseShare: '56,3%',
       netDiffShare: '43,7%',
       incomeItems: [
-        { name: 'İş Yeri Maaşı (Zamlı)', detail: 'Çetinkaya (5\'i & 20\'si)', amount: 89700.00, share: '66,8%' },
-        { name: 'Emekli Maaşı (Zamlı)', detail: 'Garanti Emekli (18\'i)', amount: 44525.00, share: '33,2%' }
+        { name: 'İş Yeri Maaşı (Zamlı)', detail: "Çetinkaya (5'i & 20'si)", amount: 89700.00, share: '66,8%' },
+        { name: 'Emekli Maaşı (Zamlı)', detail: "Garanti Emekli (18'i)", amount: 44525.00, share: '33,2%' }
       ],
       expenseItems: [
         { name: 'QNB & ING Kredi Taksitleri', detail: 'QNB (5.423) + ING (7.192)', amount: 12615.00, share: '9,4%' },
@@ -238,13 +238,13 @@
       totalExpenseShare: '52,7%',
       netDiffShare: '47,3%',
       incomeItems: [
-        { name: 'İş Yeri Maaşı', detail: 'Çetinkaya (5\'i & 20\'si)', amount: 89700.00, share: '66,8%' },
-        { name: 'Emekli Maaşı', detail: 'Garanti Emekli (18\'i)', amount: 44525.00, share: '33,2%' }
+        { name: 'İş Yeri Maaşı', detail: "Çetinkaya (5'i & 20'si)", amount: 89700.00, share: '66,8%' },
+        { name: 'Emekli Maaşı', detail: "Garanti Emekli (18'i)", amount: 44525.00, share: '33,2%' }
       ],
       expenseItems: [
         { name: 'Kredi & Kart Taksitleri (Mayıs)', detail: 'Kart: 0 TL | ING: 17.499 TL', amount: 17498.56, share: '13,0%' },
         { name: 'Sabit Giderler', detail: 'Site (5.210) + Fatura (5.000)', amount: 10210.00, share: '7,6%' },
-        { name: 'Esnek Harcama Tavanı', detail: '5\'i-19\'u ve 20\'si-4\'ü', amount: 43000.00, share: '32,0%' }
+        { name: 'Esnek Harcama Tavanı', detail: "5'i-19'u ve 20'si-4'ü", amount: 43000.00, share: '32,0%' }
       ]
     },
     'Haz 2027': {
@@ -266,13 +266,13 @@
       totalExpenseShare: '52,7%',
       netDiffShare: '47,3%',
       incomeItems: [
-        { name: 'İş Yeri Maaşı', detail: 'Çetinkaya (5\'i & 20\'si)', amount: 89700.00, share: '66,8%' },
-        { name: 'Emekli Maaşı', detail: 'Garanti Emekli (18\'i)', amount: 44525.00, share: '33,2%' }
+        { name: 'İş Yeri Maaşı', detail: "Çetinkaya (5'i & 20'si)", amount: 89700.00, share: '66,8%' },
+        { name: 'Emekli Maaşı', detail: "Garanti Emekli (18'i)", amount: 44525.00, share: '33,2%' }
       ],
       expenseItems: [
         { name: 'Kredi & Kart Taksitleri (Haziran)', detail: 'ING: 17.499 TL', amount: 17498.56, share: '13,0%' },
         { name: 'Sabit Giderler', detail: 'Site (5.210) + Fatura (5.000)', amount: 10210.00, share: '7,6%' },
-        { name: 'Esnek Harcama Tavanı', detail: '5\'i-19\'u ve 20\'si-4\'ü', amount: 43000.00, share: '32,0%' }
+        { name: 'Esnek Harcama Tavanı', detail: "5'i-19'u ve 20'si-4'ü", amount: 43000.00, share: '32,0%' }
       ]
     },
     'Tem 2027': {
@@ -294,13 +294,13 @@
       totalExpenseShare: '52,7%',
       netDiffShare: '47,3%',
       incomeItems: [
-        { name: 'İş Yeri Maaşı', detail: 'Çetinkaya (5\'i & 20\'si)', amount: 89700.00, share: '66,8%' },
-        { name: 'Emekli Maaşı', detail: 'Garanti Emekli (18\'i)', amount: 44525.00, share: '33,2%' }
+        { name: 'İş Yeri Maaşı', detail: "Çetinkaya (5'i & 20'si)", amount: 89700.00, share: '66,8%' },
+        { name: 'Emekli Maaşı', detail: "Garanti Emekli (18'i)", amount: 44525.00, share: '33,2%' }
       ],
       expenseItems: [
         { name: 'Kredi & Kart Taksitleri (Temmuz)', detail: 'ING: 17.499 TL', amount: 17498.56, share: '13,0%' },
         { name: 'Sabit Giderler', detail: 'Site (5.210) + Fatura (5.000)', amount: 10210.00, share: '7,6%' },
-        { name: 'Esnek Harcama Tavanı', detail: '5\'i-19\'u ve 20\'si-4\'ü', amount: 43000.00, share: '32,0%' }
+        { name: 'Esnek Harcama Tavanı', detail: "5'i-19'u ve 20'si-4'ü", amount: 43000.00, share: '32,0%' }
       ]
     },
     'Ağu 2027': {
@@ -322,13 +322,13 @@
       totalExpenseShare: '52,7%',
       netDiffShare: '47,3%',
       incomeItems: [
-        { name: 'İş Yeri Maaşı', detail: 'Çetinkaya (5\'i & 20\'si)', amount: 89700.00, share: '66,8%' },
-        { name: 'Emekli Maaşı', detail: 'Garanti Emekli (18\'i)', amount: 44525.00, share: '33,2%' }
+        { name: 'İş Yeri Maaşı', detail: "Çetinkaya (5'i & 20'si)", amount: 89700.00, share: '66,8%' },
+        { name: 'Emekli Maaşı', detail: "Garanti Emekli (18'i)", amount: 44525.00, share: '33,2%' }
       ],
       expenseItems: [
         { name: 'Kredi & Kart Taksitleri (Ağustos)', detail: 'ING: 17.499 TL', amount: 17498.56, share: '13,0%' },
         { name: 'Sabit Giderler', detail: 'Site (5.210) + Fatura (5.000)', amount: 10210.00, share: '7,6%' },
-        { name: 'Esnek Harcama Tavanı', detail: '5\'i-19\'u ve 20\'si-4\'ü', amount: 43000.00, share: '32,0%' }
+        { name: 'Esnek Harcama Tavanı', detail: "5'i-19'u ve 20'si-4'ü", amount: 43000.00, share: '32,0%' }
       ]
     },
     'Eyl 2027': {
@@ -350,13 +350,13 @@
       totalExpenseShare: '52,7%',
       netDiffShare: '47,3%',
       incomeItems: [
-        { name: 'İş Yeri Maaşı', detail: 'Çetinkaya (5\'i & 20\'si)', amount: 89700.00, share: '66,8%' },
-        { name: 'Emekli Maaşı', detail: 'Garanti Emekli (18\'i)', amount: 44525.00, share: '33,2%' }
+        { name: 'İş Yeri Maaşı', detail: "Çetinkaya (5'i & 20'si)", amount: 89700.00, share: '66,8%' },
+        { name: 'Emekli Maaşı', detail: "Garanti Emekli (18'i)", amount: 44525.00, share: '33,2%' }
       ],
       expenseItems: [
         { name: 'Kredi & Kart Taksitleri (Eylül)', detail: 'ING: 17.499 TL', amount: 17498.56, share: '13,0%' },
         { name: 'Sabit Giderler', detail: 'Site (5.210) + Fatura (5.000)', amount: 10210.00, share: '7,6%' },
-        { name: 'Esnek Harcama Tavanı', detail: '5\'i-19\'u ve 20\'si-4\'ü', amount: 43000.00, share: '32,0%' }
+        { name: 'Esnek Harcama Tavanı', detail: "5'i-19'u ve 20'si-4'ü", amount: 43000.00, share: '32,0%' }
       ]
     },
     'Eki 2027': {
@@ -378,13 +378,13 @@
       totalExpenseShare: '52,7%',
       netDiffShare: '47,3%',
       incomeItems: [
-        { name: 'İş Yeri Maaşı', detail: 'Çetinkaya (5\'i & 20\'si)', amount: 89700.00, share: '66,8%' },
-        { name: 'Emekli Maaşı', detail: 'Garanti Emekli (18\'i)', amount: 44525.00, share: '33,2%' }
+        { name: 'İş Yeri Maaşı', detail: "Çetinkaya (5'i & 20'si)", amount: 89700.00, share: '66,8%' },
+        { name: 'Emekli Maaşı', detail: "Garanti Emekli (18'i)", amount: 44525.00, share: '33,2%' }
       ],
       expenseItems: [
         { name: 'Kredi & Kart Taksitleri (Ekim)', detail: 'ING: 17.499 TL', amount: 17498.56, share: '13,0%' },
         { name: 'Sabit Giderler', detail: 'Site (5.210) + Fatura (5.000)', amount: 10210.00, share: '7,6%' },
-        { name: 'Esnek Harcama Tavanı', detail: '5\'i-19\'u ve 20\'si-4\'ü', amount: 43000.00, share: '32,0%' }
+        { name: 'Esnek Harcama Tavanı', detail: "5'i-19'u ve 20'si-4'ü", amount: 43000.00, share: '32,0%' }
       ]
     },
     'Kas 2027': {
@@ -406,13 +406,13 @@
       totalExpenseShare: '52,7%',
       netDiffShare: '47,3%',
       incomeItems: [
-        { name: 'İş Yeri Maaşı', detail: 'Çetinkaya (5\'i & 20\'si)', amount: 89700.00, share: '66,8%' },
-        { name: 'Emekli Maaşı', detail: 'Garanti Emekli (18\'i)', amount: 44525.00, share: '33,2%' }
+        { name: 'İş Yeri Maaşı', detail: "Çetinkaya (5'i & 20'si)", amount: 89700.00, share: '66,8%' },
+        { name: 'Emekli Maaşı', detail: "Garanti Emekli (18'i)", amount: 44525.00, share: '33,2%' }
       ],
       expenseItems: [
         { name: 'Kredi & Kart Taksitleri (Kasım)', detail: 'ING: 17.499 TL', amount: 17498.56, share: '13,0%' },
         { name: 'Sabit Giderler', detail: 'Site (5.210) + Fatura (5.000)', amount: 10210.00, share: '7,6%' },
-        { name: 'Esnek Harcama Tavanı', detail: '5\'i-19\'u ve 20\'si-4\'ü', amount: 43000.00, share: '32,0%' }
+        { name: 'Esnek Harcama Tavanı', detail: "5'i-19'u ve 20'si-4'ü", amount: 43000.00, share: '32,0%' }
       ]
     },
     'Ara 2027': {
@@ -434,13 +434,13 @@
       totalExpenseShare: '52,7%',
       netDiffShare: '47,3%',
       incomeItems: [
-        { name: 'İş Yeri Maaşı', detail: 'Çetinkaya (5\'i & 20\'si)', amount: 89700.00, share: '66,8%' },
-        { name: 'Emekli Maaşı', detail: 'Garanti Emekli (18\'i)', amount: 44525.00, share: '33,2%' }
+        { name: 'İş Yeri Maaşı', detail: "Çetinkaya (5'i & 20'si)", amount: 89700.00, share: '66,8%' },
+        { name: 'Emekli Maaşı', detail: "Garanti Emekli (18'i)", amount: 44525.00, share: '33,2%' }
       ],
       expenseItems: [
         { name: 'Kredi & Kart Taksitleri (Aralık)', detail: 'ING: 17.499 TL', amount: 17498.56, share: '13,0%' },
         { name: 'Sabit Giderler', detail: 'Site (5.210) + Fatura (5.000)', amount: 10210.00, share: '7,6%' },
-        { name: 'Esnek Harcama Tavanı', detail: '5\'i-19\'u ve 20\'si-4\'ü', amount: 43000.00, share: '32,0%' }
+        { name: 'Esnek Harcama Tavanı', detail: "5'i-19'u ve 20'si-4'ü", amount: 43000.00, share: '32,0%' }
       ]
     },
     'Oca 2028': {
@@ -462,13 +462,13 @@
       totalExpenseShare: '52,7%',
       netDiffShare: '47,3%',
       incomeItems: [
-        { name: 'İş Yeri Maaşı', detail: 'Çetinkaya (5\'i & 20\'si)', amount: 89700.00, share: '66,8%' },
-        { name: 'Emekli Maaşı', detail: 'Garanti Emekli (18\'i)', amount: 44525.00, share: '33,2%' }
+        { name: 'İş Yeri Maaşı', detail: "Çetinkaya (5'i & 20'si)", amount: 89700.00, share: '66,8%' },
+        { name: 'Emekli Maaşı', detail: "Garanti Emekli (18'i)", amount: 44525.00, share: '33,2%' }
       ],
       expenseItems: [
         { name: 'Kredi & Kart Taksitleri (Ocak 2028)', detail: 'ING: 17.499 TL', amount: 17498.56, share: '13,0%' },
         { name: 'Sabit Giderler', detail: 'Site (5.210) + Fatura (5.000)', amount: 10210.00, share: '7,6%' },
-        { name: 'Esnek Harcama Tavanı', detail: '5\'i-19\'u ve 20\'si-4\'ü', amount: 43000.00, share: '32,0%' }
+        { name: 'Esnek Harcama Tavanı', detail: "5'i-19'u ve 20'si-4'ü", amount: 43000.00, share: '32,0%' }
       ]
     }
   };
@@ -505,6 +505,17 @@
     if (PERIOD_PLANS[candidate]) return candidate;
     if (y < 2026 || (y === 2026 && m < 10)) return 'Kas 2026';
     return 'Oca 2028';
+  }
+
+  // Hız optimizasyonu: Kokpitte yalnızca aktif dönem ve bir sonraki dönemi döndürür
+  function getCockpitPeriodKeys() {
+    const allKeys = Object.keys(PERIOD_PLANS);
+    const currentKey = getDefaultPeriodByDate();
+    const idx = allKeys.indexOf(currentKey);
+    if (idx === -1) return allKeys.slice(0, 2);
+    const visible = [allKeys[idx]];
+    if (allKeys[idx + 1]) visible.push(allKeys[idx + 1]);
+    return visible;
   }
 
   function computeCumulativeSavingsForPeriod(targetKey) {
@@ -600,12 +611,16 @@
 
   const savedTab = loadStorage(STORAGE_KEYS.TAB, 'cuzdan');
   const savedPeriod = loadStorage(STORAGE_KEYS.PERIOD, getDefaultPeriodByDate());
+  const initialCockpitKeys = getCockpitPeriodKeys();
+  const initialPeriod = (savedTab === 'plan' ? PERIOD_PLANS[savedPeriod] : initialCockpitKeys.includes(savedPeriod))
+    ? savedPeriod
+    : getDefaultPeriodByDate();
 
   const state = {
     apiUrl: loadStorage(STORAGE_KEYS.URL, ''),
     apiSecret: loadStorage(STORAGE_KEYS.SECRET, ''),
     activeTab: ['cuzdan', 'defter', 'plan'].includes(savedTab) ? savedTab : 'cuzdan',
-    selectedPeriod: PERIOD_PLANS[savedPeriod] ? savedPeriod : getDefaultPeriodByDate(),
+    selectedPeriod: initialPeriod,
     activeWeekCode: getActiveWeekFromDate().id,
     categories: DEMO_CATEGORIES.slice(),
     manualCash: 1000.00,
@@ -731,7 +746,8 @@
 
   function applySnapshot(data) {
     if (!data || typeof data !== 'object') return;
-    if (data.activePeriod && PERIOD_PLANS[data.activePeriod] && !state.userPickedPeriod) {
+    const allowedKeys = state.activeTab === 'plan' ? Object.keys(PERIOD_PLANS) : getCockpitPeriodKeys();
+    if (data.activePeriod && allowedKeys.includes(data.activePeriod) && !state.userPickedPeriod) {
       state.selectedPeriod = data.activePeriod;
       saveStorage(STORAGE_KEYS.PERIOD, state.selectedPeriod);
       const currentCalendarPeriod = getDefaultPeriodByDate();
@@ -897,7 +913,6 @@
       }
       state.loadedPeriods[periodKey] = true;
     } catch (_) {
-      // Backend henüz get_period_plan desteklemiyorsa yerel projeksiyonla devam et
     } finally {
       if (state.loadingPeriodKey === periodKey) {
         state.loadingPeriodKey = null;
@@ -941,7 +956,6 @@
     return { elapsedDays, totalDays, remainingDays, remainingBudget, todayAllowance, expectedPct, actualPct, diffPct };
   }
 
-  // 5. Öneri: Dönem sonu ve hafta geçişi akıllı durum özeti
   function buildSmartStatusBanner(weekInfo, pace, periodKey) {
     const currentCalPeriod = getDefaultPeriodByDate();
     const currentCalWeek = getActiveWeekFromDate().id;
@@ -958,7 +972,7 @@
       }
       return {
         icon: '✅',
-        text: weekNum + '. Hafta özeti · Bütçenin %' + pace.actualPct + '\'i kullanıldı (' + formatTL(pace.remainingBudget, false) + ' arttı)',
+        text: weekNum + '. Hafta özeti · Bütçenin %' + pace.actualPct + "'i kullanıldı (" + formatTL(pace.remainingBudget, false) + ' arttı)',
         tone: 'good'
       };
     }
@@ -978,7 +992,7 @@
     if (pace.actualPct >= 85) {
       return {
         icon: '⚠️',
-        text: dayInfo + ' · Tavanın %' + pace.actualPct + '\'i doldu (Kalan: ' + formatTL(pace.remainingBudget, false) + ')',
+        text: dayInfo + ' · Tavanın %' + pace.actualPct + "'i doldu (Kalan: " + formatTL(pace.remainingBudget, false) + ')',
         tone: 'warn'
       };
     }
@@ -1010,13 +1024,14 @@
     return el;
   }
 
-  function buildPeriodSelect() {
+  function buildPeriodSelect(onlyCockpitTwo) {
     const wrap = createEl('div', 'period-select-wrap');
     const sel = createEl('select', 'period-select');
     sel.setAttribute('aria-label', 'Bütçe Dönemi Seçin');
     sel.dataset.action = 'change-period';
 
-    Object.keys(PERIOD_PLANS).forEach((key) => {
+    const keys = onlyCockpitTwo ? getCockpitPeriodKeys() : Object.keys(PERIOD_PLANS);
+    keys.forEach((key) => {
       const opt = createEl('option', '', PERIOD_PLANS[key].label);
       opt.value = key;
       if (key === state.selectedPeriod) opt.selected = true;
@@ -1030,6 +1045,10 @@
 
   function renderCuzdanTab() {
     const frag = createEl('div', 'animate-tab');
+    const cockpitKeys = getCockpitPeriodKeys();
+    if (!cockpitKeys.includes(state.selectedPeriod)) {
+      state.selectedPeriod = cockpitKeys[0] || getDefaultPeriodByDate();
+    }
     const period = PERIOD_PLANS[state.selectedPeriod] || PERIOD_PLANS['Ara 2026'];
     const periodTx = state.transactions.filter((tx) => tx.period === state.selectedPeriod);
     const activeWeekInfo = WEEK_DEFINITIONS[state.activeWeekCode] || getActiveWeekFromDate();
@@ -1048,7 +1067,7 @@
     hLeft.appendChild(syncBtn);
 
     const hRight = createEl('div', 'header-right');
-    hRight.appendChild(buildPeriodSelect());
+    hRight.appendChild(buildPeriodSelect(true));
 
     const gearBtn = createEl('button', 'gear-btn', '⚙️');
     gearBtn.type = 'button';
@@ -1197,7 +1216,6 @@
 
     const hero = createEl('section', 'hero-card');
 
-    // 5. Öneri: Hafta geçişi / dönem sonu akıllı uyarı şeridi
     const smartInfo = buildSmartStatusBanner(activeWeekInfo, pace, state.selectedPeriod);
     const smartStrip = createEl('div', 'smart-status-strip');
     smartStrip.style.cssText = 'display:flex;align-items:center;gap:6px;padding:7px 10px;margin-bottom:10px;border-radius:10px;font-size:11.5px;font-weight:600;line-height:1.35;';
@@ -1377,7 +1395,6 @@
     search.dataset.action = 'search-defter';
     frag.appendChild(search);
 
-    // Yatay taşmayı önleyen çok satırlı kategori filtre etiketleri
     const chipsBar = createEl('div', '');
     chipsBar.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 12px;width:100%;max-width:100%;box-sizing:border-box;';
 
@@ -1386,7 +1403,7 @@
     allChip.dataset.action = 'set-defter-cat-filter';
     allChip.dataset.categoryName = 'ALL';
     const isAllActive = activeCatFilter === 'ALL';
-    allChip.style.cssText = 'border-radius:999px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;max-width:100%;border:1px solid ' + (isAllActive ? '#0F172A' : '#CBD5E1') + ';background:' + (isAllActive ? '#0F172A' : '#FFFFFF') + ';color:' + (isAllActive ? '#FFFFFF' : '#334155') + ';';
+    allChip.style.cssText = 'border-radius:999px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;max-width:100%;border:1px solid ' + (isAllActive ? '#047857' : '#CBD5E1') + ';background:' + (isAllActive ? '#047857' : '#FFFFFF') + ';color:' + (isAllActive ? '#FFFFFF' : '#334155') + ';';
     chipsBar.appendChild(allChip);
 
     state.categories.forEach((cat) => {
@@ -1408,7 +1425,6 @@
       return frag;
     }
 
-    // Kategori bazında gruplanmış defter kartları
     const groupsMap = {};
     filtered.forEach((tx) => {
       const key = tx.category || 'Diğer';
@@ -1494,7 +1510,7 @@
       : (period.stageNote || period.rangeText);
     hLeft.appendChild(createEl('p', 'page-sub truncate', subText));
     topRow.appendChild(hLeft);
-    topRow.appendChild(buildPeriodSelect());
+    topRow.appendChild(buildPeriodSelect(false));
     header.appendChild(topRow);
 
     const goalBox = createEl('div', 'goal-banner');
@@ -1506,7 +1522,7 @@
     const gTrack = createEl('div', 'progress-track');
     const gFill = createEl('div', 'progress-fill');
     gFill.style.width = debtFreePct + '%';
-    gFill.style.background = 'linear-gradient(90deg, #10B981, #14B8A6)';
+    gFill.style.background = 'linear-gradient(90deg, #047857, #10B981)';
     gTrack.appendChild(gFill);
     goalBox.appendChild(gTrack);
 
@@ -1519,6 +1535,8 @@
 
     const incCard = createEl('div', 'spendee-card');
     incCard.style.marginTop = '12px';
+    incCard.style.marginLeft = '16px';
+    incCard.style.marginRight = '16px';
     const incHead = createEl('div', 'cat-card-top');
     incHead.appendChild(createEl('span', 'section-kicker', 'Aylık Toplam Gelir'));
     incHead.appendChild(createEl('span', 'cat-sub truncate', period.incomeDetail || ''));
@@ -1643,7 +1661,7 @@
           ? ('Birikim Fonuna Aktarılan' + (cumulativeSavings > 0 ? (' · Kümülatif: ' + formatTL(cumulativeSavings, false)) : ''))
           : 'Avans Borcuna Aktarılan'
       )
-    );
+    ).style.color = '#A7F3D0';
     const nbR = createEl('div', 'tx-right');
     const nbVal = createEl('p', 'cat-mid-val num', formatTL(period.netDiff || 0, true));
     nbVal.style.color = '#34D399';
@@ -1783,7 +1801,6 @@
     showToast('Bağlantı bilgileri silindi.', false);
   }
 
-  // 3. Öneri: Akıllı klavye, otomatik odaklanma ve Enter ile alan geçişi
   function setupSmartExpenseInputs() {
     const amtInp = document.getElementById('add-amount');
     const merchInp = document.getElementById('add-merchant');
@@ -1991,7 +2008,16 @@
     if (action === 'switch-tab') {
       state.activeTab = target.dataset.tab || 'cuzdan';
       saveStorage(STORAGE_KEYS.TAB, state.activeTab);
+      if (state.activeTab !== 'plan') {
+        const cockpitKeys = getCockpitPeriodKeys();
+        if (!cockpitKeys.includes(state.selectedPeriod)) {
+          state.selectedPeriod = cockpitKeys[0] || getDefaultPeriodByDate();
+          saveStorage(STORAGE_KEYS.PERIOD, state.selectedPeriod);
+          state.activeWeekCode = getActiveWeekFromDate().id;
+        }
+      }
       renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       if (state.activeTab === 'plan') {
         fetchPeriodPlanIfNeeded(state.selectedPeriod);
       }
