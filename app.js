@@ -481,6 +481,45 @@
     W4: { id: 'W4', shortLabel: '4. Hafta (26-4)', fullLabel: '4. Hafta (26 – 4)' }
   };
 
+  // Tüm dönem formatlarını ("Aralık 2026", "ARA 2026", "Ara 2026") standart kısa anahtara çevirir
+  function normalizePeriodKey(raw) {
+    const str = String(raw || '').trim();
+    if (!str) return '';
+    if (PERIOD_PLANS[str]) return str;
+
+    const lower = str
+      .replace(/İ/g, 'i')
+      .replace(/I/g, 'ı')
+      .toLowerCase();
+
+    const yearMatch = lower.match(/(20\d{2})/);
+    if (!yearMatch) return '';
+    const year = yearMatch[1];
+
+    const monthMap = [
+      { keys: ['oca', 'ocak', '01'], short: 'Oca' },
+      { keys: ['şub', 'şubat', 'sub', 'subat', '02'], short: 'Şub' },
+      { keys: ['mar', 'mart', '03'], short: 'Mar' },
+      { keys: ['nis', 'nisan', '04'], short: 'Nis' },
+      { keys: ['may', 'mayıs', 'mayis', '05'], short: 'May' },
+      { keys: ['haz', 'haziran', '06'], short: 'Haz' },
+      { keys: ['tem', 'temmuz', '07'], short: 'Tem' },
+      { keys: ['ağu', 'ağustos', 'agu', 'agustos', '08'], short: 'Ağu' },
+      { keys: ['eyl', 'eylül', 'eylul', '09'], short: 'Eyl' },
+      { keys: ['eki', 'ekim', '10'], short: 'Eki' },
+      { keys: ['kas', 'kasım', 'kasim', '11'], short: 'Kas' },
+      { keys: ['ara', 'aralık', 'aralik', '12'], short: 'Ara' }
+    ];
+
+    for (let i = 0; i < monthMap.length; i++) {
+      if (monthMap[i].keys.some((k) => lower.includes(k))) {
+        const candidate = monthMap[i].short + ' ' + year;
+        if (PERIOD_PLANS[candidate]) return candidate;
+      }
+    }
+    return '';
+  }
+
   function getActiveWeekFromDate(dateObj) {
     const d = dateObj instanceof Date && !isNaN(dateObj.getTime()) ? dateObj : new Date();
     const day = d.getDate();
@@ -508,14 +547,24 @@
     return 'Oca 2028';
   }
 
-  // Hız optimizasyonu: Kokpitte yalnızca aktif dönem ve bir sonraki dönemi döndürür
+  // Kokpit döneminde önceki, aktif ve sonraki dönemleri (ve kullanıcının seçtiği dönemi) gösterir
   function getCockpitPeriodKeys() {
     const allKeys = Object.keys(PERIOD_PLANS);
     const currentKey = getDefaultPeriodByDate();
     const idx = allKeys.indexOf(currentKey);
-    if (idx === -1) return allKeys.slice(0, 2);
-    const visible = [allKeys[idx]];
-    if (allKeys[idx + 1]) visible.push(allKeys[idx + 1]);
+    const visible = [];
+
+    if (idx === -1) {
+      visible.push(...allKeys.slice(0, 3));
+    } else {
+      if (allKeys[idx - 1]) visible.push(allKeys[idx - 1]);
+      visible.push(allKeys[idx]);
+      if (allKeys[idx + 1]) visible.push(allKeys[idx + 1]);
+    }
+
+    if (state && state.selectedPeriod && PERIOD_PLANS[state.selectedPeriod] && !visible.includes(state.selectedPeriod)) {
+      visible.push(state.selectedPeriod);
+    }
     return visible;
   }
 
@@ -604,19 +653,18 @@
   function hydratePeriodPlansFromCache() {
     const cachedMap = loadCachedPeriodPlans();
     Object.keys(cachedMap).forEach((pKey) => {
-      if (PERIOD_PLANS[pKey] && cachedMap[pKey] && typeof cachedMap[pKey] === 'object') {
-        PERIOD_PLANS[pKey] = Object.assign({}, PERIOD_PLANS[pKey], cachedMap[pKey]);
+      const normKey = normalizePeriodKey(pKey);
+      if (normKey && PERIOD_PLANS[normKey] && cachedMap[pKey] && typeof cachedMap[pKey] === 'object') {
+        PERIOD_PLANS[normKey] = Object.assign({}, PERIOD_PLANS[normKey], cachedMap[pKey]);
       }
     });
   }
 
   const savedTab = loadStorage(STORAGE_KEYS.TAB, 'cuzdan');
-  const savedPeriod = loadStorage(STORAGE_KEYS.PERIOD, getDefaultPeriodByDate());
+  const rawSavedPeriod = loadStorage(STORAGE_KEYS.PERIOD, getDefaultPeriodByDate());
+  const normalizedSavedPeriod = normalizePeriodKey(rawSavedPeriod);
   const isPeriodLocked = loadStorage(STORAGE_KEYS.USER_PERIOD_LOCKED, '0') === '1';
-  const initialCockpitKeys = getCockpitPeriodKeys();
-  const initialPeriod = (savedTab === 'plan' ? PERIOD_PLANS[savedPeriod] : initialCockpitKeys.includes(savedPeriod))
-    ? savedPeriod
-    : getDefaultPeriodByDate();
+  const initialPeriod = PERIOD_PLANS[normalizedSavedPeriod] ? normalizedSavedPeriod : getDefaultPeriodByDate();
 
   const state = {
     apiUrl: loadStorage(STORAGE_KEYS.URL, ''),
@@ -748,13 +796,12 @@
 
   function applySnapshot(data) {
     if (!data || typeof data !== 'object') return;
-    const allowedKeys = state.activeTab === 'plan' ? Object.keys(PERIOD_PLANS) : getCockpitPeriodKeys();
-    const shouldOverridePeriod = !state.userPickedPeriod && !allowedKeys.includes(state.selectedPeriod);
-    if (data.activePeriod && allowedKeys.includes(data.activePeriod) && shouldOverridePeriod) {
-      state.selectedPeriod = data.activePeriod;
+    const incomingActive = normalizePeriodKey(data.activePeriod);
+    if (incomingActive && PERIOD_PLANS[incomingActive] && !state.userPickedPeriod) {
+      state.selectedPeriod = incomingActive;
       saveStorage(STORAGE_KEYS.PERIOD, state.selectedPeriod);
       const currentCalendarPeriod = getDefaultPeriodByDate();
-      state.activeWeekCode = (data.activePeriod === currentCalendarPeriod)
+      state.activeWeekCode = (incomingActive === currentCalendarPeriod)
         ? getActiveWeekFromDate().id
         : 'W1';
     }
@@ -769,11 +816,12 @@
     }
     if (data.periodPlans && typeof data.periodPlans === 'object') {
       Object.keys(data.periodPlans).forEach((pKey) => {
-        if (!PERIOD_PLANS[pKey]) return;
+        const normKey = normalizePeriodKey(pKey);
+        if (!normKey || !PERIOD_PLANS[normKey]) return;
         const incoming = data.periodPlans[pKey];
         if (!incoming || typeof incoming !== 'object') return;
 
-        const merged = Object.assign({}, PERIOD_PLANS[pKey], incoming);
+        const merged = Object.assign({}, PERIOD_PLANS[normKey], incoming);
         if (Array.isArray(incoming.incomeItems) && incoming.incomeItems.length > 0) {
           merged.incomeItems = incoming.incomeItems;
         }
@@ -792,15 +840,15 @@
             merged.netDiffShare = ((merged.netDiff / merged.income) * 100).toFixed(1).replace('.', ',') + '%';
           }
         }
-        PERIOD_PLANS[pKey] = merged;
-        state.loadedPeriods[pKey] = true;
-        saveCachedPeriodPlan(pKey, merged);
+        PERIOD_PLANS[normKey] = merged;
+        state.loadedPeriods[normKey] = true;
+        saveCachedPeriodPlan(normKey, merged);
       });
     }
     if (Array.isArray(data.transactions)) {
       state.transactions = data.transactions.map((tx) => ({
         id: String(tx.id || ''),
-        period: String(tx.period || state.selectedPeriod),
+        period: normalizePeriodKey(tx.period) || state.selectedPeriod,
         week: ['W1', 'W2', 'W3', 'W4'].includes(tx.week) ? tx.week : 'W1',
         dateText: String(tx.dateText || ''),
         merchant: String(tx.merchant || ''),
@@ -867,7 +915,7 @@
       state.isLive = true;
       state.syncStatus = 'Canlı · ' + t;
       renderApp();
-      if (!silent) showToast('Canlı E-Tablo verileri güncellendi', false);
+      if (!silent) showToast('Canlı E-Tablo verileri güncellendi (' + state.selectedPeriod + ')', false);
     } catch (err) {
       if (!hadCache) {
         state.isLive = false;
@@ -881,43 +929,44 @@
   }
 
   async function fetchPeriodPlanIfNeeded(periodKey) {
-    if (!periodKey || !PERIOD_PLANS[periodKey]) return;
+    const normKey = normalizePeriodKey(periodKey);
+    if (!normKey || !PERIOD_PLANS[normKey]) return;
     if (!state.apiUrl || !state.apiSecret) return;
-    if (state.loadedPeriods[periodKey]) return;
+    if (state.loadedPeriods[normKey]) return;
 
     const cachedPlans = loadCachedPeriodPlans();
-    if (cachedPlans[periodKey]) {
-      PERIOD_PLANS[periodKey] = Object.assign({}, PERIOD_PLANS[periodKey], cachedPlans[periodKey]);
-      state.loadedPeriods[periodKey] = true;
+    if (cachedPlans[normKey]) {
+      PERIOD_PLANS[normKey] = Object.assign({}, PERIOD_PLANS[normKey], cachedPlans[normKey]);
+      state.loadedPeriods[normKey] = true;
       renderApp();
       return;
     }
 
-    state.loadingPeriodKey = periodKey;
+    state.loadingPeriodKey = normKey;
     renderApp();
 
     try {
-      const data = await api('get_period_plan', { period: periodKey });
+      const data = await api('get_period_plan', { period: normKey });
       if (data && typeof data === 'object') {
-        const planPayload = data.periodPlans && data.periodPlans[periodKey]
-          ? data.periodPlans[periodKey]
+        const planPayload = data.periodPlans && data.periodPlans[normKey]
+          ? data.periodPlans[normKey]
           : (data.plan || data);
         if (planPayload && typeof planPayload === 'object') {
-          const merged = Object.assign({}, PERIOD_PLANS[periodKey], planPayload);
+          const merged = Object.assign({}, PERIOD_PLANS[normKey], planPayload);
           if (merged.income > 0 && merged.totalExpense > 0) {
             merged.totalExpenseShare = ((merged.totalExpense / merged.income) * 100).toFixed(1).replace('.', ',') + '%';
             if (merged.netDiff !== undefined) {
               merged.netDiffShare = ((merged.netDiff / merged.income) * 100).toFixed(1).replace('.', ',') + '%';
             }
           }
-          PERIOD_PLANS[periodKey] = merged;
-          saveCachedPeriodPlan(periodKey, merged);
+          PERIOD_PLANS[normKey] = merged;
+          saveCachedPeriodPlan(normKey, merged);
         }
       }
-      state.loadedPeriods[periodKey] = true;
+      state.loadedPeriods[normKey] = true;
     } catch (_) {
     } finally {
-      if (state.loadingPeriodKey === periodKey) {
+      if (state.loadingPeriodKey === normKey) {
         state.loadingPeriodKey = null;
       }
       renderApp();
@@ -1027,13 +1076,13 @@
     return el;
   }
 
-  function buildPeriodSelect(onlyCockpitTwo) {
+  function buildPeriodSelect(onlyCockpitWindow) {
     const wrap = createEl('div', 'period-select-wrap');
     const sel = createEl('select', 'period-select');
     sel.setAttribute('aria-label', 'Bütçe Dönemi Seçin');
     sel.dataset.action = 'change-period';
 
-    const keys = onlyCockpitTwo ? getCockpitPeriodKeys() : Object.keys(PERIOD_PLANS);
+    const keys = onlyCockpitWindow ? getCockpitPeriodKeys() : Object.keys(PERIOD_PLANS);
     keys.forEach((key) => {
       const opt = createEl('option', '', PERIOD_PLANS[key].label);
       opt.value = key;
@@ -1048,9 +1097,8 @@
 
   function renderCuzdanTab() {
     const frag = createEl('div', 'animate-tab');
-    const cockpitKeys = getCockpitPeriodKeys();
-    if (!cockpitKeys.includes(state.selectedPeriod)) {
-      state.selectedPeriod = cockpitKeys[0] || getDefaultPeriodByDate();
+    if (!PERIOD_PLANS[state.selectedPeriod]) {
+      state.selectedPeriod = getDefaultPeriodByDate();
     }
     const period = PERIOD_PLANS[state.selectedPeriod] || PERIOD_PLANS['Ara 2026'];
     const periodTx = state.transactions.filter((tx) => tx.period === state.selectedPeriod);
@@ -1889,7 +1937,7 @@
 
       const createdTx = {
         id: res.id,
-        period: res.period || state.selectedPeriod,
+        period: normalizePeriodKey(res.period) || state.selectedPeriod,
         week: res.week || week,
         dateText: 'Bugün',
         merchant: res.merchant || merchant,
@@ -2013,14 +2061,6 @@
     if (action === 'switch-tab') {
       state.activeTab = target.dataset.tab || 'cuzdan';
       saveStorage(STORAGE_KEYS.TAB, state.activeTab);
-      if (state.activeTab !== 'plan') {
-        const cockpitKeys = getCockpitPeriodKeys();
-        if (!cockpitKeys.includes(state.selectedPeriod)) {
-          state.selectedPeriod = cockpitKeys[0] || getDefaultPeriodByDate();
-          saveStorage(STORAGE_KEYS.PERIOD, state.selectedPeriod);
-          state.activeWeekCode = getActiveWeekFromDate().id;
-        }
-      }
       renderApp();
       window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
       if (state.activeTab === 'plan') {
@@ -2123,15 +2163,19 @@
   document.addEventListener('change', (event) => {
     const target = event.target;
     if (target && target.dataset && target.dataset.action === 'change-period') {
+      const chosen = normalizePeriodKey(target.value) || target.value;
       state.userPickedPeriod = true;
-      state.selectedPeriod = target.value;
+      state.selectedPeriod = chosen;
       saveStorage(STORAGE_KEYS.PERIOD, state.selectedPeriod);
       saveStorage(STORAGE_KEYS.USER_PERIOD_LOCKED, '1');
       const currentCalendarPeriod = getDefaultPeriodByDate();
-      state.activeWeekCode = (target.value === currentCalendarPeriod)
+      state.activeWeekCode = (chosen === currentCalendarPeriod)
         ? getActiveWeekFromDate().id
         : 'W1';
       renderApp();
+      if (state.apiUrl && state.apiSecret) {
+        syncSnapshot(true);
+      }
       if (state.activeTab === 'plan') {
         fetchPeriodPlanIfNeeded(state.selectedPeriod);
       }
