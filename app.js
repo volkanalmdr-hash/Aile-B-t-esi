@@ -6,6 +6,7 @@
     SECRET: 'ab_api_secret_v2',
     TAB: 'ab_active_tab_v2',
     PERIOD: 'ab_selected_period_v2',
+    USER_PERIOD_LOCKED: 'ab_user_period_locked_v2',
     SNAPSHOT_CACHE: 'ab_snapshot_cache_v2',
     PERIOD_PLANS_CACHE: 'ab_period_plans_cache_v2'
   };
@@ -611,6 +612,7 @@
 
   const savedTab = loadStorage(STORAGE_KEYS.TAB, 'cuzdan');
   const savedPeriod = loadStorage(STORAGE_KEYS.PERIOD, getDefaultPeriodByDate());
+  const isPeriodLocked = loadStorage(STORAGE_KEYS.USER_PERIOD_LOCKED, '0') === '1';
   const initialCockpitKeys = getCockpitPeriodKeys();
   const initialPeriod = (savedTab === 'plan' ? PERIOD_PLANS[savedPeriod] : initialCockpitKeys.includes(savedPeriod))
     ? savedPeriod
@@ -621,7 +623,7 @@
     apiSecret: loadStorage(STORAGE_KEYS.SECRET, ''),
     activeTab: ['cuzdan', 'defter', 'plan'].includes(savedTab) ? savedTab : 'cuzdan',
     selectedPeriod: initialPeriod,
-    activeWeekCode: getActiveWeekFromDate().id,
+    activeWeekCode: initialPeriod === getDefaultPeriodByDate() ? getActiveWeekFromDate().id : 'W1',
     categories: DEMO_CATEGORIES.slice(),
     manualCash: 1000.00,
     searchQuery: '',
@@ -634,7 +636,7 @@
     selectedEditCategory: null,
     confirmDeleteTxId: null,
     isSubmitting: false,
-    userPickedPeriod: false,
+    userPickedPeriod: isPeriodLocked,
     loadingPeriodKey: null,
     loadedPeriods: {},
     isLive: false,
@@ -747,7 +749,8 @@
   function applySnapshot(data) {
     if (!data || typeof data !== 'object') return;
     const allowedKeys = state.activeTab === 'plan' ? Object.keys(PERIOD_PLANS) : getCockpitPeriodKeys();
-    if (data.activePeriod && allowedKeys.includes(data.activePeriod) && !state.userPickedPeriod) {
+    const shouldOverridePeriod = !state.userPickedPeriod && !allowedKeys.includes(state.selectedPeriod);
+    if (data.activePeriod && allowedKeys.includes(data.activePeriod) && shouldOverridePeriod) {
       state.selectedPeriod = data.activePeriod;
       saveStorage(STORAGE_KEYS.PERIOD, state.selectedPeriod);
       const currentCalendarPeriod = getDefaultPeriodByDate();
@@ -857,9 +860,9 @@
     }
 
     try {
-      const data = await api('snapshot', {});
+      const data = await api('snapshot', { selectedPeriod: state.selectedPeriod });
       applySnapshot(data);
-      saveSnapshotCache(data);
+      persistCurrentStateToCache();
       const t = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
       state.isLive = true;
       state.syncStatus = 'Canlı · ' + t;
@@ -1785,8 +1788,10 @@
     state.categories = DEMO_CATEGORIES.slice();
     state.transactions = DEMO_TRANSACTIONS.slice();
     state.manualCash = 1000.00;
+    state.userPickedPeriod = false;
     removeStorage(STORAGE_KEYS.URL);
     removeStorage(STORAGE_KEYS.SECRET);
+    removeStorage(STORAGE_KEYS.USER_PERIOD_LOCKED);
     removeStorage(STORAGE_KEYS.SNAPSHOT_CACHE);
     removeStorage(STORAGE_KEYS.PERIOD_PLANS_CACHE);
     state.loadedPeriods = {};
@@ -2121,6 +2126,7 @@
       state.userPickedPeriod = true;
       state.selectedPeriod = target.value;
       saveStorage(STORAGE_KEYS.PERIOD, state.selectedPeriod);
+      saveStorage(STORAGE_KEYS.USER_PERIOD_LOCKED, '1');
       const currentCalendarPeriod = getDefaultPeriodByDate();
       state.activeWeekCode = (target.value === currentCalendarPeriod)
         ? getActiveWeekFromDate().id
