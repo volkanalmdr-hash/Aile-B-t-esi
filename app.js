@@ -4,11 +4,11 @@
   const STORAGE_KEYS = {
     URL: 'ab_api_url_v2',
     SECRET: 'ab_api_secret_v2',
-    TAB: 'ab_active_tab_v2',
-    PERIOD: 'ab_selected_period_v2',
-    USER_PERIOD_LOCKED: 'ab_user_period_locked_v2',
-    SNAPSHOT_CACHE: 'ab_snapshot_cache_v2',
-    PERIOD_PLANS_CACHE: 'ab_period_plans_cache_v2'
+    TAB: 'ab_active_tab_v3',
+    PERIOD: 'ab_selected_period_v3',
+    USER_PERIOD_LOCKED: 'ab_user_period_locked_v3',
+    SNAPSHOT_CACHE: 'ab_snapshot_cache_v3',
+    PERIOD_PLANS_CACHE: 'ab_period_plans_cache_v3'
   };
 
   // Repoda sıfır kişisel veri: yalnızca bağlantı yokken görünen anonim örnekler
@@ -547,7 +547,7 @@
     return 'Oca 2028';
   }
 
-  // Kokpit döneminde önceki, aktif ve sonraki dönemleri (ve kullanıcının seçtiği dönemi) gösterir
+  // Kokpit döneminde aktif dönemden (Ara 2026) başlar ve sonraki dönemi (Oca 2027) gösterir
   function getCockpitPeriodKeys() {
     const allKeys = Object.keys(PERIOD_PLANS);
     const currentKey = getDefaultPeriodByDate();
@@ -555,9 +555,8 @@
     const visible = [];
 
     if (idx === -1) {
-      visible.push(...allKeys.slice(0, 3));
+      visible.push(...allKeys.slice(0, 2));
     } else {
-      if (allKeys[idx - 1]) visible.push(allKeys[idx - 1]);
       visible.push(allKeys[idx]);
       if (allKeys[idx + 1]) visible.push(allKeys[idx + 1]);
     }
@@ -780,6 +779,7 @@
 
     const response = await fetch(state.apiUrl, {
       method: 'POST',
+      cache: 'no-store',
       headers: {
         'Content-Type': 'text/plain;charset=utf-8'
       },
@@ -891,13 +891,23 @@
     });
   }
 
-  async function syncSnapshot(silent) {
+  async function syncSnapshot(silent, resetToCurrentPeriod) {
     if (!state.apiUrl || !state.apiSecret) {
       state.isLive = false;
       state.syncStatus = 'Örnek Mod';
       renderApp();
       if (!silent) openModal('settings-modal');
       return;
+    }
+
+    // Kullanıcı "Güncelle / Canlı" butonuna bastıysa kilidi kaldırıp aktif döneme (Ara 2026) döner
+    if (resetToCurrentPeriod) {
+      state.userPickedPeriod = false;
+      removeStorage(STORAGE_KEYS.USER_PERIOD_LOCKED);
+      const currentCal = getDefaultPeriodByDate();
+      state.selectedPeriod = currentCal;
+      state.activeWeekCode = getActiveWeekFromDate().id;
+      saveStorage(STORAGE_KEYS.PERIOD, currentCal);
     }
 
     const hadCache = Boolean(loadSnapshotCache());
@@ -908,14 +918,17 @@
     }
 
     try {
-      const data = await api('snapshot', { selectedPeriod: state.selectedPeriod });
+      const reqPayload = resetToCurrentPeriod
+        ? { _ts: Date.now() }
+        : { selectedPeriod: state.selectedPeriod, _ts: Date.now() };
+      const data = await api('snapshot', reqPayload);
       applySnapshot(data);
       persistCurrentStateToCache();
       const t = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
       state.isLive = true;
       state.syncStatus = 'Canlı · ' + t;
       renderApp();
-      if (!silent) showToast('Canlı E-Tablo verileri güncellendi (' + state.selectedPeriod + ')', false);
+      if (!silent) showToast('Güncel veri alındı (' + state.transactions.length + ' işlem · ' + state.selectedPeriod + ')', false);
     } catch (err) {
       if (!hadCache) {
         state.isLive = false;
@@ -924,7 +937,7 @@
         state.syncStatus = 'Önbellek (Çevrimdışı)';
       }
       renderApp();
-      if (!silent) showToast(err.message, false);
+      if (!silent) showToast('Bağlantı hatası: ' + err.message, false);
     }
   }
 
@@ -1825,7 +1838,7 @@
     saveStorage(STORAGE_KEYS.URL, urlVal);
     saveStorage(STORAGE_KEYS.SECRET, secVal);
     closeModal('settings-modal');
-    await syncSnapshot(false);
+    await syncSnapshot(false, true);
   }
 
   function handleForgetSettings() {
@@ -2088,7 +2101,7 @@
       state.activeWeekCode = target.dataset.week || 'W1';
       renderApp();
     } else if (action === 'sync-now') {
-      syncSnapshot(false);
+      syncSnapshot(false, true);
     } else if (action === 'open-settings') {
       const urlInp = document.getElementById('settings-url');
       const secInp = document.getElementById('settings-secret');
@@ -2174,7 +2187,7 @@
         : 'W1';
       renderApp();
       if (state.apiUrl && state.apiSecret) {
-        syncSnapshot(true);
+        syncSnapshot(true, false);
       }
       if (state.activeTab === 'plan') {
         fetchPeriodPlanIfNeeded(state.selectedPeriod);
@@ -2192,14 +2205,15 @@
 
   window.addEventListener('DOMContentLoaded', () => {
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker.register('./sw.js').then((reg) => reg.update()).catch(() => {});
     }
     setupSmartExpenseInputs();
     hydrateFromCacheOnBoot();
     hydratePeriodPlansFromCache();
     renderApp();
     if (state.apiUrl && state.apiSecret) {
-      syncSnapshot(true);
+      // Açılışta her zaman güncel aktif döneme (Ara 2026) hizalanır
+      syncSnapshot(true, true);
     }
   });
 })();
