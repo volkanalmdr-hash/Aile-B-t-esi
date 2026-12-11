@@ -1,2219 +1,1314 @@
-(function () {
-  'use strict';
+/**
+ * Aile Bütçesi — Mobil Kokpit (Cüzdan, Defter, Hedef Kağıdı)
+ * Google Sheets Web App ile senkron çalışan sıfır-bağımlılıklı istemci.
+ */
 
-  const STORAGE_KEYS = {
-    URL: 'ab_api_url_v2',
-    SECRET: 'ab_api_secret_v2',
-    TAB: 'ab_active_tab_v3',
-    PERIOD: 'ab_selected_period_v3',
-    USER_PERIOD_LOCKED: 'ab_user_period_locked_v3',
-    SNAPSHOT_CACHE: 'ab_snapshot_cache_v3',
-    PERIOD_PLANS_CACHE: 'ab_period_plans_cache_v3'
-  };
+const STORAGE_KEYS = {
+  URL: 'ab_api_url_v2',
+  SECRET: 'ab_api_secret_v2',
+  CACHE: 'ab_snapshot_cache_v3',
+  PERIOD: 'ab_selected_period_v3'
+};
 
-  // Repoda sıfır kişisel veri: yalnızca bağlantı yokken görünen anonim örnekler
-  const DEMO_CATEGORIES = [
-    { id: 'cat-1', name: 'Market ve yemek', shortName: 'Market & Yemek', emoji: '🛒', ceiling: 20000, weeklyLimit: 5000, colorHex: '#10B981' },
-    { id: 'cat-2', name: 'Çocuk harçlık', shortName: 'Çocuk Harçlık', emoji: '🎒', ceiling: 4000, weeklyLimit: 1000, colorHex: '#0EA5E9' },
-    { id: 'cat-3', name: 'Online alışveriş', shortName: 'Online', emoji: '🛍️', ceiling: 4500, weeklyLimit: 1125, colorHex: '#8B5CF6' },
-    { id: 'cat-4', name: 'Kişisel harçlık', shortName: 'Kişisel', emoji: '🎯', ceiling: 5000, weeklyLimit: 1250, colorHex: '#6366F1' },
-    { id: 'cat-5', name: 'Kozmetik ve kişisel bakım', shortName: 'Kozmetik & Bakım', emoji: '✨', ceiling: 3500, weeklyLimit: 875, colorHex: '#EC4899' },
-    { id: 'cat-6', name: 'Fırın, ulaşım, sağlık, ufak giderler', shortName: 'Ulaşım & Ufak Giderler', emoji: '🚌', ceiling: 6000, weeklyLimit: 1500, colorHex: '#F59E0B' }
-  ];
+const PERIOD_SEQUENCE = [
+  'Kas 2026',
+  'Ara 2026',
+  'Oca 2027',
+  'Şub 2027',
+  'Mar 2027',
+  'Nis 2027',
+  'May 2027'
+];
 
-  const DEMO_TRANSACTIONS = [
-    { id: 'demo-1', period: 'Ara 2026', week: 'W1', dateText: '06 Ara · 13:20', merchant: 'ÖRNEK MARKET', category: 'Market ve yemek', amount: 1450.00, source: 'Örnek' },
-    { id: 'demo-2', period: 'Ara 2026', week: 'W1', dateText: '08 Ara · 09:15', merchant: 'ÖRNEK FIRIN', category: 'Fırın, ulaşım, sağlık, ufak giderler', amount: 210.00, source: 'Örnek' },
-    { id: 'demo-3', period: 'Ara 2026', week: 'W2', dateText: '14 Ara · 16:40', merchant: 'ÖRNEK MAĞAZA', category: 'Online alışveriş', amount: 680.00, source: 'Örnek' }
-  ];
+const PERIOD_META = {
+  'Kas 2026': { label: 'Kas 2026', title: '5 Kas – 4 Ara 2026', daysTotal: 30, startDay: 5, startMonth: 11, startYear: 2026 },
+  'Ara 2026': { label: 'Ara 2026', title: '5 Ara – 4 Oca 2027', daysTotal: 31, startDay: 5, startMonth: 12, startYear: 2026 },
+  'Oca 2027': { label: 'Oca 2027', title: '5 Oca – 4 Şub 2027', daysTotal: 31, startDay: 5, startMonth: 1, startYear: 2027 },
+  'Şub 2027': { label: 'Şub 2027', title: '5 Şub – 4 Mar 2027', daysTotal: 28, startDay: 5, startMonth: 2, startYear: 2027 },
+  'Mar 2027': { label: 'Mar 2027', title: '5 Mar – 4 Nis 2027', daysTotal: 31, startDay: 5, startMonth: 3, startYear: 2027 },
+  'Nis 2027': { label: 'Nis 2027', title: '5 Nis – 4 May 2027', daysTotal: 30, startDay: 5, startMonth: 4, startYear: 2027 },
+  'May 2027': { label: 'May 2027', title: '5 May – 4 Haz 2027', daysTotal: 31, startDay: 5, startMonth: 5, startYear: 2027 }
+};
 
-  const VISUAL_PRESETS = [
-    { keywords: ['market', 'yemek', 'gıda', 'mutfak'], emoji: '🛒', colorHex: '#10B981' },
-    { keywords: ['harçlık', 'çocuk', 'okul', 'meryem'], emoji: '🎒', colorHex: '#0EA5E9' },
-    { keywords: ['online', 'alışveriş', 'eticaret'], emoji: '🛍️', colorHex: '#8B5CF6' },
-    { keywords: ['kişisel', 'spor', 'volkan'], emoji: '🎯', colorHex: '#6366F1' },
-    { keywords: ['kozmetik', 'bakım', 'eczane', 'sağlık'], emoji: '✨', colorHex: '#EC4899' },
-    { keywords: ['fırın', 'ulaşım', 'ufak', 'yakıt', 'fatura'], emoji: '🚌', colorHex: '#F59E0B' }
-  ];
+const WEEKS = [
+  { id: 'ALL', label: 'Tüm Ay', rangeText: '5 – 4' },
+  { id: 'W1', label: '1. Hafta', rangeText: '5–11' },
+  { id: 'W2', label: '2. Hafta', rangeText: '12–18' },
+  { id: 'W3', label: '3. Hafta', rangeText: '19–25' },
+  { id: 'W4', label: '4. Hafta', rangeText: '26–4' }
+];
 
-  const FALLBACK_COLORS = ['#10B981', '#0EA5E9', '#8B5CF6', '#6366F1', '#EC4899', '#F59E0B', '#14B8A6', '#F97316'];
+const CATEGORY_VISUALS = [
+  { icon: '🛒', color: '#10B981' },
+  { icon: '🎓', color: '#0EA5E9' },
+  { icon: '📦', color: '#8B5CF6' },
+  { icon: '✨', color: '#EC4899' },
+  { icon: '🥐', color: '#F59E0B' },
+  { icon: '⚡', color: '#06B6D4' }
+];
 
-  // Finansal Özgürlük Planı Dönem Projeksiyonları (Canlı E-Tablo verisi gelince üzerine yazılır)
-  const PERIOD_PLANS = {
-    'Kas 2026': {
-      label: 'Kas 2026',
-      fullMonthTitle: 'Kasım 2026',
-      rangeText: '5 Kas – 4 Ara 2026',
-      fullRangeText: '5 Kasım – 4 Aralık 2026',
-      stageNote: '5 Kas – 4 Ara · Tamamlanan Dönem · Finansal Özgürlük Planı Başlangıç',
-      flexCeiling: 43000,
-      income: 103250,
-      incomeDetail: 'Ana Maaş + Emekli Maaşı',
-      fixedExpenses: 48200.00,
-      fixedDetail: 'Kart, Eğitim, Aidat, Fatura',
-      netDiff: 4871.13,
-      netDiffDetail: 'Avans Borcunu Düşüren Nakit (Kasım Kapanış)',
-      closingDebt: 120952.66,
-      openingDebtDetail: '30/11 Ekstre Toplam Borç (Limit: 120.000 TL)',
-      totalExpense: 98378.87,
-      totalExpenseShare: '95,3%',
-      netDiffShare: '4,7%',
-      incomeItems: [
-        { name: 'Ana Maaş Geliri', detail: "Ayın 5'i & 20'si", amount: 69000.00, share: '66,8%' },
-        { name: 'Emekli Maaşı Geliri', detail: "Ayın 18'i", amount: 34250.00, share: '33,2%' }
-      ],
-      expenseItems: [
-        { name: 'Kredi & Kart Taksitleri (Kasım)', detail: 'Kart ve Dönem Ödemeleri', amount: 27990.00, share: '27,1%' },
-        { name: 'Sabit Giderler', detail: 'Site (5.210) + Fatura (5.000)', amount: 10210.00, share: '9,9%' },
-        { name: 'Eğitim Danışmanlığı', detail: "Mart 2027'de Bitecek", amount: 10000.00, share: '9,7%' },
-        { name: 'Esnek Harcama Tavanı', detail: "5'i-19'u ve 20'si-4'ü", amount: 43000.00, share: '41,6%' },
-        { name: 'Avans Faiz, KKDF & BSMV', detail: '30/11 Kesinleşen Ekstre Faizi', amount: 7178.87, share: '7,0%' }
-      ]
-    },
-    'Ara 2026': {
-      label: 'Ara 2026',
-      fullMonthTitle: 'Aralık 2026',
-      rangeText: '5 Ara – 4 Oca 2027',
-      fullRangeText: '5 Aralık – 4 Ocak 2027',
-      stageNote: '5 Ara – 4 Oca · Aktif Dönem · Finansal Özgürlük Planı 1. Aşama',
-      flexCeiling: 43000,
-      income: 103250,
-      incomeDetail: 'İş Yeri (69.000 TL) + Emekli (34.250 TL)',
-      fixedExpenses: 50946.23,
-      fixedDetail: 'Kart, Faiz, Epilasyon, Eğitim, Aidat, Fatura',
-      netDiff: 9303.77,
-      netDiffDetail: 'Avans Borcunu Düşüren Nakit (Aralık Tasarrufu)',
-      closingDebt: 111648.89,
-      openingDebtDetail: 'Açılış: 120.953 TL (Limit: 120.000 TL)',
-      totalExpense: 93946.23,
-      totalExpenseShare: '91,0%',
-      netDiffShare: '9,0%',
-      incomeItems: [
-        { name: 'İş Yeri Maaşı', detail: "Çetinkaya (5'i & 20'si)", amount: 69000.00, share: '66,8%' },
-        { name: 'Emekli Maaşı', detail: "Garanti Emekli (18'i)", amount: 34250.00, share: '33,2%' }
-      ],
-      expenseItems: [
-        { name: 'Kredi & Kart Taksitleri (Aralık)', detail: 'Kart: 21.401,36 TL', amount: 21401.36, share: '20,7%' },
-        { name: 'Sabit Giderler', detail: 'Site (5.210) + Fatura (5.000)', amount: 10210.00, share: '9,9%' },
-        { name: 'Epilasyon Taksiti', detail: '1. Taksit (1/5)', amount: 4400.00, share: '4,3%' },
-        { name: 'Eğitim Danışmanlığı', detail: "Şubat 2027'de Bitecek", amount: 10000.00, share: '9,7%' },
-        { name: 'Esnek Harcama Tavanı', detail: "5'i-19'u ve 20'si-4'ü", amount: 43000.00, share: '41,6%' },
-        { name: 'Avans Faiz Tahakkuku', detail: 'Garanti KMH (%5,525)', amount: 4934.87, share: '4,8%' }
-      ]
-    },
-    'Oca 2027': {
-      label: 'Oca 2027',
-      fullMonthTitle: 'Ocak 2027',
-      rangeText: '5 Oca – 4 Şub 2027',
-      fullRangeText: '5 Ocak – 4 Şubat 2027',
-      stageNote: '5 Oca – 4 Şub · Planlanan Dönem · Finansal Özgürlük Planı 1. Aşama',
-      flexCeiling: 43000,
-      income: 103250,
-      incomeDetail: 'İş Yeri (69.000 TL) + Emekli (34.250 TL)',
-      fixedExpenses: 39812.00,
-      fixedDetail: 'QNB 1. Taksit, Kart, Epilasyon, Eğitim, Sabit',
-      netDiff: 15503.00,
-      netDiffDetail: 'Avans Borcunu Düşüren Nakit (Ocak Tasarrufu)',
-      closingDebt: 96145.89,
-      openingDebtDetail: 'Açılış: 111.649 TL (Limit: 120.000 TL)',
-      totalExpense: 87747.00,
-      totalExpenseShare: '85,0%',
-      netDiffShare: '15,0%',
-      incomeItems: [
-        { name: 'İş Yeri Maaşı', detail: "Çetinkaya (5'i & 20'si)", amount: 69000.00, share: '66,8%' },
-        { name: 'Emekli Maaşı', detail: "Garanti Emekli (18'i)", amount: 34250.00, share: '33,2%' }
-      ],
-      expenseItems: [
-        { name: 'Kredi & Kart Taksitleri (Ocak)', detail: 'Kart + QNB 1. Taksit', amount: 15202.00, share: '14,7%' },
-        { name: 'Sabit Giderler', detail: 'Site (5.210) + Fatura (5.000)', amount: 10210.00, share: '9,9%' },
-        { name: 'Epilasyon Taksiti', detail: '2. Taksit (2/5)', amount: 4400.00, share: '4,3%' },
-        { name: 'Eğitim Danışmanlığı', detail: "Şubat 2027'de Bitecek", amount: 10000.00, share: '9,7%' },
-        { name: 'Esnek Harcama Tavanı', detail: "5'i-19'u ve 20'si-4'ü", amount: 43000.00, share: '41,6%' },
-        { name: 'Avans Faiz Tahakkuku', detail: 'Garanti KMH (%5,525)', amount: 4935.00, share: '4,8%' }
-      ]
-    },
-    'Şub 2027': {
-      label: 'Şub 2027',
-      fullMonthTitle: 'Şubat 2027',
-      rangeText: '5 Şub – 4 Mar 2027',
-      fullRangeText: '5 Şubat – 4 Mart 2027',
-      stageNote: '5 Şub – 4 Mar · %30 Zamlı Maaş & Prim Dönemi',
-      flexCeiling: 43000,
-      income: 144575,
-      incomeDetail: 'Ana Maaş + Prim (100.050) + Emekli (44.525)',
-      fixedExpenses: 47004.00,
-      fixedDetail: 'QNB (2. Taksit) + ING (1. Taksit) + Kart + Sabit',
-      netDiff: 50571.00,
-      netDiffDetail: 'Avans Borcunu Hızla Eriten Şubat Fazlası',
-      closingDebt: 45574.89,
-      openingDebtDetail: 'Açılış: 96.146 TL (Limit: 120.000 TL)',
-      totalExpense: 94004.00,
-      totalExpenseShare: '65,0%',
-      netDiffShare: '35,0%',
-      incomeItems: [
-        { name: 'İş Yeri Maaşı + Prim', detail: "Zamlı (5'i & 20'si)", amount: 100050.00, share: '69,2%' },
-        { name: 'Emekli Maaşı (%30 Zamlı)', detail: "Garanti Emekli (18'i)", amount: 44525.00, share: '30,8%' }
-      ],
-      expenseItems: [
-        { name: 'QNB & ING Kredi Taksitleri', detail: 'QNB (5.423) + ING (7.192)', amount: 12615.00, share: '8,7%' },
-        { name: 'Kredi Kartı & Epilasyon', detail: 'Kart + Epilasyon (4.400)', amount: 14179.00, share: '9,8%' },
-        { name: 'Sabit & Eğitim Giderleri', detail: 'Aidat/Fatura (10.210) + Eğitim (10.000)', amount: 20210.00, share: '14,0%' },
-        { name: 'Esnek Harcama Tavanı', detail: '50/50 Kuralı Korunuyor', amount: 43000.00, share: '29,7%' },
-        { name: 'Avans Faiz Tahakkuku', detail: 'Garanti KMH (%5,525)', amount: 4000.00, share: '2,8%' }
-      ]
-    },
-    'Mar 2027': {
-      label: 'Mar 2027',
-      fullMonthTitle: 'Mart 2027',
-      rangeText: '5 Mar – 4 Nis 2027',
-      fullRangeText: '5 Mart – 4 Nisan 2027',
-      stageNote: '5 Mar – 4 Nis · Eğitim Ödemesinin Son Ayı',
-      flexCeiling: 43000,
-      income: 134225,
-      incomeDetail: 'İş Yeri (89.700) + Emekli (44.525)',
-      fixedExpenses: 37004.00,
-      fixedDetail: 'QNB, ING, Kart, Epilasyon, Sabit',
-      netDiff: 52221.00,
-      netDiffDetail: 'Avans Borcuna Aktarılan Mart Tasarrufu',
-      closingDebt: 0.00,
-      openingDebtDetail: 'Açılış: 45.575 TL → Kapanış: 0,00 TL',
-      totalExpense: 82004.00,
-      totalExpenseShare: '61,1%',
-      netDiffShare: '38,9%',
-      incomeItems: [
-        { name: 'İş Yeri Maaşı (Zamlı)', detail: "Çetinkaya (5'i & 20'si)", amount: 89700.00, share: '66,8%' },
-        { name: 'Emekli Maaşı (Zamlı)', detail: "Garanti Emekli (18'i)", amount: 44525.00, share: '33,2%' }
-      ],
-      expenseItems: [
-        { name: 'QNB & ING Kredi Taksitleri', detail: 'QNB (5.423) + ING (7.192)', amount: 12615.00, share: '9,4%' },
-        { name: 'Kredi Kartı & Epilasyon', detail: 'Kart + Epilasyon (4.400)', amount: 14179.00, share: '10,6%' },
-        { name: 'Sabit Giderler', detail: 'Aidat/Fatura (10.210)', amount: 10210.00, share: '7,6%' },
-        { name: 'Esnek Harcama Tavanı', detail: '50/50 Kuralı', amount: 43000.00, share: '32,0%' },
-        { name: 'Avans Faiz Tahakkuku', detail: 'Garanti KMH', amount: 2000.00, share: '1,5%' }
-      ]
-    },
-    'Nis 2027': {
-      label: 'Nis 2027',
-      fullMonthTitle: 'Nisan 2027',
-      rangeText: '5 Nis – 4 May 2027',
-      fullRangeText: '5 Nisan – 4 Mayıs 2027',
-      stageNote: '5 Nis – 4 May · Birikim Fonu Dönemi',
-      flexCeiling: 43000,
-      income: 134225,
-      incomeDetail: 'İş Yeri (89.700) + Emekli (44.525)',
-      fixedExpenses: 32604.00,
-      fixedDetail: 'QNB, ING, Kart, Sabit Giderler',
-      netDiff: 58621.00,
-      netDiffDetail: 'Birikim Fonuna Aktarılan Net Fazla',
-      closingDebt: 0.00,
-      openingDebtDetail: 'KMH Borcu Sıfırlandı (BORÇSUZ)',
-      totalExpense: 75604.00,
-      totalExpenseShare: '56,3%',
-      netDiffShare: '43,7%',
-      incomeItems: [
-        { name: 'İş Yeri Maaşı (Zamlı)', detail: "Çetinkaya (5'i & 20'si)", amount: 89700.00, share: '66,8%' },
-        { name: 'Emekli Maaşı (Zamlı)', detail: "Garanti Emekli (18'i)", amount: 44525.00, share: '33,2%' }
-      ],
-      expenseItems: [
-        { name: 'QNB & ING Kredi Taksitleri', detail: 'QNB (5.423) + ING (7.192)', amount: 12615.00, share: '9,4%' },
-        { name: 'Kredi Kartı & Sabit Giderler', detail: 'Kart + Aidat/Fatura (10.210)', amount: 19989.00, share: '14,9%' },
-        { name: 'Esnek Harcama Tavanı', detail: '50/50 Kuralı', amount: 43000.00, share: '32,0%' }
-      ]
-    },
-    'May 2027': {
-      label: 'May 2027',
-      fullMonthTitle: 'Mayıs 2027',
-      rangeText: '5 May – 4 Haz 2027',
-      fullRangeText: '5 Mayıs – 4 Haziran 2027',
-      stageNote: '5 May – 4 Haz · 🎯 Tam Borçsuz & Birikim Dönemi',
-      flexCeiling: 43000,
-      income: 134225,
-      incomeDetail: 'İş Yeri (89.700) + Emekli (44.525)',
-      fixedExpenses: 27708.56,
-      fixedDetail: 'ING Kredisi + Sabit Giderler',
-      netDiff: 63516.44,
-      netDiffDetail: 'Birikim Fonuna Aktarılan Net Fazla',
-      closingDebt: 0.00,
-      openingDebtDetail: '🎉 Borç kapandı! Kümülatif Birikim: 70.604 TL',
-      totalExpense: 70708.56,
-      totalExpenseShare: '52,7%',
-      netDiffShare: '47,3%',
-      incomeItems: [
-        { name: 'İş Yeri Maaşı', detail: "Çetinkaya (5'i & 20'si)", amount: 89700.00, share: '66,8%' },
-        { name: 'Emekli Maaşı', detail: "Garanti Emekli (18'i)", amount: 44525.00, share: '33,2%' }
-      ],
-      expenseItems: [
-        { name: 'Kredi & Kart Taksitleri (Mayıs)', detail: 'Kart: 0 TL | ING: 17.499 TL', amount: 17498.56, share: '13,0%' },
-        { name: 'Sabit Giderler', detail: 'Site (5.210) + Fatura (5.000)', amount: 10210.00, share: '7,6%' },
-        { name: 'Esnek Harcama Tavanı', detail: "5'i-19'u ve 20'si-4'ü", amount: 43000.00, share: '32,0%' }
-      ]
-    },
-    'Haz 2027': {
-      label: 'Haz 2027',
-      fullMonthTitle: 'Haziran 2027',
-      rangeText: '5 Haz – 4 Tem 2027',
-      fullRangeText: '5 Haziran – 4 Temmuz 2027',
-      stageNote: '5 Haz – 4 Tem · Birikim Fonu Büyüme Dönemi',
-      flexCeiling: 43000,
-      income: 134225,
-      incomeDetail: 'İş Yeri (89.700) + Emekli (44.525)',
-      fixedExpenses: 27708.56,
-      fixedDetail: 'ING Kredisi + Sabit Giderler',
-      netDiff: 63516.44,
-      netDiffDetail: 'Birikim Fonuna Aktarılan Net Fazla',
-      closingDebt: 0.00,
-      openingDebtDetail: 'Kümülatif Birikim: 134.120 TL',
-      totalExpense: 70708.56,
-      totalExpenseShare: '52,7%',
-      netDiffShare: '47,3%',
-      incomeItems: [
-        { name: 'İş Yeri Maaşı', detail: "Çetinkaya (5'i & 20'si)", amount: 89700.00, share: '66,8%' },
-        { name: 'Emekli Maaşı', detail: "Garanti Emekli (18'i)", amount: 44525.00, share: '33,2%' }
-      ],
-      expenseItems: [
-        { name: 'Kredi & Kart Taksitleri (Haziran)', detail: 'ING: 17.499 TL', amount: 17498.56, share: '13,0%' },
-        { name: 'Sabit Giderler', detail: 'Site (5.210) + Fatura (5.000)', amount: 10210.00, share: '7,6%' },
-        { name: 'Esnek Harcama Tavanı', detail: "5'i-19'u ve 20'si-4'ü", amount: 43000.00, share: '32,0%' }
-      ]
-    },
-    'Tem 2027': {
-      label: 'Tem 2027',
-      fullMonthTitle: 'Temmuz 2027',
-      rangeText: '5 Tem – 4 Ağu 2027',
-      fullRangeText: '5 Temmuz – 4 Ağustos 2027',
-      stageNote: '5 Tem – 4 Ağu · Birikim Fonu Büyüme Dönemi',
-      flexCeiling: 43000,
-      income: 134225,
-      incomeDetail: 'İş Yeri (89.700) + Emekli (44.525)',
-      fixedExpenses: 27708.56,
-      fixedDetail: 'ING Kredisi + Sabit Giderler',
-      netDiff: 63516.44,
-      netDiffDetail: 'Birikim Fonuna Aktarılan Net Fazla',
-      closingDebt: 0.00,
-      openingDebtDetail: 'Kümülatif Birikim: 197.637 TL',
-      totalExpense: 70708.56,
-      totalExpenseShare: '52,7%',
-      netDiffShare: '47,3%',
-      incomeItems: [
-        { name: 'İş Yeri Maaşı', detail: "Çetinkaya (5'i & 20'si)", amount: 89700.00, share: '66,8%' },
-        { name: 'Emekli Maaşı', detail: "Garanti Emekli (18'i)", amount: 44525.00, share: '33,2%' }
-      ],
-      expenseItems: [
-        { name: 'Kredi & Kart Taksitleri (Temmuz)', detail: 'ING: 17.499 TL', amount: 17498.56, share: '13,0%' },
-        { name: 'Sabit Giderler', detail: 'Site (5.210) + Fatura (5.000)', amount: 10210.00, share: '7,6%' },
-        { name: 'Esnek Harcama Tavanı', detail: "5'i-19'u ve 20'si-4'ü", amount: 43000.00, share: '32,0%' }
-      ]
-    },
-    'Ağu 2027': {
-      label: 'Ağu 2027',
-      fullMonthTitle: 'Ağustos 2027',
-      rangeText: '5 Ağu – 4 Eyl 2027',
-      fullRangeText: '5 Ağustos – 4 Eylül 2027',
-      stageNote: '5 Ağu – 4 Eyl · Birikim Fonu Büyüme Dönemi',
-      flexCeiling: 43000,
-      income: 134225,
-      incomeDetail: 'İş Yeri (89.700) + Emekli (44.525)',
-      fixedExpenses: 27708.56,
-      fixedDetail: 'ING Kredisi + Sabit Giderler',
-      netDiff: 63516.44,
-      netDiffDetail: 'Birikim Fonuna Aktarılan Net Fazla',
-      closingDebt: 0.00,
-      openingDebtDetail: 'Kümülatif Birikim: 261.153 TL',
-      totalExpense: 70708.56,
-      totalExpenseShare: '52,7%',
-      netDiffShare: '47,3%',
-      incomeItems: [
-        { name: 'İş Yeri Maaşı', detail: "Çetinkaya (5'i & 20'si)", amount: 89700.00, share: '66,8%' },
-        { name: 'Emekli Maaşı', detail: "Garanti Emekli (18'i)", amount: 44525.00, share: '33,2%' }
-      ],
-      expenseItems: [
-        { name: 'Kredi & Kart Taksitleri (Ağustos)', detail: 'ING: 17.499 TL', amount: 17498.56, share: '13,0%' },
-        { name: 'Sabit Giderler', detail: 'Site (5.210) + Fatura (5.000)', amount: 10210.00, share: '7,6%' },
-        { name: 'Esnek Harcama Tavanı', detail: "5'i-19'u ve 20'si-4'ü", amount: 43000.00, share: '32,0%' }
-      ]
-    },
-    'Eyl 2027': {
-      label: 'Eyl 2027',
-      fullMonthTitle: 'Eylül 2027',
-      rangeText: '5 Eyl – 4 Eki 2027',
-      fullRangeText: '5 Eylül – 4 Ekim 2027',
-      stageNote: '5 Eyl – 4 Eki · Birikim Fonu Büyüme Dönemi',
-      flexCeiling: 43000,
-      income: 134225,
-      incomeDetail: 'İş Yeri (89.700) + Emekli (44.525)',
-      fixedExpenses: 27708.56,
-      fixedDetail: 'ING Kredisi + Sabit Giderler',
-      netDiff: 63516.44,
-      netDiffDetail: 'Birikim Fonuna Aktarılan Net Fazla',
-      closingDebt: 0.00,
-      openingDebtDetail: 'Kümülatif Birikim: 324.670 TL',
-      totalExpense: 70708.56,
-      totalExpenseShare: '52,7%',
-      netDiffShare: '47,3%',
-      incomeItems: [
-        { name: 'İş Yeri Maaşı', detail: "Çetinkaya (5'i & 20'si)", amount: 89700.00, share: '66,8%' },
-        { name: 'Emekli Maaşı', detail: "Garanti Emekli (18'i)", amount: 44525.00, share: '33,2%' }
-      ],
-      expenseItems: [
-        { name: 'Kredi & Kart Taksitleri (Eylül)', detail: 'ING: 17.499 TL', amount: 17498.56, share: '13,0%' },
-        { name: 'Sabit Giderler', detail: 'Site (5.210) + Fatura (5.000)', amount: 10210.00, share: '7,6%' },
-        { name: 'Esnek Harcama Tavanı', detail: "5'i-19'u ve 20'si-4'ü", amount: 43000.00, share: '32,0%' }
-      ]
-    },
-    'Eki 2027': {
-      label: 'Eki 2027',
-      fullMonthTitle: 'Ekim 2027',
-      rangeText: '5 Eki – 4 Kas 2027',
-      fullRangeText: '5 Ekim – 4 Kasım 2027',
-      stageNote: '5 Eki – 4 Kas · Birikim Fonu Büyüme Dönemi',
-      flexCeiling: 43000,
-      income: 134225,
-      incomeDetail: 'İş Yeri (89.700) + Emekli (44.525)',
-      fixedExpenses: 27708.56,
-      fixedDetail: 'ING Kredisi + Sabit Giderler',
-      netDiff: 63516.44,
-      netDiffDetail: 'Birikim Fonuna Aktarılan Net Fazla',
-      closingDebt: 0.00,
-      openingDebtDetail: 'Kümülatif Birikim: 388.186 TL',
-      totalExpense: 70708.56,
-      totalExpenseShare: '52,7%',
-      netDiffShare: '47,3%',
-      incomeItems: [
-        { name: 'İş Yeri Maaşı', detail: "Çetinkaya (5'i & 20'si)", amount: 89700.00, share: '66,8%' },
-        { name: 'Emekli Maaşı', detail: "Garanti Emekli (18'i)", amount: 44525.00, share: '33,2%' }
-      ],
-      expenseItems: [
-        { name: 'Kredi & Kart Taksitleri (Ekim)', detail: 'ING: 17.499 TL', amount: 17498.56, share: '13,0%' },
-        { name: 'Sabit Giderler', detail: 'Site (5.210) + Fatura (5.000)', amount: 10210.00, share: '7,6%' },
-        { name: 'Esnek Harcama Tavanı', detail: "5'i-19'u ve 20'si-4'ü", amount: 43000.00, share: '32,0%' }
-      ]
-    },
-    'Kas 2027': {
-      label: 'Kas 2027',
-      fullMonthTitle: 'Kasım 2027',
-      rangeText: '5 Kas – 4 Ara 2027',
-      fullRangeText: '5 Kasım – 4 Aralık 2027',
-      stageNote: '5 Kas – 4 Ara · Birikim Fonu Büyüme Dönemi',
-      flexCeiling: 43000,
-      income: 134225,
-      incomeDetail: 'İş Yeri (89.700) + Emekli (44.525)',
-      fixedExpenses: 27708.56,
-      fixedDetail: 'ING Kredisi + Sabit Giderler',
-      netDiff: 63516.44,
-      netDiffDetail: 'Birikim Fonuna Aktarılan Net Fazla',
-      closingDebt: 0.00,
-      openingDebtDetail: 'Kümülatif Birikim: 451.703 TL',
-      totalExpense: 70708.56,
-      totalExpenseShare: '52,7%',
-      netDiffShare: '47,3%',
-      incomeItems: [
-        { name: 'İş Yeri Maaşı', detail: "Çetinkaya (5'i & 20'si)", amount: 89700.00, share: '66,8%' },
-        { name: 'Emekli Maaşı', detail: "Garanti Emekli (18'i)", amount: 44525.00, share: '33,2%' }
-      ],
-      expenseItems: [
-        { name: 'Kredi & Kart Taksitleri (Kasım)', detail: 'ING: 17.499 TL', amount: 17498.56, share: '13,0%' },
-        { name: 'Sabit Giderler', detail: 'Site (5.210) + Fatura (5.000)', amount: 10210.00, share: '7,6%' },
-        { name: 'Esnek Harcama Tavanı', detail: "5'i-19'u ve 20'si-4'ü", amount: 43000.00, share: '32,0%' }
-      ]
-    },
-    'Ara 2027': {
-      label: 'Ara 2027',
-      fullMonthTitle: 'Aralık 2027',
-      rangeText: '5 Ara – 4 Oca 2028',
-      fullRangeText: '5 Aralık – 4 Ocak 2028',
-      stageNote: '5 Ara – 4 Oca · 2027 Yıl Sonu Birikim Hedefi',
-      flexCeiling: 43000,
-      income: 134225,
-      incomeDetail: 'İş Yeri (89.700) + Emekli (44.525)',
-      fixedExpenses: 27708.56,
-      fixedDetail: 'ING Kredisi + Sabit Giderler',
-      netDiff: 63516.44,
-      netDiffDetail: 'Birikim Fonuna Aktarılan Net Fazla',
-      closingDebt: 0.00,
-      openingDebtDetail: 'Kümülatif Birikim: 515.219 TL',
-      totalExpense: 70708.56,
-      totalExpenseShare: '52,7%',
-      netDiffShare: '47,3%',
-      incomeItems: [
-        { name: 'İş Yeri Maaşı', detail: "Çetinkaya (5'i & 20'si)", amount: 89700.00, share: '66,8%' },
-        { name: 'Emekli Maaşı', detail: "Garanti Emekli (18'i)", amount: 44525.00, share: '33,2%' }
-      ],
-      expenseItems: [
-        { name: 'Kredi & Kart Taksitleri (Aralık)', detail: 'ING: 17.499 TL', amount: 17498.56, share: '13,0%' },
-        { name: 'Sabit Giderler', detail: 'Site (5.210) + Fatura (5.000)', amount: 10210.00, share: '7,6%' },
-        { name: 'Esnek Harcama Tavanı', detail: "5'i-19'u ve 20'si-4'ü", amount: 43000.00, share: '32,0%' }
-      ]
-    },
-    'Oca 2028': {
-      label: 'Oca 2028',
-      fullMonthTitle: 'Ocak 2028',
-      rangeText: '5 Oca – 4 Şub 2028',
-      fullRangeText: '5 Ocak – 4 Şubat 2028',
-      stageNote: '5 Oca – 4 Şub · 🎯 2028 Ocak Birikim Hedefi',
-      flexCeiling: 43000,
-      income: 134225,
-      incomeDetail: 'İş Yeri (89.700) + Emekli (44.525)',
-      fixedExpenses: 27708.56,
-      fixedDetail: 'ING Kredisi + Sabit Giderler',
-      netDiff: 63516.44,
-      netDiffDetail: 'Birikim Fonuna Aktarılan Net Fazla',
-      closingDebt: 0.00,
-      openingDebtDetail: 'Kümülatif Birikim: 578.736 TL',
-      totalExpense: 70708.56,
-      totalExpenseShare: '52,7%',
-      netDiffShare: '47,3%',
-      incomeItems: [
-        { name: 'İş Yeri Maaşı', detail: "Çetinkaya (5'i & 20'si)", amount: 89700.00, share: '66,8%' },
-        { name: 'Emekli Maaşı', detail: "Garanti Emekli (18'i)", amount: 44525.00, share: '33,2%' }
-      ],
-      expenseItems: [
-        { name: 'Kredi & Kart Taksitleri (Ocak 2028)', detail: 'ING: 17.499 TL', amount: 17498.56, share: '13,0%' },
-        { name: 'Sabit Giderler', detail: 'Site (5.210) + Fatura (5.000)', amount: 10210.00, share: '7,6%' },
-        { name: 'Esnek Harcama Tavanı', detail: "5'i-19'u ve 20'si-4'ü", amount: 43000.00, share: '32,0%' }
-      ]
-    }
-  };
+const DEFAULT_CATEGORIES = [
+  { id: 'cat-0', name: 'Market ve yemek', ceiling: 21000, weeklyLimit: 5250 },
+  { id: 'cat-1', name: 'Meryem harçlık', ceiling: 4000, weeklyLimit: 1000 },
+  { id: 'cat-2', name: 'Online alışveriş', ceiling: 4500, weeklyLimit: 1125 },
+  { id: 'cat-3', name: 'Kozmetik ve kişisel bakım', ceiling: 2500, weeklyLimit: 625 },
+  { id: 'cat-4', name: 'Fırın, ulaşım, sağlık, ufak giderler', ceiling: 6000, weeklyLimit: 1500 },
+  { id: 'cat-5', name: 'Volkan harçlık', ceiling: 5000, weeklyLimit: 1250 }
+];
 
-  const WEEK_DEFINITIONS = {
-    W1: { id: 'W1', shortLabel: '1. Hafta (5-11)', fullLabel: '1. Hafta (5 – 11)' },
-    W2: { id: 'W2', shortLabel: '2. Hafta (12-18)', fullLabel: '2. Hafta (12 – 18)' },
-    W3: { id: 'W3', shortLabel: '3. Hafta (19-25)', fullLabel: '3. Hafta (19 – 25)' },
-    W4: { id: 'W4', shortLabel: '4. Hafta (26-4)', fullLabel: '4. Hafta (26 – 4)' }
-  };
-
-  // Tüm dönem formatlarını ("Aralık 2026", "ARA 2026", "Ara 2026") standart kısa anahtara çevirir
-  function normalizePeriodKey(raw) {
-    const str = String(raw || '').trim();
-    if (!str) return '';
-    if (PERIOD_PLANS[str]) return str;
-
-    const lower = str
-      .replace(/İ/g, 'i')
-      .replace(/I/g, 'ı')
-      .toLowerCase();
-
-    const yearMatch = lower.match(/(20\d{2})/);
-    if (!yearMatch) return '';
-    const year = yearMatch[1];
-
-    const monthMap = [
-      { keys: ['oca', 'ocak', '01'], short: 'Oca' },
-      { keys: ['şub', 'şubat', 'sub', 'subat', '02'], short: 'Şub' },
-      { keys: ['mar', 'mart', '03'], short: 'Mar' },
-      { keys: ['nis', 'nisan', '04'], short: 'Nis' },
-      { keys: ['may', 'mayıs', 'mayis', '05'], short: 'May' },
-      { keys: ['haz', 'haziran', '06'], short: 'Haz' },
-      { keys: ['tem', 'temmuz', '07'], short: 'Tem' },
-      { keys: ['ağu', 'ağustos', 'agu', 'agustos', '08'], short: 'Ağu' },
-      { keys: ['eyl', 'eylül', 'eylul', '09'], short: 'Eyl' },
-      { keys: ['eki', 'ekim', '10'], short: 'Eki' },
-      { keys: ['kas', 'kasım', 'kasim', '11'], short: 'Kas' },
-      { keys: ['ara', 'aralık', 'aralik', '12'], short: 'Ara' }
-    ];
-
-    for (let i = 0; i < monthMap.length; i++) {
-      if (monthMap[i].keys.some((k) => lower.includes(k))) {
-        const candidate = monthMap[i].short + ' ' + year;
-        if (PERIOD_PLANS[candidate]) return candidate;
-      }
-    }
-    return '';
+const DEFAULT_PERIOD_PLANS = {
+  'Ara 2026': {
+    income: 103750,
+    fixedExpenses: 51446.23,
+    flexCeiling: 43000,
+    netDiff: 9303.77,
+    closingDebt: 102345.12,
+    fullRangeText: '5 Ara – 4 Oca 2027',
+    stageNote: 'Aktif Dönem · Finansal Özgürlük Planı 1. Aşama',
+    incomeItems: [
+      { name: 'İş yeri maaşı', detail: 'Ayın 5 ve 20si', amount: 69500, share: '67,0%' },
+      { name: 'Garanti emekli maaşı', detail: 'Ayın 18i', amount: 34250, share: '33,0%' }
+    ],
+    expenseItems: [
+      { name: 'Site aidatı', detail: 'Aylık sabit', amount: 5210, share: '5,0%' },
+      { name: 'Fatura ve abonelik', detail: 'Aylık sabit', amount: 5000, share: '4,8%' },
+      { name: 'Bağış', detail: 'Aylık düzenli', amount: 500, share: '0,5%' },
+      { name: 'Eğitim ödemesi', detail: 'Şubat 2027 son', amount: 10000, share: '9,6%' },
+      { name: 'Kart taksitleri', detail: 'Kredi kartı taksitleri', amount: 21401.36, share: '20,6%' },
+      { name: 'Epilasyon borcu', detail: 'Aralık 2026 - Nisan 2027', amount: 4400, share: '4,2%' },
+      { name: 'Tahmini avans faizi', detail: 'Garanti KMH', amount: 4934.87, share: '4,8%' },
+      { name: 'Esnek harcamalar (tavan)', detail: '6 kategori tavanı', amount: 43000, share: '41,4%' }
+    ]
   }
+};
 
-  function getActiveWeekFromDate(dateObj) {
-    const d = dateObj instanceof Date && !isNaN(dateObj.getTime()) ? dateObj : new Date();
-    const day = d.getDate();
-    if (day >= 5 && day <= 11) return WEEK_DEFINITIONS.W1;
-    if (day >= 12 && day <= 18) return WEEK_DEFINITIONS.W2;
-    if (day >= 19 && day <= 25) return WEEK_DEFINITIONS.W3;
-    return WEEK_DEFINITIONS.W4;
-  }
-
-  function getDefaultPeriodByDate(dateObj) {
-    const d = dateObj instanceof Date && !isNaN(dateObj.getTime()) ? dateObj : new Date();
-    const months = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
-    let y = d.getFullYear();
-    let m = d.getMonth();
-    if (d.getDate() < 5) {
-      m -= 1;
-      if (m < 0) {
-        m = 11;
-        y -= 1;
-      }
+function computeCalendarPeriodTr(nowDate) {
+  const d = nowDate instanceof Date && !isNaN(nowDate.getTime()) ? nowDate : new Date();
+  let y = d.getFullYear();
+  let m = d.getMonth();
+  if (d.getDate() < 5) {
+    m -= 1;
+    if (m < 0) {
+      m = 11;
+      y -= 1;
     }
-    const candidate = months[m] + ' ' + y;
-    if (PERIOD_PLANS[candidate]) return candidate;
-    if (y < 2026 || (y === 2026 && m < 10)) return 'Kas 2026';
-    return 'Oca 2028';
   }
+  const months = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+  const label = months[m] + ' ' + y;
+  return PERIOD_META[label] ? label : 'Ara 2026';
+}
 
-  // Kokpit döneminde aktif dönemden (Ara 2026) başlar ve sonraki dönemi (Oca 2027) gösterir
-  function getCockpitPeriodKeys() {
-    const allKeys = Object.keys(PERIOD_PLANS);
-    const currentKey = getDefaultPeriodByDate();
-    const idx = allKeys.indexOf(currentKey);
-    const visible = [];
+const INITIAL_CALENDAR_PERIOD = computeCalendarPeriodTr(new Date());
 
-    if (idx === -1) {
-      visible.push(...allKeys.slice(0, 2));
+const state = {
+  activeTab: 'cuzdan',
+  selectedPeriod: INITIAL_CALENDAR_PERIOD,
+  selectedWeek: 'ALL',
+  searchQuery: '',
+  isSyncing: false,
+  lastSyncStatus: 'idle',
+  lastErrorMessage: '',
+  apiUrl: '',
+  apiSecret: '',
+  manualCash: 0,
+  categories: DEFAULT_CATEGORIES.map((c) => ({ ...c })),
+  periodPlans: JSON.parse(JSON.stringify(DEFAULT_PERIOD_PLANS)),
+  transactions: [],
+  addModal: {
+    open: false,
+    amount: '',
+    category: DEFAULT_CATEGORIES[0].name,
+    merchant: '',
+    week: 'W1'
+  },
+  editModal: {
+    open: false,
+    txId: null,
+    selectedCategory: '',
+    learnRule: false,
+    confirmDelete: false
+  },
+  toast: {
+    message: '',
+    undoTx: null,
+    timerId: null
+  }
+};
+
+function formatCurrencyTr(amount) {
+  const num = Number(amount);
+  const safe = isNaN(num) ? 0 : num;
+  return safe.toLocaleString('tr-TR', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  }) + ' TL';
+}
+
+function formatWholeTr(amount) {
+  const num = Math.round(Number(amount) || 0);
+  return num.toLocaleString('tr-TR') + ' TL';
+}
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function getPeriodMeta(periodKey) {
+  return PERIOD_META[periodKey] || PERIOD_META[INITIAL_CALENDAR_PERIOD] || PERIOD_META['Ara 2026'];
+}
+
+function getPeriodPlan(periodKey) {
+  const base = state.periodPlans[periodKey] || state.periodPlans[INITIAL_CALENDAR_PERIOD] || DEFAULT_PERIOD_PLANS['Ara 2026'];
+  const meta = getPeriodMeta(periodKey);
+  const flexCeiling = Number(base.flexCeiling) || 43000;
+  const fixedExpenses = Number(base.fixedExpenses) || 51446.23;
+  const income = Number(base.income) || 103750;
+  const totalExpense = Number(base.totalExpense) || (fixedExpenses + flexCeiling);
+  const netDiff = typeof base.netDiff === 'number' && !isNaN(base.netDiff)
+    ? base.netDiff
+    : (income - totalExpense);
+  const closingDebt = typeof base.closingDebt === 'number' && !isNaN(base.closingDebt)
+    ? base.closingDebt
+    : Math.max(0, 111648.89 - netDiff);
+
+  return {
+    ...base,
+    fullRangeText: base.fullRangeText || meta.title,
+    stageNote: base.stageNote || 'Finansal Özgürlük Planı',
+    income,
+    fixedExpenses,
+    flexCeiling,
+    totalExpense,
+    netDiff,
+    closingDebt,
+    incomeItems: Array.isArray(base.incomeItems) && base.incomeItems.length > 0
+      ? base.incomeItems
+      : DEFAULT_PERIOD_PLANS['Ara 2026'].incomeItems,
+    expenseItems: Array.isArray(base.expenseItems) && base.expenseItems.length > 0
+      ? base.expenseItems
+      : DEFAULT_PERIOD_PLANS['Ara 2026'].expenseItems
+  };
+}
+
+function getPeriodTransactions() {
+  return state.transactions.filter((tx) => tx.period === state.selectedPeriod);
+}
+
+function getFilteredTransactions() {
+  const periodTxs = getPeriodTransactions();
+  const q = state.searchQuery.trim().toLowerCase();
+  if (!q) return periodTxs;
+  return periodTxs.filter(
+    (tx) =>
+      String(tx.merchant || '').toLowerCase().includes(q) ||
+      String(tx.category || '').toLowerCase().includes(q) ||
+      String(tx.dateText || '').toLowerCase().includes(q)
+  );
+}
+
+function getBudgetSummary() {
+  const plan = getPeriodPlan(state.selectedPeriod);
+  const periodTxs = getPeriodTransactions();
+  const isAll = state.selectedWeek === 'ALL';
+
+  const weekTxs = isAll
+    ? periodTxs
+    : periodTxs.filter((tx) => tx.week === state.selectedWeek);
+
+  const totalSpent = periodTxs.reduce((sum, tx) => sum + Number(tx.amount || 0), 0);
+  const activeSpent = weekTxs.reduce((sum, tx) => sum + Number(tx.amount || 0), 0);
+
+  const periodCeiling = plan.flexCeiling;
+  const activeLimit = isAll ? periodCeiling : Math.round(periodCeiling / 4);
+  const activeRemaining = activeLimit - activeSpent;
+  const totalRemaining = periodCeiling - totalSpent;
+
+  const meta = getPeriodMeta(state.selectedPeriod);
+  const now = new Date();
+  const isCurrentPeriod = state.selectedPeriod === INITIAL_CALENDAR_PERIOD;
+  let elapsedDays = isAll ? meta.daysTotal : 7;
+  let totalDays = isAll ? meta.daysTotal : 7;
+
+  if (!isAll) {
+    const weekMap = { W1: [5, 11], W2: [12, 18], W3: [19, 25], W4: [26, 4] };
+    const bounds = weekMap[state.selectedWeek] || [5, 11];
+    const startD = bounds[0];
+    const endD = bounds[1];
+    totalDays = startD <= endD ? (endD - startD + 1) : 10;
+    const day = now.getDate();
+    if (isCurrentPeriod) {
+      if (state.selectedWeek === 'W1' && day >= 5 && day <= 11) elapsedDays = day - 4;
+      else if (state.selectedWeek === 'W2' && day >= 12 && day <= 18) elapsedDays = day - 11;
+      else if (state.selectedWeek === 'W3' && day >= 19 && day <= 25) elapsedDays = day - 18;
+      else if (state.selectedWeek === 'W4') elapsedDays = day >= 26 ? (day - 25) : (day + 5);
+      else elapsedDays = totalDays;
     } else {
-      visible.push(allKeys[idx]);
-      if (allKeys[idx + 1]) visible.push(allKeys[idx + 1]);
+      elapsedDays = totalDays;
     }
-
-    if (state && state.selectedPeriod && PERIOD_PLANS[state.selectedPeriod] && !visible.includes(state.selectedPeriod)) {
-      visible.push(state.selectedPeriod);
-    }
-    return visible;
+    elapsedDays = Math.max(1, Math.min(totalDays, elapsedDays));
+  } else if (isCurrentPeriod) {
+    const day = now.getDate();
+    elapsedDays = day >= 5 ? (day - 4) : (day + 26);
+    elapsedDays = Math.max(1, Math.min(totalDays, elapsedDays));
   }
 
-  function computeCumulativeSavingsForPeriod(targetKey) {
-    const periodKeys = Object.keys(PERIOD_PLANS);
-    const targetIdx = periodKeys.indexOf(targetKey);
-    if (targetIdx === -1) return 0;
+  const paceRatio = totalDays > 0 ? elapsedDays / totalDays : 1;
+  const spendRatio = activeLimit > 0 ? activeSpent / activeLimit : 0;
+  const expectedSpent = activeLimit * paceRatio;
+  const paceDelta = activeSpent - expectedSpent;
+  const dailyAllowance = Math.max(0, activeRemaining / Math.max(1, totalDays - elapsedDays + 1));
 
-    let running = 0;
-    for (let i = 0; i <= targetIdx; i++) {
-      const p = PERIOD_PLANS[periodKeys[i]];
-      if (!p || (Number(p.closingDebt) || 0) > 0) continue;
+  const categoryBreakdowns = state.categories.map((cat, idx) => {
+    const visual = CATEGORY_VISUALS[idx % CATEGORY_VISUALS.length];
+    const catCeiling = Number(cat.ceiling) || 0;
+    const catLimit = isAll ? catCeiling : Math.round(catCeiling / 4);
+    const catTxs = weekTxs.filter((tx) => tx.category === cat.name);
+    const spent = catTxs.reduce((s, t) => s + Number(t.amount || 0), 0);
+    const remaining = catLimit - spent;
+    const pct = catLimit > 0 ? Math.min(100, Math.round((spent / catLimit) * 100)) : 0;
+    const lastTx = catTxs.length > 0 ? catTxs[0] : null;
 
-      const match = String(p.openingDebtDetail || '').match(/Kümülatif Birikim:\s*([\d.,]+)/i);
-      if (match) {
-        running = parseFloat(match[1].replace(/\./g, '').replace(',', '.')) || running;
-      } else {
-        running += Math.max(0, Number(p.netDiff) || 0);
-      }
-    }
-    return Math.round(running * 100) / 100;
-  }
+    return {
+      ...cat,
+      ...visual,
+      limit: catLimit,
+      spent,
+      remaining,
+      pct,
+      txCount: catTxs.length,
+      lastTx
+    };
+  });
 
-  function loadStorage(key, fallback) {
-    try {
-      const val = localStorage.getItem(key);
-      return val !== null ? val : fallback;
-    } catch (_) {
-      return fallback;
-    }
-  }
+  const activeWeekObj = WEEKS.find((w) => w.id === state.selectedWeek) || WEEKS[0];
 
-  function saveStorage(key, val) {
-    try {
-      localStorage.setItem(key, val);
-    } catch (_) {}
-  }
-
-  function removeStorage(key) {
-    try {
-      localStorage.removeItem(key);
-    } catch (_) {}
-  }
-
-  function saveSnapshotCache(data) {
-    if (!data || typeof data !== 'object') return;
-    try {
-      localStorage.setItem(STORAGE_KEYS.SNAPSHOT_CACHE, JSON.stringify({
-        savedAt: Date.now(),
-        data: data
-      }));
-    } catch (_) {}
-  }
-
-  function loadSnapshotCache() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEYS.SNAPSHOT_CACHE);
-      if (!raw) return null;
-      const parsed = JSON.parse(raw);
-      return parsed && parsed.data ? parsed : null;
-    } catch (_) {
-      return null;
-    }
-  }
-
-  function loadCachedPeriodPlans() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEYS.PERIOD_PLANS_CACHE);
-      if (!raw) return {};
-      const parsed = JSON.parse(raw);
-      return parsed && typeof parsed === 'object' ? parsed : {};
-    } catch (_) {
-      return {};
-    }
-  }
-
-  function saveCachedPeriodPlan(periodKey, planObj) {
-    if (!periodKey || !planObj || typeof planObj !== 'object') return;
-    try {
-      const current = loadCachedPeriodPlans();
-      current[periodKey] = planObj;
-      localStorage.setItem(STORAGE_KEYS.PERIOD_PLANS_CACHE, JSON.stringify(current));
-    } catch (_) {}
-  }
-
-  function hydratePeriodPlansFromCache() {
-    const cachedMap = loadCachedPeriodPlans();
-    Object.keys(cachedMap).forEach((pKey) => {
-      const normKey = normalizePeriodKey(pKey);
-      if (normKey && PERIOD_PLANS[normKey] && cachedMap[pKey] && typeof cachedMap[pKey] === 'object') {
-        PERIOD_PLANS[normKey] = Object.assign({}, PERIOD_PLANS[normKey], cachedMap[pKey]);
-      }
-    });
-  }
-
-  const savedTab = loadStorage(STORAGE_KEYS.TAB, 'cuzdan');
-  const rawSavedPeriod = loadStorage(STORAGE_KEYS.PERIOD, getDefaultPeriodByDate());
-  const normalizedSavedPeriod = normalizePeriodKey(rawSavedPeriod);
-  const isPeriodLocked = loadStorage(STORAGE_KEYS.USER_PERIOD_LOCKED, '0') === '1';
-  const initialPeriod = PERIOD_PLANS[normalizedSavedPeriod] ? normalizedSavedPeriod : getDefaultPeriodByDate();
-
-  const state = {
-    apiUrl: loadStorage(STORAGE_KEYS.URL, ''),
-    apiSecret: loadStorage(STORAGE_KEYS.SECRET, ''),
-    activeTab: ['cuzdan', 'defter', 'plan'].includes(savedTab) ? savedTab : 'cuzdan',
-    selectedPeriod: initialPeriod,
-    activeWeekCode: initialPeriod === getDefaultPeriodByDate() ? getActiveWeekFromDate().id : 'W1',
-    categories: DEMO_CATEGORIES.slice(),
-    manualCash: 1000.00,
-    searchQuery: '',
-    defterCategoryFilter: 'ALL',
-    transactions: DEMO_TRANSACTIONS.slice(),
-    lastAddedTx: null,
-    selectedAddCategory: DEMO_CATEGORIES[0].name,
-    expandedCategoryName: null,
-    editingTxId: null,
-    selectedEditCategory: null,
-    confirmDeleteTxId: null,
-    isSubmitting: false,
-    userPickedPeriod: isPeriodLocked,
-    loadingPeriodKey: null,
-    loadedPeriods: {},
-    isLive: false,
-    syncStatus: 'Örnek Mod'
+  return {
+    plan,
+    meta,
+    activeWeekObj,
+    totalSpent,
+    activeSpent,
+    periodCeiling,
+    activeLimit,
+    activeRemaining,
+    totalRemaining,
+    elapsedDays,
+    totalDays,
+    paceRatio,
+    spendRatio,
+    paceDelta,
+    dailyAllowance,
+    categoryBreakdowns
   };
+}
 
-  function formatTL(val, withDecimals) {
-    const num = Number(val) || 0;
-    return num.toLocaleString('tr-TR', {
-      minimumFractionDigits: withDecimals ? 2 : 0,
-      maximumFractionDigits: withDecimals ? 2 : 0
-    }) + ' TL';
-  }
+function loadPersistedState() {
+  try {
+    const url = localStorage.getItem(STORAGE_KEYS.URL) || '';
+    const secret = localStorage.getItem(STORAGE_KEYS.SECRET) || '';
+    const savedPeriod = localStorage.getItem(STORAGE_KEYS.PERIOD) || '';
+    const rawCache = localStorage.getItem(STORAGE_KEYS.CACHE);
 
-  function resolveStyle(catName, idx) {
-    const lower = String(catName || '').toLowerCase();
-    for (let i = 0; i < VISUAL_PRESETS.length; i++) {
-      if (VISUAL_PRESETS[i].keywords.some((kw) => lower.includes(kw))) {
-        return VISUAL_PRESETS[i];
+    state.apiUrl = url.trim();
+    state.apiSecret = secret.trim();
+
+    if (rawCache) {
+      const parsed = JSON.parse(rawCache);
+      if (parsed && typeof parsed === 'object') {
+        if (typeof parsed.manualCash === 'number') state.manualCash = parsed.manualCash;
+        if (Array.isArray(parsed.categories) && parsed.categories.length > 0) state.categories = parsed.categories;
+        if (parsed.periodPlans && typeof parsed.periodPlans === 'object') {
+          state.periodPlans = { ...DEFAULT_PERIOD_PLANS, ...parsed.periodPlans };
+        }
+        if (Array.isArray(parsed.transactions)) state.transactions = parsed.transactions;
       }
     }
-    return {
-      emoji: '💳',
-      colorHex: FALLBACK_COLORS[idx % FALLBACK_COLORS.length]
-    };
-  }
 
-  function hydrateCategories(rawList) {
-    if (!Array.isArray(rawList) || rawList.length === 0) return DEMO_CATEGORIES.slice();
-    return rawList.map((item, idx) => {
-      const fullName = String(item.name || '').trim();
-      const style = resolveStyle(fullName, idx);
-      const ceiling = Number(item.ceiling) || 0;
-      const weeklyLimit = Number(item.weeklyLimit) || Math.round(ceiling / 4);
-      const shortName = fullName.length <= 24 ? fullName : fullName.split(',')[0].slice(0, 24);
-      return {
-        id: item.id || ('cat-' + idx),
-        name: fullName,
-        shortName: shortName,
-        emoji: style.emoji,
-        colorHex: style.colorHex,
-        ceiling: ceiling,
-        weeklyLimit: weeklyLimit
-      };
-    });
-  }
-
-  function getCategoryMeta(catName) {
-    const lower = String(catName || '').trim().toLowerCase();
-    const found = state.categories.find((c) => c.name.toLowerCase() === lower);
-    if (found) return found;
-    return {
-      id: 'fallback',
-      name: catName || 'Diğer',
-      shortName: catName || 'Diğer',
-      emoji: '💳',
-      colorHex: '#64748B',
-      ceiling: 0,
-      weeklyLimit: 0
-    };
-  }
-
-  function showToast(msg, allowUndo) {
-    const box = document.getElementById('toast-box');
-    const txt = document.getElementById('toast-text');
-    const undoBtn = document.getElementById('toast-undo-btn');
-    if (!box || !txt) return;
-
-    txt.textContent = msg;
-    if (undoBtn) {
-      if (allowUndo && state.lastAddedTx && state.lastAddedTx.id) {
-        undoBtn.classList.remove('hidden');
-      } else {
-        undoBtn.classList.add('hidden');
-      }
+    if (savedPeriod && PERIOD_META[savedPeriod]) {
+      state.selectedPeriod = savedPeriod;
+    } else {
+      state.selectedPeriod = INITIAL_CALENDAR_PERIOD;
     }
-    box.classList.remove('hidden');
-    clearTimeout(window.__abToastTimer);
-    window.__abToastTimer = setTimeout(() => {
-      box.classList.add('hidden');
-    }, allowUndo ? 4500 : 2800);
+  } catch (_) {
+    state.selectedPeriod = INITIAL_CALENDAR_PERIOD;
+  }
+}
+
+function persistCurrentStateToCache() {
+  try {
+    localStorage.setItem(
+      STORAGE_KEYS.CACHE,
+      JSON.stringify({
+        manualCash: state.manualCash,
+        categories: state.categories,
+        periodPlans: state.periodPlans,
+        transactions: state.transactions
+      })
+    );
+    localStorage.setItem(STORAGE_KEYS.PERIOD, state.selectedPeriod);
+  } catch (_) {}
+}
+
+function saveConnectionCredentials(url, secret) {
+  const cleanUrl = String(url || '').trim();
+  const cleanSecret = String(secret || '').trim();
+  state.apiUrl = cleanUrl;
+  state.apiSecret = cleanSecret;
+  try {
+    if (cleanUrl) localStorage.setItem(STORAGE_KEYS.URL, cleanUrl);
+    else localStorage.removeItem(STORAGE_KEYS.URL);
+
+    if (cleanSecret) localStorage.setItem(STORAGE_KEYS.SECRET, cleanSecret);
+    else localStorage.removeItem(STORAGE_KEYS.SECRET);
+  } catch (_) {}
+}
+
+function clearConnectionCredentials() {
+  state.apiUrl = '';
+  state.apiSecret = '';
+  try {
+    localStorage.removeItem(STORAGE_KEYS.URL);
+    localStorage.removeItem(STORAGE_KEYS.SECRET);
+    localStorage.removeItem(STORAGE_KEYS.CACHE);
+  } catch (_) {}
+}
+
+async function callBackendApi(action, extraPayload = {}) {
+  if (!state.apiUrl) {
+    throw new Error('Önce ayarlar (⚙️) menüsünden Google Apps Script Web App URL girin.');
+  }
+  if (!state.apiSecret) {
+    throw new Error('Güvenlik anahtarı (WEBHOOK_SECRET) zorunludur.');
   }
 
-  async function api(action, veri) {
-    if (!state.apiUrl || !state.apiSecret) {
-      throw new Error('Bağlantı URL ve güvenlik anahtarı zorunludur.');
-    }
-
-    const payload = Object.assign({}, veri || {}, {
+  const response = await fetch(state.apiUrl, {
+    method: 'POST',
+    cache: 'no-store',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({
       sifre: state.apiSecret,
-      action: action
-    });
+      action,
+      ...extraPayload
+    })
+  });
 
-    const response = await fetch(state.apiUrl, {
-      method: 'POST',
-      cache: 'no-store',
-      headers: {
-        'Content-Type': 'text/plain;charset=utf-8'
-      },
-      body: JSON.stringify(payload),
-      redirect: 'follow'
-    });
-
-    const json = await response.json();
-    if (!json || !json.ok) {
-      throw new Error((json && json.error) || 'İşlem sunucu tarafından reddedildi.');
-    }
-    return json.data;
+  const rawText = await response.text();
+  let json;
+  try {
+    json = JSON.parse(rawText);
+  } catch (_) {
+    throw new Error('Sunucudan geçersiz JSON yanıtı alındı.');
   }
 
-  function applySnapshot(data) {
-    if (!data || typeof data !== 'object') return;
-    const incomingActive = normalizePeriodKey(data.activePeriod);
-    if (incomingActive && PERIOD_PLANS[incomingActive] && !state.userPickedPeriod) {
-      state.selectedPeriod = incomingActive;
-      saveStorage(STORAGE_KEYS.PERIOD, state.selectedPeriod);
-      const currentCalendarPeriod = getDefaultPeriodByDate();
-      state.activeWeekCode = (incomingActive === currentCalendarPeriod)
-        ? getActiveWeekFromDate().id
-        : 'W1';
+  if (!json || json.ok !== true) {
+    throw new Error((json && json.error) || 'Sunucu işlemi başarısız oldu.');
+  }
+
+  return json.data;
+}
+
+async function syncSnapshot(options = {}) {
+  const silent = Boolean(options.silent);
+  const resetToCalendar = Boolean(options.resetToCalendar);
+
+  if (!state.apiUrl || !state.apiSecret) {
+    state.lastSyncStatus = 'error';
+    state.lastErrorMessage = 'Bağlantı veya güvenlik anahtarı eksik';
+    renderApp();
+    return false;
+  }
+
+  state.isSyncing = true;
+  state.lastErrorMessage = '';
+  renderHeaderOnly();
+
+  try {
+    const data = await callBackendApi('snapshot', {
+      period: resetToCalendar ? INITIAL_CALENDAR_PERIOD : state.selectedPeriod
+    });
+
+    if (typeof data.manualCash === 'number') {
+      state.manualCash = data.manualCash;
     }
     if (Array.isArray(data.categories) && data.categories.length > 0) {
-      state.categories = hydrateCategories(data.categories);
-      if (!state.categories.some((c) => c.name === state.selectedAddCategory)) {
-        state.selectedAddCategory = state.categories[0].name;
-      }
-    }
-    if (data.manualCash !== undefined && !isNaN(Number(data.manualCash))) {
-      state.manualCash = Number(data.manualCash);
+      state.categories = data.categories;
     }
     if (data.periodPlans && typeof data.periodPlans === 'object') {
-      Object.keys(data.periodPlans).forEach((pKey) => {
-        const normKey = normalizePeriodKey(pKey);
-        if (!normKey || !PERIOD_PLANS[normKey]) return;
-        const incoming = data.periodPlans[pKey];
-        if (!incoming || typeof incoming !== 'object') return;
-
-        const merged = Object.assign({}, PERIOD_PLANS[normKey], incoming);
-        if (Array.isArray(incoming.incomeItems) && incoming.incomeItems.length > 0) {
-          merged.incomeItems = incoming.incomeItems;
-        }
-        if (Array.isArray(incoming.expenseItems) && incoming.expenseItems.length > 0) {
-          merged.expenseItems = incoming.expenseItems;
-          if (!incoming.fixedExpenses) {
-            const nonFlexSum = incoming.expenseItems
-              .filter((it) => String(it.name || '').toLowerCase().indexOf('esnek') === -1)
-              .reduce((s, it) => s + (Number(it.amount) || 0), 0);
-            if (nonFlexSum > 0) merged.fixedExpenses = Math.round(nonFlexSum * 100) / 100;
-          }
-        }
-        if (merged.income > 0 && merged.totalExpense > 0) {
-          merged.totalExpenseShare = ((merged.totalExpense / merged.income) * 100).toFixed(1).replace('.', ',') + '%';
-          if (merged.netDiff !== undefined) {
-            merged.netDiffShare = ((merged.netDiff / merged.income) * 100).toFixed(1).replace('.', ',') + '%';
-          }
-        }
-        PERIOD_PLANS[normKey] = merged;
-        state.loadedPeriods[normKey] = true;
-        saveCachedPeriodPlan(normKey, merged);
-      });
+      state.periodPlans = { ...DEFAULT_PERIOD_PLANS, ...data.periodPlans };
     }
     if (Array.isArray(data.transactions)) {
-      state.transactions = data.transactions.map((tx) => ({
-        id: String(tx.id || ''),
-        period: normalizePeriodKey(tx.period) || state.selectedPeriod,
-        week: ['W1', 'W2', 'W3', 'W4'].includes(tx.week) ? tx.week : 'W1',
-        dateText: String(tx.dateText || ''),
-        merchant: String(tx.merchant || ''),
-        category: String(tx.category || ''),
-        amount: Number(tx.amount) || 0,
-        source: String(tx.source || '')
-      }));
+      state.transactions = data.transactions;
     }
-  }
 
-  function hydrateFromCacheOnBoot() {
-    if (!state.apiUrl || !state.apiSecret) return false;
-    const cached = loadSnapshotCache();
-    if (!cached || !cached.data) return false;
+    const serverActive = data.calendarPeriod || data.activePeriod || INITIAL_CALENDAR_PERIOD;
+    if (resetToCalendar || !PERIOD_META[state.selectedPeriod]) {
+      state.selectedPeriod = PERIOD_META[serverActive] ? serverActive : INITIAL_CALENDAR_PERIOD;
+    }
 
-    applySnapshot(cached.data);
-    const t = new Date(cached.savedAt).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-    state.isLive = true;
-    state.syncStatus = 'Önbellek · ' + t;
+    state.lastSyncStatus = 'live';
+    state.lastErrorMessage = '';
+    persistCurrentStateToCache();
+    renderApp();
+
+    if (!silent) {
+      showToast(`Güncel veri alındı (${state.transactions.length} işlem · ${state.selectedPeriod})`);
+    }
     return true;
-  }
-
-  function persistCurrentStateToCache() {
-    if (!state.apiUrl || !state.apiSecret) return;
-    const periodPlansCopy = {};
-    Object.keys(PERIOD_PLANS).forEach((k) => {
-      periodPlansCopy[k] = PERIOD_PLANS[k];
-    });
-    saveSnapshotCache({
-      activePeriod: state.selectedPeriod,
-      categories: state.categories.map((c) => ({
-        id: c.id,
-        name: c.name,
-        ceiling: c.ceiling,
-        weeklyLimit: c.weeklyLimit
-      })),
-      manualCash: state.manualCash,
-      periodPlans: periodPlansCopy,
-      transactions: state.transactions
-    });
-  }
-
-  async function syncSnapshot(silent, resetToCurrentPeriod) {
-    if (!state.apiUrl || !state.apiSecret) {
-      state.isLive = false;
-      state.syncStatus = 'Örnek Mod';
-      renderApp();
-      if (!silent) openModal('settings-modal');
-      return;
-    }
-
-    // Kullanıcı "Güncelle / Canlı" butonuna bastıysa kilidi kaldırıp aktif döneme (Ara 2026) döner
-    if (resetToCurrentPeriod) {
-      state.userPickedPeriod = false;
-      removeStorage(STORAGE_KEYS.USER_PERIOD_LOCKED);
-      const currentCal = getDefaultPeriodByDate();
-      state.selectedPeriod = currentCal;
-      state.activeWeekCode = getActiveWeekFromDate().id;
-      saveStorage(STORAGE_KEYS.PERIOD, currentCal);
-    }
-
-    const hadCache = Boolean(loadSnapshotCache());
-    if (!hadCache || !silent) {
-      state.syncStatus = hadCache ? 'Güncelleniyor...' : 'Bağlanıyor...';
-      if (!hadCache) state.isLive = false;
-      renderApp();
-    }
-
-    try {
-      const reqPayload = resetToCurrentPeriod
-        ? { _ts: Date.now() }
-        : { selectedPeriod: state.selectedPeriod, _ts: Date.now() };
-      const data = await api('snapshot', reqPayload);
-      applySnapshot(data);
-      persistCurrentStateToCache();
-      const t = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-      state.isLive = true;
-      state.syncStatus = 'Canlı · ' + t;
-      renderApp();
-      if (!silent) showToast('Güncel veri alındı (' + state.transactions.length + ' işlem · ' + state.selectedPeriod + ')', false);
-    } catch (err) {
-      if (!hadCache) {
-        state.isLive = false;
-        state.syncStatus = 'Hata · ⚙';
-      } else {
-        state.syncStatus = 'Önbellek (Çevrimdışı)';
-      }
-      renderApp();
-      if (!silent) showToast('Bağlantı hatası: ' + err.message, false);
-    }
-  }
-
-  async function fetchPeriodPlanIfNeeded(periodKey) {
-    const normKey = normalizePeriodKey(periodKey);
-    if (!normKey || !PERIOD_PLANS[normKey]) return;
-    if (!state.apiUrl || !state.apiSecret) return;
-    if (state.loadedPeriods[normKey]) return;
-
-    const cachedPlans = loadCachedPeriodPlans();
-    if (cachedPlans[normKey]) {
-      PERIOD_PLANS[normKey] = Object.assign({}, PERIOD_PLANS[normKey], cachedPlans[normKey]);
-      state.loadedPeriods[normKey] = true;
-      renderApp();
-      return;
-    }
-
-    state.loadingPeriodKey = normKey;
+  } catch (err) {
+    state.lastSyncStatus = 'error';
+    state.lastErrorMessage = err.message || 'Bağlantı hatası';
     renderApp();
-
-    try {
-      const data = await api('get_period_plan', { period: normKey });
-      if (data && typeof data === 'object') {
-        const planPayload = data.periodPlans && data.periodPlans[normKey]
-          ? data.periodPlans[normKey]
-          : (data.plan || data);
-        if (planPayload && typeof planPayload === 'object') {
-          const merged = Object.assign({}, PERIOD_PLANS[normKey], planPayload);
-          if (merged.income > 0 && merged.totalExpense > 0) {
-            merged.totalExpenseShare = ((merged.totalExpense / merged.income) * 100).toFixed(1).replace('.', ',') + '%';
-            if (merged.netDiff !== undefined) {
-              merged.netDiffShare = ((merged.netDiff / merged.income) * 100).toFixed(1).replace('.', ',') + '%';
-            }
-          }
-          PERIOD_PLANS[normKey] = merged;
-          saveCachedPeriodPlan(normKey, merged);
-        }
-      }
-      state.loadedPeriods[normKey] = true;
-    } catch (_) {
-    } finally {
-      if (state.loadingPeriodKey === normKey) {
-        state.loadingPeriodKey = null;
-      }
-      renderApp();
+    if (!silent) {
+      showToast(state.lastErrorMessage);
     }
+    return false;
+  } finally {
+    state.isSyncing = false;
+    renderHeaderOnly();
+  }
+}
+
+function showToast(message, undoTx = null) {
+  if (state.toast.timerId) {
+    clearTimeout(state.toast.timerId);
+    state.toast.timerId = null;
+  }
+  state.toast.message = message;
+  state.toast.undoTx = undoTx;
+  renderToast();
+
+  state.toast.timerId = setTimeout(() => {
+    state.toast.message = '';
+    state.toast.undoTx = null;
+    state.toast.timerId = null;
+    renderToast();
+  }, undoTx ? 6000 : 3200);
+}
+
+function renderToast() {
+  const box = document.getElementById('toast-box');
+  const textEl = document.getElementById('toast-text');
+  const undoBtn = document.getElementById('toast-undo-btn');
+  if (!box || !textEl || !undoBtn) return;
+
+  if (!state.toast.message) {
+    box.classList.add('hidden');
+    return;
   }
 
-  function computePaceMetrics(weekCode, spentAmount, totalLimit) {
-    const now = new Date();
-    const today = now.getDate();
-    const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  textEl.textContent = state.toast.message;
+  if (state.toast.undoTx) undoBtn.classList.remove('hidden');
+  else undoBtn.classList.add('hidden');
+  box.classList.remove('hidden');
+}
 
-    let totalDays = 7;
-    let elapsedDays = 4;
+function renderHeaderHtml() {
+  const dotClass = state.lastSyncStatus === 'live' ? 'status-dot live' : 'status-dot';
+  const statusLabel = state.isSyncing
+    ? 'Senkron...'
+    : state.lastSyncStatus === 'live'
+      ? 'Canlı'
+      : 'Önbellek';
 
-    if (weekCode === 'W1') {
-      totalDays = 7;
-      elapsedDays = (today >= 5 && today <= 11) ? (today - 4) : 7;
-    } else if (weekCode === 'W2') {
-      totalDays = 7;
-      elapsedDays = (today >= 12 && today <= 18) ? (today - 11) : 7;
-    } else if (weekCode === 'W3') {
-      totalDays = 7;
-      elapsedDays = (today >= 19 && today <= 25) ? (today - 18) : 7;
-    } else {
-      totalDays = (daysInMonth - 25) + 4;
-      if (today >= 26) elapsedDays = today - 25;
-      else if (today <= 4) elapsedDays = (daysInMonth - 25) + today;
-      else elapsedDays = totalDays;
-    }
+  const periodOptions = PERIOD_SEQUENCE.map((pKey) => {
+    const selected = pKey === state.selectedPeriod ? 'selected' : '';
+    return `<option value="${escapeHtml(pKey)}" ${selected}>${escapeHtml(pKey)}</option>`;
+  }).join('');
 
-    elapsedDays = Math.max(1, Math.min(totalDays, elapsedDays));
-    const remainingDays = Math.max(1, totalDays - elapsedDays + 1);
-    const remainingBudget = totalLimit - spentAmount;
-    const todayAllowance = Math.max(0, remainingBudget / remainingDays);
-    const expectedPct = Math.round((elapsedDays / totalDays) * 100);
-    const actualPct = totalLimit > 0 ? Math.round((spentAmount / totalLimit) * 100) : 0;
-    const diffPct = actualPct - expectedPct;
+  return `
+    <header class="top-header">
+      <div class="header-left">
+        <h1 class="app-title">Aile Bütçesi</h1>
+        <button type="button" data-action="sync-now" class="status-pill" title="Sunucudan canlı veriyi yenile">
+          <span class="${dotClass}"></span>
+          <span>${statusLabel}</span>
+        </button>
+      </div>
+      <div class="header-right">
+        <div class="period-select-wrap">
+          <select id="period-select" data-action="change-period" aria-label="Bütçe Dönemi" class="period-select">
+            ${periodOptions}
+          </select>
+          <span class="period-caret">▼</span>
+        </div>
+        <button type="button" data-action="open-settings" class="gear-btn" aria-label="Bağlantı Ayarları">⚙️</button>
+      </div>
+    </header>
+  `;
+}
 
-    return { elapsedDays, totalDays, remainingDays, remainingBudget, todayAllowance, expectedPct, actualPct, diffPct };
+function renderHeaderOnly() {
+  const existing = document.querySelector('.top-header');
+  if (!existing) return;
+  const wrapper = document.createElement('div');
+  wrapper.innerHTML = renderHeaderHtml();
+  if (wrapper.firstElementChild) {
+    existing.replaceWith(wrapper.firstElementChild);
+  }
+}
+
+function renderCuzdanTab(summary) {
+  const {
+    plan,
+    activeWeekObj,
+    activeSpent,
+    activeLimit,
+    activeRemaining,
+    elapsedDays,
+    totalDays,
+    paceRatio,
+    spendRatio,
+    paceDelta,
+    dailyAllowance,
+    categoryBreakdowns
+  } = summary;
+
+  const pacePct = Math.min(100, Math.round(spendRatio * 100));
+  const markerLeft = Math.min(98, Math.max(2, Math.round(paceRatio * 100)));
+  const isOverPace = paceDelta > 0;
+  const paceTagText = isOverPace
+    ? `+${formatWholeTr(paceDelta)} Hızlı`
+    : paceDelta < -50
+      ? `${formatWholeTr(Math.abs(paceDelta))} Geride`
+      : 'Dengede';
+
+  const paceFillClass = spendRatio > paceRatio + 0.12
+    ? 'pace-fill over'
+    : spendRatio > paceRatio
+      ? 'pace-fill warn'
+      : 'pace-fill';
+
+  const weekPillsHtml = WEEKS.map((w) => {
+    const cls = w.id === state.selectedWeek ? 'week-pill active' : 'week-pill';
+    return `<button type="button" data-action="select-week" data-week="${w.id}" class="${cls}">${w.label}</button>`;
+  }).join('');
+
+  const totalCatSpentForBar = categoryBreakdowns.reduce((s, c) => s + Math.max(0, c.spent), 0);
+  const stackedSegmentsHtml = totalCatSpentForBar > 0
+    ? categoryBreakdowns
+        .filter((c) => c.spent > 0)
+        .map((c) => {
+          const widthPct = Math.max(2, (c.spent / totalCatSpentForBar) * 100);
+          return `<div class="stacked-seg" style="width:${widthPct.toFixed(1)}%;background:${c.color};"></div>`;
+        })
+        .join('')
+    : '';
+
+  const catCardsHtml = categoryBreakdowns.map((cat) => {
+    const isOver = cat.remaining < 0;
+    const remClass = isOver ? 'cat-mid-val num text-rose' : 'cat-mid-val num';
+    const lastLine = cat.lastTx
+      ? `Son: ${escapeHtml(cat.lastTx.merchant)} (-${formatWholeTr(cat.lastTx.amount)})`
+      : `${activeWeekObj.label} işlem yok`;
+
+    return `
+      <article class="spendee-card">
+        <div class="cat-card-top">
+          <div class="cat-card-left">
+            <div class="cat-badge" style="background:${cat.color};">${cat.icon}</div>
+            <div class="min-w-0">
+              <h3 class="cat-name truncate">${escapeHtml(cat.name)}</h3>
+              <p class="cat-sub truncate">${lastLine}</p>
+            </div>
+          </div>
+          <span class="cat-limit num">${formatWholeTr(cat.limit)}</span>
+        </div>
+
+        <div class="cat-card-mid">
+          <div>
+            <span class="cat-mid-label">${activeWeekObj.label} Kalan</span>
+            <p class="${remClass}">${formatWholeTr(cat.remaining)}</p>
+          </div>
+          <div class="metric-right">
+            <span class="cat-mid-label">Harcanan (%${cat.pct})</span>
+            <p class="cat-mid-val num text-rose">${formatWholeTr(cat.spent)}</p>
+          </div>
+        </div>
+
+        <div class="progress-track">
+          <div class="progress-fill" style="width:${cat.pct}%;background:${isOver ? '#E11D48' : cat.color};"></div>
+        </div>
+      </article>
+    `;
+  }).join('');
+
+  return `
+    <section class="animate-tab">
+      ${renderHeaderHtml()}
+
+      <div class="hero-card">
+        <div class="hero-top-row">
+          <span class="hero-kicker">${escapeHtml(plan.fullRangeText)}</span>
+          <span class="hero-badge">${activeWeekObj.label} (${activeWeekObj.rangeText})</span>
+        </div>
+
+        <div class="hero-main-row">
+          <div>
+            <span class="hero-sublabel">${activeWeekObj.label} Kalan Esnek Bütçe</span>
+            <div class="hero-amount num ${activeRemaining < 0 ? 'text-rose-light' : ''}">${formatCurrencyTr(activeRemaining)}</div>
+          </div>
+          <div class="today-pill-box">
+            <span class="today-pill-label">Günlük İzin</span>
+            <span class="today-pill-val num ${activeRemaining < 0 ? 'warn' : ''}">${formatWholeTr(dailyAllowance)}</span>
+          </div>
+        </div>
+
+        <div class="pace-strip">
+          <div class="pace-strip-top">
+            <span class="pace-strip-title">Harcama Hızı (${elapsedDays}/${totalDays}. gün)</span>
+            <span class="pace-strip-tag ${isOverPace ? 'over' : ''}">${paceTagText} (%${pacePct})</span>
+          </div>
+          <div class="pace-track">
+            <div class="${paceFillClass}" style="width:${pacePct}%;"></div>
+            <div class="pace-marker" style="left:${markerLeft}%;"></div>
+          </div>
+        </div>
+
+        <div class="week-pills">
+          ${weekPillsHtml}
+        </div>
+
+        <div class="stacked-bar">
+          ${stackedSegmentsHtml}
+        </div>
+
+        <div class="hero-metrics">
+          <div>
+            <span class="metric-label">${activeWeekObj.label} Tavan</span>
+            <span class="metric-value num">${formatCurrencyTr(activeLimit)}</span>
+          </div>
+          <div class="metric-right">
+            <span class="metric-label metric-label-rose">${activeWeekObj.label} Harcanan</span>
+            <span class="metric-value num text-rose-light">${formatCurrencyTr(activeSpent)}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <h2 class="section-kicker">KATEGORİ DAĞILIMI (${escapeHtml(activeWeekObj.label.toUpperCase())})</h2>
+        <span class="section-meta num">Tavan: ${formatWholeTr(activeLimit)}</span>
+      </div>
+
+      <div class="card-stack">
+        ${catCardsHtml}
+      </div>
+    </section>
+  `;
+}
+
+function renderDefterTab(summary) {
+  const { periodCeiling, totalSpent, totalRemaining } = summary;
+  const filtered = getFilteredTransactions();
+
+  const rowsHtml = filtered.length > 0
+    ? filtered.map((tx) => `
+        <button type="button" data-action="open-edit-modal" data-tx-id="${escapeHtml(tx.id)}" class="tx-row">
+          <div class="min-w-0">
+            <p class="tx-merchant truncate">${escapeHtml(tx.merchant)}</p>
+            <p class="tx-cat truncate">${escapeHtml(tx.category)}</p>
+            <p class="tx-meta">${escapeHtml(tx.dateText || '')} · ${escapeHtml(tx.week || '')} · ${escapeHtml(tx.source || 'Kayıt')}</p>
+          </div>
+          <div class="tx-right">
+            <p class="tx-amount num">-${formatCurrencyTr(tx.amount)}</p>
+            <span class="tx-edit-hint">Düzenle</span>
+          </div>
+        </button>
+      `).join('')
+    : `<div style="padding:24px 8px;text-align:center;color:#64748B;font-size:12px;">Bu dönemde eşleşen harcama kaydı bulunamadı.</div>`;
+
+  return `
+    <section class="animate-tab">
+      ${renderHeaderHtml()}
+
+      <div class="defter-header">
+        <div>
+          <h2 class="page-title">Günlük Defter</h2>
+          <p class="page-sub">${escapeHtml(state.selectedPeriod)} dönemi canlı harcama hareketleri</p>
+        </div>
+        <span class="count-pill num">${filtered.length} kayıt</span>
+      </div>
+
+      <div class="summary-box">
+        <div class="summary-head">
+          <h3 class="summary-head-title">DÖNEM ÖZETİ</h3>
+          <span class="summary-period-badge">${escapeHtml(state.selectedPeriod)}</span>
+        </div>
+
+        <div class="summary-row">
+          <span class="cat-mid-label">Dönem Esnek Tavanı</span>
+          <span class="cat-name num">${formatCurrencyTr(periodCeiling)}</span>
+        </div>
+
+        <div class="summary-row">
+          <span class="cat-mid-label">Dönem Toplam Harcanan</span>
+          <span class="cat-name num text-rose">-${formatCurrencyTr(totalSpent)}</span>
+        </div>
+
+        <div class="summary-row">
+          <span class="cat-name">Anlık Kalan Esnek Bakiye</span>
+          <span class="instant-rem-val num ${totalRemaining < 0 ? 'text-rose' : ''}">${formatCurrencyTr(totalRemaining)}</span>
+        </div>
+      </div>
+
+      <input
+        id="defter-search-input"
+        type="search"
+        value="${escapeHtml(state.searchQuery)}"
+        placeholder="İş yeri, kategori veya tarih ara..."
+        class="search-input"
+      />
+
+      <div class="tx-list-card">
+        ${rowsHtml}
+      </div>
+    </section>
+  `;
+}
+
+function renderPlanTab(summary) {
+  const { plan, totalSpent } = summary;
+  const remainingFlex = plan.flexCeiling - totalSpent;
+  const flexPct = plan.flexCeiling > 0
+    ? Math.min(100, Math.round((totalSpent / plan.flexCeiling) * 100))
+    : 0;
+
+  const incHtml = plan.incomeItems.map((item) => `
+    <div class="plan-item-row">
+      <div class="min-w-0">
+        <p class="tx-merchant truncate">${escapeHtml(item.name)}</p>
+        <p class="tx-meta truncate">${escapeHtml(item.detail || '')}${item.share ? ` · %${escapeHtml(item.share.replace('%', ''))}` : ''}</p>
+      </div>
+      <span class="cat-limit num">${formatCurrencyTr(item.amount)}</span>
+    </div>
+  `).join('');
+
+  const expHtml = plan.expenseItems.map((item) => `
+    <div class="plan-item-row">
+      <div class="min-w-0">
+        <p class="tx-merchant truncate">${escapeHtml(item.name)}</p>
+        <p class="tx-meta truncate">${escapeHtml(item.detail || '')}${item.share ? ` · %${escapeHtml(item.share.replace('%', ''))}` : ''}</p>
+      </div>
+      <span class="tx-amount num">${formatCurrencyTr(item.amount)}</span>
+    </div>
+  `).join('');
+
+  return `
+    <section class="animate-tab">
+      ${renderHeaderHtml()}
+
+      <div class="defter-header">
+        <div>
+          <h2 class="page-title">Aylık Hedef Kağıdı</h2>
+          <p class="page-sub">${escapeHtml(state.selectedPeriod)} · ${escapeHtml(plan.fullRangeText)}</p>
+        </div>
+        <span class="count-pill">${escapeHtml(state.selectedPeriod)}</span>
+      </div>
+
+      <div class="emerald-tint-card">
+        <span class="hero-kicker" style="color:#047857;">DÖNEM PLAN ÖZETİ</span>
+        <p class="tx-meta" style="margin-top:4px;">${escapeHtml(plan.stageNote)}</p>
+
+        <div class="goal-banner">
+          <div class="goal-banner-top">
+            <span class="cat-name">Esnek Harcama Kullanımı</span>
+            <span class="cat-limit num">%${flexPct}</span>
+          </div>
+          <div class="progress-track" style="margin-top:6px;">
+            <div class="progress-fill" style="width:${flexPct}%;background:${remainingFlex < 0 ? '#E11D48' : '#059669'};"></div>
+          </div>
+          <div class="goal-banner-foot num">
+            <span>Harcanan: ${formatWholeTr(totalSpent)}</span>
+            <span>Kalan: ${formatWholeTr(remainingFlex)}</span>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="spendee-card" style="padding:10px;border-radius:16px;">
+            <span class="cat-mid-label">Aylık Toplam Gelir</span>
+            <p class="cat-mid-val num text-emerald">${formatWholeTr(plan.income)}</p>
+          </div>
+          <div class="spendee-card" style="padding:10px;border-radius:16px;">
+            <span class="cat-mid-label">Sabit &amp; Kredi/Taksit</span>
+            <p class="cat-mid-val num">${formatWholeTr(plan.fixedExpenses)}</p>
+          </div>
+          <div class="spendee-card" style="padding:10px;border-radius:16px;">
+            <span class="cat-mid-label">Esnek Tavan</span>
+            <p class="cat-mid-val num">${formatWholeTr(plan.flexCeiling)}</p>
+          </div>
+          <div class="spendee-card" style="padding:10px;border-radius:16px;">
+            <span class="cat-mid-label">Tahmini Kapanış Borcu</span>
+            <p class="cat-mid-val num">${formatWholeTr(plan.closingDebt)}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="plan-sheet-card">
+        <div class="plan-sheet-head">
+          <h3 class="section-kicker">GELİR KALEMLERİ</h3>
+        </div>
+        <div class="plan-rows-pad">
+          ${incHtml}
+        </div>
+        <div class="plan-total-income">
+          <span class="cat-name">Toplam Gelir</span>
+          <span class="cat-limit num">${formatCurrencyTr(plan.income)}</span>
+        </div>
+
+        <div class="plan-sheet-head">
+          <h3 class="section-kicker">GİDER &amp; BÜTÇE KALEMLERİ</h3>
+        </div>
+        <div class="plan-rows-pad">
+          ${expHtml}
+        </div>
+        <div class="plan-total-expense">
+          <span class="cat-name">Toplam Gider</span>
+          <span class="tx-amount num">${formatCurrencyTr(plan.totalExpense)}</span>
+        </div>
+        <div class="plan-net-diff">
+          <span class="cat-name" style="color:#FFFFFF;">Net Fark (Gelir - Gider)</span>
+          <span class="cat-name num" style="color:#6EE7B7;">${formatCurrencyTr(plan.netDiff)}</span>
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+function renderNavActiveState() {
+  ['cuzdan', 'defter', 'plan'].forEach((tab) => {
+    const btn = document.getElementById(`nav-${tab}`);
+    if (!btn) return;
+    if (state.activeTab === tab) btn.classList.add('active');
+    else btn.classList.remove('active');
+  });
+}
+
+function renderApp() {
+  const mainEl = document.getElementById('main-content');
+  if (!mainEl) return;
+
+  const summary = getBudgetSummary();
+  if (state.activeTab === 'defter') {
+    mainEl.innerHTML = renderDefterTab(summary);
+  } else if (state.activeTab === 'plan') {
+    mainEl.innerHTML = renderPlanTab(summary);
+  } else {
+    mainEl.innerHTML = renderCuzdanTab(summary);
   }
 
-  function buildSmartStatusBanner(weekInfo, pace, periodKey) {
-    const currentCalPeriod = getDefaultPeriodByDate();
-    const currentCalWeek = getActiveWeekFromDate().id;
-    const isCurrentWeek = periodKey === currentCalPeriod && weekInfo.id === currentCalWeek;
-    const weekNum = weekInfo.id.replace('W', '');
+  renderNavActiveState();
+  renderToast();
+}
 
-    if (!isCurrentWeek) {
-      if (pace.actualPct > 100) {
-        return {
-          icon: '⚠️',
-          text: weekNum + '. Hafta tamamlandı · Tavan %' + (pace.actualPct - 100) + ' aşıldı',
-          tone: 'danger'
-        };
-      }
-      return {
-        icon: '✅',
-        text: weekNum + '. Hafta özeti · Bütçenin %' + pace.actualPct + "'i kullanıldı (" + formatTL(pace.remainingBudget, false) + ' arttı)',
-        tone: 'good'
-      };
-    }
+function openSettingsModal() {
+  const urlInput = document.getElementById('settings-url');
+  const secretInput = document.getElementById('settings-secret');
+  if (urlInput) urlInput.value = state.apiUrl;
+  if (secretInput) secretInput.value = state.apiSecret;
+  document.getElementById('settings-modal')?.classList.remove('hidden');
+}
 
-    const daysLeftAfterToday = Math.max(0, pace.totalDays - pace.elapsedDays);
-    const dayInfo = daysLeftAfterToday === 0
-      ? (weekNum + '. Haftanın son günü')
-      : (weekNum + '. Hafta bitimine ' + daysLeftAfterToday + ' gün kaldı');
+function openAddModal() {
+  const now = new Date();
+  const day = now.getDate();
+  const autoWeek = day >= 5 && day <= 11
+    ? 'W1'
+    : day >= 12 && day <= 18
+      ? 'W2'
+      : day >= 19 && day <= 25
+        ? 'W3'
+        : 'W4';
 
-    if (pace.actualPct > 100) {
-      return {
-        icon: '🚨',
-        text: dayInfo + ' · Haftalık tavan ' + formatTL(Math.abs(pace.remainingBudget), false) + ' aşıldı',
-        tone: 'danger'
-      };
-    }
-    if (pace.actualPct >= 85) {
-      return {
-        icon: '⚠️',
-        text: dayInfo + ' · Tavanın %' + pace.actualPct + "'i doldu (Kalan: " + formatTL(pace.remainingBudget, false) + ')',
-        tone: 'warn'
-      };
-    }
-    if (pace.diffPct > 8) {
-      return {
-        icon: '⚡',
-        text: dayInfo + ' · Harcama hızı planın %' + pace.diffPct + ' üzerinde',
-        tone: 'warn'
-      };
-    }
-    if (pace.diffPct <= -5) {
-      return {
-        icon: '🌿',
-        text: dayInfo + ' · Hedef hızın %' + Math.abs(pace.diffPct) + ' altındasınız',
-        tone: 'good'
-      };
-    }
-    return {
-      icon: '🎯',
-      text: dayInfo + ' · Harcama hızı planla tam uyumlu',
-      tone: 'normal'
-    };
+  state.addModal = {
+    open: true,
+    amount: '',
+    category: state.categories[0]?.name || DEFAULT_CATEGORIES[0].name,
+    merchant: '',
+    week: state.selectedWeek !== 'ALL' ? state.selectedWeek : autoWeek
+  };
+
+  const amountEl = document.getElementById('add-amount');
+  const weekEl = document.getElementById('add-week');
+  const merchantEl = document.getElementById('add-merchant');
+  if (amountEl) amountEl.value = '';
+  if (weekEl) weekEl.value = state.addModal.week;
+  if (merchantEl) merchantEl.value = '';
+
+  renderAddCategoryGrid();
+  document.getElementById('add-modal')?.classList.remove('hidden');
+  setTimeout(() => amountEl?.focus(), 60);
+}
+
+function renderAddCategoryGrid() {
+  const grid = document.getElementById('add-category-grid');
+  if (!grid) return;
+
+  grid.innerHTML = state.categories.map((cat, idx) => {
+    const visual = CATEGORY_VISUALS[idx % CATEGORY_VISUALS.length];
+    const selected = cat.name === state.addModal.category ? 'cat-option-btn selected' : 'cat-option-btn';
+    return `
+      <button type="button" data-action="pick-add-category" data-category="${escapeHtml(cat.name)}" class="${selected}">
+        <span class="mini-badge" style="background:${visual.color};">${visual.icon}</span>
+        <span class="truncate">${escapeHtml(cat.name)}</span>
+      </button>
+    `;
+  }).join('');
+}
+
+function openEditModal(txId) {
+  const tx = state.transactions.find((t) => t.id === txId);
+  if (!tx) return;
+
+  state.editModal = {
+    open: true,
+    txId: tx.id,
+    selectedCategory: tx.category || state.categories[0]?.name || '',
+    learnRule: false,
+    confirmDelete: false
+  };
+
+  const titleEl = document.getElementById('edit-modal-merchant');
+  const subEl = document.getElementById('edit-modal-sub');
+  const learnEl = document.getElementById('edit-modal-learn');
+  const delBtn = document.getElementById('edit-modal-delete-btn');
+
+  if (titleEl) titleEl.textContent = tx.merchant;
+  if (subEl) subEl.textContent = `${formatCurrencyTr(tx.amount)} · ${tx.dateText || tx.period}`;
+  if (learnEl) learnEl.checked = false;
+  if (delBtn) {
+    delBtn.classList.remove('btn-danger-solid');
+    delBtn.classList.add('btn-danger-soft');
+    delBtn.textContent = '🗑️ Bu Harcamayı Sil';
   }
 
-  function createEl(tag, className, text) {
-    const el = document.createElement(tag);
-    if (className) el.className = className;
-    if (text !== undefined && text !== null) el.textContent = String(text);
-    return el;
+  renderEditCategoryOptions();
+  document.getElementById('edit-modal')?.classList.remove('hidden');
+}
+
+function renderEditCategoryOptions() {
+  const container = document.getElementById('edit-category-options');
+  if (!container) return;
+
+  container.innerHTML = state.categories.map((cat, idx) => {
+    const visual = CATEGORY_VISUALS[idx % CATEGORY_VISUALS.length];
+    const selected = cat.name === state.editModal.selectedCategory ? 'edit-cat-row selected' : 'edit-cat-row';
+    return `
+      <button type="button" data-action="pick-edit-category" data-category="${escapeHtml(cat.name)}" class="${selected}">
+        <span style="display:flex;align-items:center;gap:8px;min-width:0;">
+          <span class="mini-badge" style="background:${visual.color};">${visual.icon}</span>
+          <span class="truncate">${escapeHtml(cat.name)}</span>
+        </span>
+        <span>${cat.name === state.editModal.selectedCategory ? '✓' : ''}</span>
+      </button>
+    `;
+  }).join('');
+}
+
+function closeModal(modalId) {
+  document.getElementById(modalId)?.classList.add('hidden');
+  if (modalId === 'add-modal') state.addModal.open = false;
+  if (modalId === 'edit-modal') state.editModal.open = false;
+}
+
+async function handleSaveSettings() {
+  const url = document.getElementById('settings-url')?.value || '';
+  const secret = document.getElementById('settings-secret')?.value || '';
+  saveConnectionCredentials(url, secret);
+  closeModal('settings-modal');
+  await syncSnapshot({ resetToCalendar: true });
+}
+
+function handleForgetSettings() {
+  clearConnectionCredentials();
+  state.lastSyncStatus = 'idle';
+  closeModal('settings-modal');
+  renderApp();
+  showToast('Bağlantı bilgileri temizlendi.');
+}
+
+async function handleSubmitExpense() {
+  const amountVal = parseFloat(document.getElementById('add-amount')?.value || '0');
+  const weekVal = document.getElementById('add-week')?.value || 'W1';
+  const merchantVal = (document.getElementById('add-merchant')?.value || '').trim().toUpperCase();
+  const categoryVal = state.addModal.category || state.categories[0]?.name || DEFAULT_CATEGORIES[0].name;
+
+  if (isNaN(amountVal) || amountVal <= 0 || amountVal > 100000) {
+    showToast('Geçerli bir tutar girin (0 – 100.000 TL).');
+    return;
+  }
+  if (!merchantVal) {
+    showToast('İş yeri / not alanı boş bırakılamaz.');
+    return;
   }
 
-  function buildPeriodSelect(onlyCockpitWindow) {
-    const wrap = createEl('div', 'period-select-wrap');
-    const sel = createEl('select', 'period-select');
-    sel.setAttribute('aria-label', 'Bütçe Dönemi Seçin');
-    sel.dataset.action = 'change-period';
+  const tempId = 'local-' + Date.now();
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2, '0');
+  const mm = String(now.getMinutes()).padStart(2, '0');
+  const months = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+  const dateText = `${String(now.getDate()).padStart(2, '0')} ${months[now.getMonth()]} · ${hh}:${mm}`;
 
-    const keys = onlyCockpitWindow ? getCockpitPeriodKeys() : Object.keys(PERIOD_PLANS);
-    keys.forEach((key) => {
-      const opt = createEl('option', '', PERIOD_PLANS[key].label);
-      opt.value = key;
-      if (key === state.selectedPeriod) opt.selected = true;
-      sel.appendChild(opt);
+  const optimisticTx = {
+    id: tempId,
+    period: state.selectedPeriod,
+    week: weekVal,
+    dateText,
+    merchant: merchantVal,
+    category: categoryVal,
+    amount: Math.round(amountVal * 100) / 100,
+    source: 'Mobil Kokpit'
+  };
+
+  state.transactions.unshift(optimisticTx);
+  persistCurrentStateToCache();
+  closeModal('add-modal');
+  renderApp();
+  showToast(`${merchantVal} (-${formatWholeTr(amountVal)}) eklendi`);
+
+  try {
+    const res = await callBackendApi('add_expense', {
+      amount: optimisticTx.amount,
+      merchant: optimisticTx.merchant,
+      category: optimisticTx.category,
+      period: optimisticTx.period,
+      week: optimisticTx.week,
+      source: 'Mobil Kokpit'
     });
-
-    wrap.appendChild(sel);
-    wrap.appendChild(createEl('span', 'period-caret', '▼'));
-    return wrap;
-  }
-
-  function renderCuzdanTab() {
-    const frag = createEl('div', 'animate-tab');
-    if (!PERIOD_PLANS[state.selectedPeriod]) {
-      state.selectedPeriod = getDefaultPeriodByDate();
+    if (res && res.id) {
+      const idx = state.transactions.findIndex((t) => t.id === tempId);
+      if (idx !== -1) state.transactions[idx].id = res.id;
     }
-    const period = PERIOD_PLANS[state.selectedPeriod] || PERIOD_PLANS['Ara 2026'];
-    const periodTx = state.transactions.filter((tx) => tx.period === state.selectedPeriod);
-    const activeWeekInfo = WEEK_DEFINITIONS[state.activeWeekCode] || getActiveWeekFromDate();
-    const isFirstHalf = activeWeekInfo.id === 'W1' || activeWeekInfo.id === 'W2';
-    const halfLabel = isFirstHalf ? '1. Dönem (5–19): 21.500 TL' : '2. Dönem (20–4): 21.500 TL';
-
-    const header = createEl('header', 'top-header');
-    const hLeft = createEl('div', 'header-left');
-    hLeft.appendChild(createEl('h1', 'app-title truncate', 'Aile Bütçesi'));
-
-    const syncBtn = createEl('button', 'status-pill');
-    syncBtn.type = 'button';
-    syncBtn.dataset.action = 'sync-now';
-    syncBtn.appendChild(createEl('span', 'status-dot' + (state.isLive ? ' live' : '')));
-    syncBtn.appendChild(createEl('span', '', state.isLive ? 'Canlı' : state.syncStatus));
-    hLeft.appendChild(syncBtn);
-
-    const hRight = createEl('div', 'header-right');
-    hRight.appendChild(buildPeriodSelect(true));
-
-    const gearBtn = createEl('button', 'gear-btn', '⚙️');
-    gearBtn.type = 'button';
-    gearBtn.dataset.action = 'open-settings';
-    gearBtn.setAttribute('aria-label', 'Sheets Bağlantı Ayarları');
-    hRight.appendChild(gearBtn);
-
-    header.appendChild(hLeft);
-    header.appendChild(hRight);
-    frag.appendChild(header);
-
-    let sumActiveWeekSpent = 0;
-    let sumWeeklyLimits = 0;
-    const categoryTotals = [];
-
-    const cardsStack = createEl('div', 'card-stack');
-
-    state.categories.forEach((cat) => {
-      let activeWeekSpent = 0;
-      let lastCatTx = null;
-      const catWeekTxs = [];
-
-      periodTx.forEach((tx) => {
-        if (tx.category.toLowerCase() !== cat.name.toLowerCase()) return;
-        if (tx.week === activeWeekInfo.id) {
-          activeWeekSpent += (Number(tx.amount) || 0);
-          catWeekTxs.push(tx);
-          if (!lastCatTx) lastCatTx = tx;
-        }
-      });
-
-      sumActiveWeekSpent += activeWeekSpent;
-      sumWeeklyLimits += (Number(cat.weeklyLimit) || 0);
-      categoryTotals.push({ cat, spent: activeWeekSpent });
-
-      const weeklyLimit = Number(cat.weeklyLimit) || 0;
-      const weeklyRemaining = weeklyLimit - activeWeekSpent;
-      const ratio = weeklyLimit > 0 ? activeWeekSpent / weeklyLimit : 0;
-      const pct = Math.min(100, Math.round(ratio * 100));
-      const isSingleCompleted = catWeekTxs.length === 1 && activeWeekSpent >= weeklyLimit;
-      const hasExpandableDetails = catWeekTxs.length > 0 && !isSingleCompleted;
-      const isExpanded = hasExpandableDetails && state.expandedCategoryName === cat.name;
-
-      const card = createEl('div', 'spendee-card');
-      card.dataset.catCard = cat.name;
-      card.style.padding = '0';
-      card.style.overflow = 'hidden';
-      card.style.scrollMarginBottom = '105px';
-      if (isExpanded) {
-        card.style.borderColor = cat.colorHex;
-      }
-
-      const toggleBtn = createEl(hasExpandableDetails ? 'button' : 'div', '');
-      if (hasExpandableDetails) {
-        toggleBtn.type = 'button';
-        toggleBtn.dataset.action = 'toggle-category-detail';
-        toggleBtn.dataset.categoryName = cat.name;
-        toggleBtn.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
-        toggleBtn.style.cssText = 'width:100%;background:transparent;border:none;padding:13px;text-align:left;cursor:pointer;touch-action:manipulation;display:block;';
-      } else {
-        toggleBtn.style.cssText = 'width:100%;padding:13px;display:block;';
-      }
-
-      const top = createEl('div', 'cat-card-top');
-      const cLeft = createEl('div', 'cat-card-left');
-
-      const badge = createEl('span', 'cat-badge', cat.emoji);
-      badge.style.backgroundColor = cat.colorHex;
-      cLeft.appendChild(badge);
-
-      const tBox = createEl('div', 'min-w-0');
-      tBox.appendChild(createEl('p', 'cat-name truncate', cat.shortName || cat.name));
-      tBox.appendChild(
-        createEl(
-          'p',
-          'cat-sub truncate',
-          lastCatTx ? ('Son: ' + lastCatTx.merchant + ' (-' + formatTL(lastCatTx.amount, false) + ')') : 'Bu hafta işlem yok'
-        )
-      );
-      cLeft.appendChild(tBox);
-      top.appendChild(cLeft);
-      const chevron = hasExpandableDetails ? (isExpanded ? ' ▾' : ' ›') : '';
-      top.appendChild(createEl('span', 'cat-limit num', formatTL(weeklyLimit, false) + chevron));
-      toggleBtn.appendChild(top);
-
-      const mid = createEl('div', 'cat-card-mid');
-      const remDiv = createEl('div', 'min-w-0');
-      remDiv.appendChild(createEl('span', 'cat-mid-label', 'Haftalık Kalan'));
-      remDiv.appendChild(createEl('p', 'cat-mid-val num truncate' + (weeklyRemaining < 0 ? ' text-rose' : ''), formatTL(weeklyRemaining, false)));
-
-      const spDiv = createEl('div', 'min-w-0 metric-right');
-      spDiv.appendChild(createEl('span', 'cat-mid-label', 'Harcanan (%' + pct + ')'));
-      spDiv.appendChild(createEl('p', 'cat-mid-val num truncate text-rose', formatTL(activeWeekSpent, false)));
-
-      mid.appendChild(remDiv);
-      mid.appendChild(spDiv);
-      toggleBtn.appendChild(mid);
-
-      const pTrack = createEl('div', 'progress-track');
-      const pFill = createEl('div', 'progress-fill');
-      pFill.style.width = pct + '%';
-      pFill.style.backgroundColor = ratio > 1 ? '#F43F5E' : (ratio >= 0.8 ? '#F59E0B' : cat.colorHex);
-      pTrack.appendChild(pFill);
-      toggleBtn.appendChild(pTrack);
-
-      card.appendChild(toggleBtn);
-
-      if (isExpanded && hasExpandableDetails) {
-        const drawer = createEl('div', '');
-        drawer.style.cssText = 'background:#F8FAFC;border-top:1px solid #E2E8F0;padding:10px 13px 12px;';
-
-        const dHead = createEl('div', '');
-        dHead.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:11px;font-weight:700;color:#475569;';
-        dHead.appendChild(createEl('span', '', activeWeekInfo.shortLabel + ' Harcamaları (' + catWeekTxs.length + ')'));
-        drawer.appendChild(dHead);
-
-        catWeekTxs.forEach((tx) => {
-          const rowBtn = createEl('button', 'tx-row');
-          rowBtn.type = 'button';
-          rowBtn.style.padding = '8px 0';
-          rowBtn.dataset.action = 'open-edit-tx';
-          rowBtn.dataset.txId = tx.id;
-
-          const rLeft = createEl('div', 'min-w-0');
-          rLeft.appendChild(createEl('p', 'tx-merchant truncate', tx.merchant));
-          rLeft.appendChild(createEl('p', 'tx-meta truncate', tx.dateText + ' · ' + tx.source));
-
-          const rRight = createEl('div', 'tx-right');
-          rRight.appendChild(createEl('p', 'tx-amount num', '-' + formatTL(tx.amount, true)));
-          rRight.appendChild(createEl('span', 'tx-edit-hint', 'Düzenle'));
-
-          rowBtn.appendChild(rLeft);
-          rowBtn.appendChild(rRight);
-          drawer.appendChild(rowBtn);
-        });
-
-        card.appendChild(drawer);
-      }
-
-      cardsStack.appendChild(card);
-    });
-
-    const totalWeeklyLimit = sumWeeklyLimits > 0 ? sumWeeklyLimits : 10750;
-    const pace = computePaceMetrics(activeWeekInfo.id, sumActiveWeekSpent, totalWeeklyLimit);
-    const totalSpentPct = Math.min(100, Math.round((sumActiveWeekSpent / totalWeeklyLimit) * 100));
-
-    const hero = createEl('section', 'hero-card');
-
-    const smartInfo = buildSmartStatusBanner(activeWeekInfo, pace, state.selectedPeriod);
-    const smartStrip = createEl('div', 'smart-status-strip');
-    smartStrip.style.cssText = 'display:flex;align-items:center;gap:6px;padding:7px 10px;margin-bottom:10px;border-radius:10px;font-size:11.5px;font-weight:600;line-height:1.35;';
-    if (smartInfo.tone === 'danger') {
-      smartStrip.style.backgroundColor = 'rgba(244, 63, 94, 0.22)';
-      smartStrip.style.border = '1px solid rgba(251, 113, 133, 0.45)';
-      smartStrip.style.color = '#FFE4E6';
-    } else if (smartInfo.tone === 'warn') {
-      smartStrip.style.backgroundColor = 'rgba(245, 158, 11, 0.22)';
-      smartStrip.style.border = '1px solid rgba(251, 191, 36, 0.45)';
-      smartStrip.style.color = '#FEF3C7';
-    } else if (smartInfo.tone === 'good') {
-      smartStrip.style.backgroundColor = 'rgba(16, 185, 129, 0.22)';
-      smartStrip.style.border = '1px solid rgba(52, 211, 153, 0.4)';
-      smartStrip.style.color = '#D1FAE5';
-    } else {
-      smartStrip.style.backgroundColor = 'rgba(255, 255, 255, 0.1)';
-      smartStrip.style.border = '1px solid rgba(255, 255, 255, 0.16)';
-      smartStrip.style.color = '#E2E8F0';
+    if (res && typeof res.manualCash === 'number') {
+      state.manualCash = res.manualCash;
     }
-    smartStrip.appendChild(createEl('span', '', smartInfo.icon));
-    smartStrip.appendChild(createEl('span', 'truncate', smartInfo.text));
-    hero.appendChild(smartStrip);
-
-    const hTop = createEl('div', 'hero-top-row');
-    hTop.appendChild(createEl('span', 'hero-kicker', period.rangeText));
-    hTop.appendChild(createEl('span', 'hero-badge', halfLabel));
-    hero.appendChild(hTop);
-
-    const hMain = createEl('div', 'hero-main-row');
-    const hLeftBlock = createEl('div', 'min-w-0');
-    hLeftBlock.appendChild(createEl('span', 'hero-sublabel', 'Haftalık Kalan Bütçe'));
-    hLeftBlock.appendChild(createEl('div', 'hero-amount num', formatTL(pace.remainingBudget, true)));
-    hMain.appendChild(hLeftBlock);
-
-    const todayBox = createEl('div', 'today-pill-box');
-    todayBox.appendChild(createEl('span', 'today-pill-label', 'Bugün harcayabileceğin'));
-    todayBox.appendChild(
-      createEl(
-        'span',
-        'today-pill-val num' + (pace.remainingBudget < 0 ? ' warn' : ''),
-        formatTL(pace.todayAllowance, false)
-      )
-    );
-    hMain.appendChild(todayBox);
-    hero.appendChild(hMain);
-
-    const paceStrip = createEl('div', 'pace-strip');
-    const pTop = createEl('div', 'pace-strip-top');
-    pTop.appendChild(createEl('span', 'pace-strip-title', 'Harcama Hızı (' + pace.elapsedDays + '/' + pace.totalDays + '. gün)'));
-    const overPace = pace.diffPct > 5;
-    pTop.appendChild(
-      createEl(
-        'span',
-        'pace-strip-tag' + (overPace ? ' over' : ''),
-        overPace ? ('Hızlı (+%' + pace.diffPct + ')') : ('Dengede (%' + pace.actualPct + ')')
-      )
-    );
-    paceStrip.appendChild(pTop);
-
-    const pTrackHero = createEl('div', 'pace-track');
-    const pFillHero = createEl('div', 'pace-fill ' + (pace.actualPct > 100 ? 'over' : (overPace ? 'warn' : '')));
-    pFillHero.style.width = Math.min(100, pace.actualPct) + '%';
-    pTrackHero.appendChild(pFillHero);
-
-    const pMarker = createEl('div', 'pace-marker');
-    pMarker.style.left = Math.min(98, Math.max(2, pace.expectedPct)) + '%';
-    pTrackHero.appendChild(pMarker);
-    paceStrip.appendChild(pTrackHero);
-    hero.appendChild(paceStrip);
-
-    const pills = createEl('div', 'week-pills');
-    ['W1', 'W2', 'W3', 'W4'].forEach((wKey, idx) => {
-      const btn = createEl('button', 'week-pill' + (wKey === activeWeekInfo.id ? ' active' : ''), (idx + 1) + '. Hafta');
-      btn.type = 'button';
-      btn.dataset.action = 'select-week';
-      btn.dataset.week = wKey;
-      pills.appendChild(btn);
-    });
-    hero.appendChild(pills);
-
-    const stackedBar = createEl('div', 'stacked-bar');
-    const activeCats = categoryTotals.filter((item) => item.spent > 0);
-    if (activeCats.length > 0) {
-      activeCats.forEach((item) => {
-        const sharePct = Math.max(4, Math.round((item.spent / Math.max(sumActiveWeekSpent, 1)) * 100));
-        const seg = createEl('div', 'stacked-seg');
-        seg.style.width = sharePct + '%';
-        seg.style.backgroundColor = item.cat.colorHex;
-        stackedBar.appendChild(seg);
-      });
-    } else {
-      const emptySeg = createEl('div', 'stacked-seg');
-      emptySeg.style.width = totalSpentPct + '%';
-      emptySeg.style.backgroundColor = '#34D399';
-      stackedBar.appendChild(emptySeg);
-    }
-    hero.appendChild(stackedBar);
-
-    const metrics = createEl('div', 'hero-metrics');
-    const mLeft = createEl('div', 'min-w-0');
-    mLeft.appendChild(createEl('span', 'metric-label', 'Haftalık Tavan'));
-    mLeft.appendChild(createEl('span', 'metric-value num truncate', formatTL(totalWeeklyLimit, true)));
-
-    const mRight = createEl('div', 'min-w-0 metric-right');
-    mRight.appendChild(createEl('span', 'metric-label metric-label-rose', activeWeekInfo.shortLabel + ' Harcanan'));
-    mRight.appendChild(createEl('span', 'metric-value num truncate text-rose-light', formatTL(sumActiveWeekSpent, true)));
-
-    metrics.appendChild(mLeft);
-    metrics.appendChild(mRight);
-    hero.appendChild(metrics);
-    frag.appendChild(hero);
-
-    const secHead = createEl('div', 'section-header');
-    secHead.appendChild(createEl('h2', 'section-kicker truncate', 'Bölüm 3 · ' + activeWeekInfo.shortLabel + ' Dağılımı'));
-    secHead.appendChild(createEl('span', 'section-meta num', 'Tavan: ' + formatTL(totalWeeklyLimit, false)));
-    frag.appendChild(secHead);
-    frag.appendChild(cardsStack);
-
-    return frag;
-  }
-
-  function renderDefterTab() {
-    const frag = createEl('div', 'animate-tab');
-    const periodTx = state.transactions.filter((tx) => tx.period === state.selectedPeriod);
-    const totalSpentPeriod = periodTx.reduce((sum, tx) => sum + (Number(tx.amount) || 0), 0);
-
-    const q = (state.searchQuery || '').trim().toLowerCase();
-    const activeCatFilter = state.defterCategoryFilter || 'ALL';
-    const filtered = periodTx.filter((tx) => {
-      const catMatch = activeCatFilter === 'ALL' || tx.category.toLowerCase() === activeCatFilter.toLowerCase();
-      if (!catMatch) return false;
-      if (!q) return true;
-      return tx.merchant.toLowerCase().includes(q) || tx.category.toLowerCase().includes(q);
-    });
-
-    const header = createEl('header', 'defter-header');
-    const hLeft = createEl('div', '');
-    hLeft.appendChild(createEl('h1', 'page-title', 'Günlük Defter'));
-    hLeft.appendChild(createEl('p', 'page-sub', 'Genel hesap özeti ve harcama kayıtları'));
-    header.appendChild(hLeft);
-    header.appendChild(createEl('span', 'count-pill num', filtered.length + ' Kayıt'));
-    frag.appendChild(header);
-
-    const sumBox = createEl('section', 'summary-box');
-    const sumHead = createEl('div', 'summary-head');
-    sumHead.appendChild(createEl('h2', 'summary-head-title', 'Genel Hesap Özeti'));
-    sumHead.appendChild(createEl('span', 'summary-period-badge', state.selectedPeriod));
-    sumBox.appendChild(sumHead);
-
-    const cashRow = createEl('div', 'summary-row');
-    cashRow.appendChild(createEl('span', 'form-label', 'Hesaptaki Gerçek Para'));
-    cashRow.appendChild(createEl('span', 'cat-mid-val num', formatTL(state.manualCash, true)));
-    sumBox.appendChild(cashRow);
-
-    const spentRow = createEl('div', 'summary-row');
-    spentRow.appendChild(createEl('span', 'form-label', 'Toplam Harcama'));
-    spentRow.appendChild(createEl('span', 'cat-mid-val num text-rose', formatTL(totalSpentPeriod, true)));
-    sumBox.appendChild(spentRow);
-
-    const remRow = createEl('div', 'summary-row');
-    remRow.appendChild(createEl('span', 'modal-title', 'Anlık Kalan Para'));
-    remRow.appendChild(
-      createEl(
-        'span',
-        'instant-rem-val num' + (state.manualCash < 0 ? ' text-rose' : ''),
-        formatTL(state.manualCash, true)
-      )
-    );
-    sumBox.appendChild(remRow);
-    frag.appendChild(sumBox);
-
-    const search = createEl('input', 'search-input');
-    search.type = 'search';
-    search.value = state.searchQuery;
-    search.placeholder = 'İş yeri veya not ara...';
-    search.dataset.action = 'search-defter';
-    frag.appendChild(search);
-
-    const chipsBar = createEl('div', '');
-    chipsBar.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 12px;width:100%;max-width:100%;box-sizing:border-box;';
-
-    const allChip = createEl('button', '', 'Tümü (' + periodTx.length + ')');
-    allChip.type = 'button';
-    allChip.dataset.action = 'set-defter-cat-filter';
-    allChip.dataset.categoryName = 'ALL';
-    const isAllActive = activeCatFilter === 'ALL';
-    allChip.style.cssText = 'border-radius:999px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;max-width:100%;border:1px solid ' + (isAllActive ? '#047857' : '#CBD5E1') + ';background:' + (isAllActive ? '#047857' : '#FFFFFF') + ';color:' + (isAllActive ? '#FFFFFF' : '#334155') + ';';
-    chipsBar.appendChild(allChip);
-
-    state.categories.forEach((cat) => {
-      const catCount = periodTx.filter((t) => t.category.toLowerCase() === cat.name.toLowerCase()).length;
-      const isSelected = activeCatFilter.toLowerCase() === cat.name.toLowerCase();
-      const chip = createEl('button', '', cat.emoji + ' ' + (cat.shortName || cat.name) + ' (' + catCount + ')');
-      chip.type = 'button';
-      chip.dataset.action = 'set-defter-cat-filter';
-      chip.dataset.categoryName = cat.name;
-      chip.style.cssText = 'border-radius:999px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:1px solid ' + (isSelected ? cat.colorHex : '#CBD5E1') + ';background:' + (isSelected ? cat.colorHex : '#FFFFFF') + ';color:' + (isSelected ? '#FFFFFF' : '#334155') + ';';
-      chipsBar.appendChild(chip);
-    });
-    frag.appendChild(chipsBar);
-
-    if (filtered.length === 0) {
-      const emptyCard = createEl('section', 'tx-list-card');
-      emptyCard.appendChild(createEl('p', 'page-sub', 'Bu filtreye uygun harcama kaydı bulunamadı.'));
-      frag.appendChild(emptyCard);
-      return frag;
-    }
-
-    const groupsMap = {};
-    filtered.forEach((tx) => {
-      const key = tx.category || 'Diğer';
-      if (!groupsMap[key]) groupsMap[key] = [];
-      groupsMap[key].push(tx);
-    });
-
-    const orderedCatNames = state.categories.map((c) => c.name);
-    Object.keys(groupsMap).forEach((k) => {
-      if (!orderedCatNames.includes(k)) orderedCatNames.push(k);
-    });
-
-    orderedCatNames.forEach((catName) => {
-      const items = groupsMap[catName];
-      if (!items || items.length === 0) return;
-
-      const meta = getCategoryMeta(catName);
-      const groupTotal = items.reduce((s, t) => s + (Number(t.amount) || 0), 0);
-
-      const groupCard = createEl('section', 'tx-list-card');
-      groupCard.style.paddingTop = '10px';
-      groupCard.style.paddingBottom = '6px';
-
-      const gHead = createEl('div', '');
-      gHead.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:8px;margin-bottom:4px;border-bottom:1px solid #E2E8F0;';
-
-      const gLeft = createEl('div', 'cat-card-left');
-      gLeft.style.cssText = 'display:flex;align-items:center;gap:8px;min-width:0;flex:1;';
-      const gBadge = createEl('span', 'mini-badge', meta.emoji);
-      gBadge.style.backgroundColor = meta.colorHex;
-      gLeft.appendChild(gBadge);
-      const gTitle = createEl('span', 'cat-name truncate', meta.shortName || meta.name);
-      gTitle.style.cssText = 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;';
-      gLeft.appendChild(gTitle);
-
-      const gRight = createEl('span', 'cat-limit num', formatTL(groupTotal, true));
-      gRight.style.flexShrink = '0';
-      gHead.appendChild(gLeft);
-      gHead.appendChild(gRight);
-      groupCard.appendChild(gHead);
-
-      items.forEach((tx) => {
-        const btn = createEl('button', 'tx-row');
-        btn.type = 'button';
-        btn.dataset.action = 'open-edit-tx';
-        btn.dataset.txId = tx.id;
-
-        const info = createEl('div', 'min-w-0');
-        info.appendChild(createEl('p', 'tx-merchant truncate', tx.merchant));
-        info.appendChild(createEl('p', 'tx-meta truncate', tx.week + ' · ' + tx.dateText + ' · ' + tx.source));
-
-        const right = createEl('div', 'tx-right');
-        right.appendChild(createEl('p', 'tx-amount num', '-' + formatTL(tx.amount, true)));
-        right.appendChild(createEl('span', 'tx-edit-hint', 'Değiştir'));
-
-        btn.appendChild(info);
-        btn.appendChild(right);
-        groupCard.appendChild(btn);
-      });
-
-      frag.appendChild(groupCard);
-    });
-
-    return frag;
-  }
-
-  function renderPlanTab() {
-    const frag = createEl('div', 'animate-tab');
-    const period = PERIOD_PLANS[state.selectedPeriod] || PERIOD_PLANS['Ara 2026'];
-    const initialDebt = 120952.66;
-    const currentDebt = Math.max(0, Number(period.closingDebt) || 0);
-    const paidOff = Math.max(0, initialDebt - currentDebt);
-    const debtFreePct = currentDebt === 0
-      ? 100
-      : Math.min(99, Math.max(2, Math.round((paidOff / initialDebt) * 100)));
-
-    const header = createEl('header', '');
-    const topRow = createEl('div', 'top-header');
-    const hLeft = createEl('div', 'min-w-0');
-    hLeft.appendChild(createEl('h1', 'page-title', period.fullMonthTitle || period.label));
-    const subText = (state.loadingPeriodKey === state.selectedPeriod)
-      ? (period.label + ' dönemi sunucudan yükleniyor...')
-      : (period.stageNote || period.rangeText);
-    hLeft.appendChild(createEl('p', 'page-sub truncate', subText));
-    topRow.appendChild(hLeft);
-    topRow.appendChild(buildPeriodSelect(false));
-    header.appendChild(topRow);
-
-    const goalBox = createEl('div', 'goal-banner');
-    const gTop = createEl('div', 'goal-banner-top');
-    gTop.appendChild(createEl('span', 'tx-merchant', '🎯 Mayıs 2027 Borçsuz Hedefi'));
-    gTop.appendChild(createEl('span', 'section-meta num', '%' + debtFreePct + ' Tamamlandı'));
-    goalBox.appendChild(gTop);
-
-    const gTrack = createEl('div', 'progress-track');
-    const gFill = createEl('div', 'progress-fill');
-    gFill.style.width = debtFreePct + '%';
-    gFill.style.background = 'linear-gradient(90deg, #047857, #10B981)';
-    gTrack.appendChild(gFill);
-    goalBox.appendChild(gTrack);
-
-    const gFoot = createEl('div', 'goal-banner-foot');
-    gFoot.appendChild(createEl('span', '', 'Başlangıç: 120.953 TL'));
-    gFoot.appendChild(createEl('span', '', 'Hedef Kapanış: ' + formatTL(currentDebt, false)));
-    goalBox.appendChild(gFoot);
-    header.appendChild(goalBox);
-    frag.appendChild(header);
-
-    const incCard = createEl('div', 'spendee-card');
-    incCard.style.marginTop = '12px';
-    incCard.style.marginLeft = '16px';
-    incCard.style.marginRight = '16px';
-    const incHead = createEl('div', 'cat-card-top');
-    incHead.appendChild(createEl('span', 'section-kicker', 'Aylık Toplam Gelir'));
-    incHead.appendChild(createEl('span', 'cat-sub truncate', period.incomeDetail || ''));
-    incCard.appendChild(incHead);
-    const incVal = createEl('p', 'hero-amount num', formatTL(period.income, true));
-    incVal.style.color = '#020617';
-    incVal.style.margin = '4px 0 0';
-    incCard.appendChild(incVal);
-    frag.appendChild(incCard);
-
-    const g1 = createEl('div', 'grid-2');
-    const fixedCard = createEl('div', 'spendee-card');
-    fixedCard.appendChild(createEl('span', 'section-kicker', 'Sabit & Taksit'));
-    fixedCard.appendChild(createEl('p', 'cat-mid-val num text-rose', formatTL(period.fixedExpenses, true)));
-    fixedCard.appendChild(createEl('p', 'cat-sub', period.fixedDetail || ''));
-
-    const flexCard = createEl('div', 'spendee-card');
-    flexCard.appendChild(createEl('span', 'section-kicker text-emerald', 'Esnek Tavan'));
-    flexCard.appendChild(createEl('p', 'cat-mid-val num text-emerald', formatTL(period.flexCeiling, true)));
-    flexCard.appendChild(createEl('p', 'cat-sub', 'Haftalık: ~10.750 TL'));
-
-    g1.appendChild(fixedCard);
-    g1.appendChild(flexCard);
-    frag.appendChild(g1);
-
-    const g2 = createEl('div', 'grid-2');
-    const isDebtFree = currentDebt === 0;
-    const cumulativeSavings = isDebtFree ? computeCumulativeSavingsForPeriod(state.selectedPeriod) : 0;
-
-    const diffCard = createEl('div', 'emerald-tint-card');
-    diffCard.appendChild(createEl('span', 'summary-head-title', isDebtFree ? 'Birikime Aktarılan Fark' : 'Borcu Azaltan Fark'));
-    diffCard.appendChild(createEl('p', 'cat-mid-val num text-emerald', formatTL(period.netDiff || 0, true)));
-    diffCard.appendChild(
-      createEl(
-        'p',
-        'cat-sub',
-        isDebtFree ? 'Birikim Fonuna Aktarılan Net Fazla' : (period.netDiffDetail || '')
-      )
-    );
-
-    const debtCard = createEl('div', 'spendee-card');
-    debtCard.appendChild(createEl('span', 'section-kicker', isDebtFree ? 'Kümülatif Birikim' : 'Hedef Kapanış Borcu'));
-    const debtMainVal = createEl(
-      'p',
-      'cat-mid-val num' + (isDebtFree && cumulativeSavings > 0 ? ' text-emerald' : ''),
-      formatTL(isDebtFree && cumulativeSavings > 0 ? cumulativeSavings : period.closingDebt, true)
-    );
-    debtCard.appendChild(debtMainVal);
-    debtCard.appendChild(createEl('p', 'cat-sub', period.openingDebtDetail || ''));
-
-    g2.appendChild(diffCard);
-    g2.appendChild(debtCard);
-    frag.appendChild(g2);
-
-    const sheetCard = createEl('section', 'plan-sheet-card');
-    const sHead = createEl('div', 'plan-sheet-head');
-    sHead.appendChild(createEl('h2', 'section-kicker', '📋 Bölüm 1: ' + (period.fullMonthTitle || period.label).toUpperCase() + ' Gelir ve Gider Dağılımı'));
-    sheetCard.appendChild(sHead);
-
-    const incRows = createEl('div', 'plan-rows-pad');
-    (period.incomeItems || []).forEach((item) => {
-      const r = createEl('div', 'plan-item-row');
-      const l = createEl('div', 'min-w-0');
-      l.appendChild(createEl('p', 'tx-merchant truncate', item.name));
-      l.appendChild(createEl('p', 'tx-cat truncate', item.detail));
-      const rt = createEl('div', 'tx-right');
-      rt.appendChild(createEl('p', 'tx-merchant num', formatTL(item.amount, true)));
-      rt.appendChild(createEl('span', 'tx-meta num', item.share));
-      r.appendChild(l);
-      r.appendChild(rt);
-      incRows.appendChild(r);
-    });
-    sheetCard.appendChild(incRows);
-
-    const totInc = createEl('div', 'plan-total-income');
-    const tiL = createEl('div', 'min-w-0');
-    tiL.appendChild(createEl('p', 'tx-merchant', 'TOPLAM GELİR'));
-    tiL.appendChild(createEl('p', 'tx-meta truncate', period.fullRangeText || period.rangeText));
-    const tiR = createEl('div', 'tx-right');
-    tiR.appendChild(createEl('p', 'cat-mid-val num', formatTL(period.income, true)));
-    tiR.appendChild(createEl('span', 'tx-edit-hint num', '100,0%'));
-    totInc.appendChild(tiL);
-    totInc.appendChild(tiR);
-    sheetCard.appendChild(totInc);
-
-    const expRows = createEl('div', 'plan-rows-pad');
-    (period.expenseItems || []).forEach((item) => {
-      const r = createEl('div', 'plan-item-row');
-      const l = createEl('div', 'min-w-0');
-      l.appendChild(createEl('p', 'tx-merchant truncate', item.name));
-      l.appendChild(createEl('p', 'tx-cat truncate', item.detail));
-      const rt = createEl('div', 'tx-right');
-      rt.appendChild(createEl('p', 'tx-amount num', formatTL(item.amount, true)));
-      rt.appendChild(createEl('span', 'tx-meta num', item.share));
-      r.appendChild(l);
-      r.appendChild(rt);
-      expRows.appendChild(r);
-    });
-    sheetCard.appendChild(expRows);
-
-    const totExp = createEl('div', 'plan-total-expense');
-    const teL = createEl('div', 'min-w-0');
-    teL.appendChild(createEl('p', 'tx-merchant', 'TOPLAM GİDER'));
-    teL.appendChild(createEl('p', 'tx-meta', 'Tüm Yükümlülükler Toplamı'));
-    const teR = createEl('div', 'tx-right');
-    teR.appendChild(createEl('p', 'tx-amount num', formatTL(period.totalExpense || 0, true)));
-    teR.appendChild(createEl('span', 'tx-meta num', period.totalExpenseShare || ''));
-    totExp.appendChild(teL);
-    totExp.appendChild(teR);
-    sheetCard.appendChild(totExp);
-
-    const netBar = createEl('div', 'plan-net-diff');
-    const nbL = createEl('div', 'min-w-0');
-    nbL.appendChild(
-      createEl('p', 'modal-title', isDebtFree ? 'BİRİKİME AKTARILAN NET FARK' : 'BORCU AZALTAN NET FARK')
-    ).style.color = '#FFFFFF';
-    nbL.appendChild(
-      createEl(
-        'p',
-        'tx-meta',
-        isDebtFree
-          ? ('Birikim Fonuna Aktarılan' + (cumulativeSavings > 0 ? (' · Kümülatif: ' + formatTL(cumulativeSavings, false)) : ''))
-          : 'Avans Borcuna Aktarılan'
-      )
-    ).style.color = '#A7F3D0';
-    const nbR = createEl('div', 'tx-right');
-    const nbVal = createEl('p', 'cat-mid-val num', formatTL(period.netDiff || 0, true));
-    nbVal.style.color = '#34D399';
-    nbR.appendChild(nbVal);
-    const nbShare = createEl('span', 'tx-meta num', period.netDiffShare || '');
-    nbShare.style.color = '#6EE7B7';
-    nbR.appendChild(nbShare);
-    netBar.appendChild(nbL);
-    netBar.appendChild(nbR);
-    sheetCard.appendChild(netBar);
-
-    frag.appendChild(sheetCard);
-    return frag;
-  }
-
-  function renderApp() {
-    const main = document.getElementById('main-content');
-    if (!main) return;
-
-    main.textContent = '';
-    if (state.activeTab === 'defter') {
-      main.appendChild(renderDefterTab());
-    } else if (state.activeTab === 'plan') {
-      main.appendChild(renderPlanTab());
-    } else {
-      main.appendChild(renderCuzdanTab());
-    }
-
-    ['cuzdan', 'defter', 'plan'].forEach((t) => {
-      const btn = document.getElementById('nav-' + t);
-      if (btn) btn.classList.toggle('active', state.activeTab === t);
-    });
-  }
-
-  function openModal(id) {
-    const el = document.getElementById(id);
-    if (el) el.classList.remove('hidden');
-  }
-
-  function closeModal(id) {
-    const el = document.getElementById(id);
-    if (el) el.classList.add('hidden');
-    if (id === 'edit-modal') {
-      state.editingTxId = null;
-      state.confirmDeleteTxId = null;
-    }
-  }
-
-  function renderAddCategoryGrid() {
-    const grid = document.getElementById('add-category-grid');
-    if (!grid) return;
-    grid.textContent = '';
-
-    state.categories.forEach((cat) => {
-      const isSelected = cat.name === state.selectedAddCategory;
-      const btn = createEl('button', 'cat-option-btn' + (isSelected ? ' selected' : ''));
-      btn.type = 'button';
-      btn.dataset.action = 'pick-add-category';
-      btn.dataset.category = cat.name;
-
-      const b = createEl('span', 'mini-badge', cat.emoji);
-      b.style.backgroundColor = cat.colorHex;
-      btn.appendChild(b);
-      btn.appendChild(createEl('span', 'truncate', cat.shortName || cat.name));
-      grid.appendChild(btn);
-    });
-  }
-
-  function renderEditCategoryOptions() {
-    const list = document.getElementById('edit-category-options');
-    if (!list) return;
-    list.textContent = '';
-
-    state.categories.forEach((cat) => {
-      const isSelected = cat.name === state.selectedEditCategory;
-      const btn = createEl('button', 'edit-cat-row' + (isSelected ? ' selected' : ''));
-      btn.type = 'button';
-      btn.dataset.action = 'pick-edit-category';
-      btn.dataset.category = cat.name;
-
-      const left = createEl('div', 'cat-card-left');
-      const b = createEl('span', 'mini-badge', cat.emoji);
-      b.style.backgroundColor = cat.colorHex;
-      left.appendChild(b);
-      left.appendChild(createEl('span', 'truncate', cat.name));
-      btn.appendChild(left);
-
-      if (isSelected) btn.appendChild(createEl('span', 'text-emerald', '✓'));
-      list.appendChild(btn);
-    });
-  }
-
-  async function handleSaveSettings() {
-    const urlInp = document.getElementById('settings-url');
-    const secInp = document.getElementById('settings-secret');
-    const urlVal = urlInp ? urlInp.value.trim() : '';
-    const secVal = secInp ? secInp.value.trim() : '';
-
-    if (!urlVal || !urlVal.startsWith('https://script.google.com/')) {
-      showToast('Geçerli bir Apps Script URL girin.', false);
-      return;
-    }
-    if (!secVal) {
-      showToast('Güvenlik anahtarı boş bırakılamaz.', false);
-      return;
-    }
-
-    state.apiUrl = urlVal;
-    state.apiSecret = secVal;
-    saveStorage(STORAGE_KEYS.URL, urlVal);
-    saveStorage(STORAGE_KEYS.SECRET, secVal);
-    closeModal('settings-modal');
-    await syncSnapshot(false, true);
-  }
-
-  function handleForgetSettings() {
-    state.apiUrl = '';
-    state.apiSecret = '';
-    state.isLive = false;
-    state.syncStatus = 'Örnek Mod';
-    state.categories = DEMO_CATEGORIES.slice();
-    state.transactions = DEMO_TRANSACTIONS.slice();
-    state.manualCash = 1000.00;
-    state.userPickedPeriod = false;
-    removeStorage(STORAGE_KEYS.URL);
-    removeStorage(STORAGE_KEYS.SECRET);
-    removeStorage(STORAGE_KEYS.USER_PERIOD_LOCKED);
-    removeStorage(STORAGE_KEYS.SNAPSHOT_CACHE);
-    removeStorage(STORAGE_KEYS.PERIOD_PLANS_CACHE);
-    state.loadedPeriods = {};
-
-    const urlInp = document.getElementById('settings-url');
-    const secInp = document.getElementById('settings-secret');
-    if (urlInp) urlInp.value = '';
-    if (secInp) secInp.value = '';
-
-    closeModal('settings-modal');
+    persistCurrentStateToCache();
     renderApp();
-    showToast('Bağlantı bilgileri silindi.', false);
+  } catch (err) {
+    showToast('E-Tablo kaydı beklemede: ' + err.message);
+  }
+}
+
+async function handleSaveEditedCategory() {
+  const txId = state.editModal.txId;
+  const newCat = state.editModal.selectedCategory;
+  const learnRule = Boolean(document.getElementById('edit-modal-learn')?.checked);
+  if (!txId || !newCat) return;
+
+  const tx = state.transactions.find((t) => t.id === txId);
+  if (!tx) return;
+
+  const oldCat = tx.category;
+  tx.category = newCat;
+  if (learnRule && tx.merchant) {
+    state.transactions.forEach((other) => {
+      if (other.merchant === tx.merchant) other.category = newCat;
+    });
   }
 
-  function setupSmartExpenseInputs() {
-    const amtInp = document.getElementById('add-amount');
-    const merchInp = document.getElementById('add-merchant');
+  persistCurrentStateToCache();
+  closeModal('edit-modal');
+  renderApp();
+  showToast(`Kategori güncellendi: ${newCat}`);
 
-    if (amtInp) {
-      amtInp.setAttribute('inputmode', 'decimal');
-      amtInp.setAttribute('enterkeyhint', 'next');
-      amtInp.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          if (merchInp) merchInp.focus();
-        }
-      });
-    }
+  try {
+    await callBackendApi('update_category', {
+      id: txId,
+      category: newCat,
+      learnRule
+    });
+  } catch (err) {
+    tx.category = oldCat;
+    persistCurrentStateToCache();
+    renderApp();
+    showToast('Güncellenemedi: ' + err.message);
+  }
+}
 
-    if (merchInp) {
-      merchInp.setAttribute('enterkeyhint', 'done');
-      merchInp.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          handleSubmitExpense();
-        }
-      });
+async function handleDeleteExpenseFlow() {
+  const txId = state.editModal.txId;
+  if (!txId) return;
+
+  if (!state.editModal.confirmDelete) {
+    state.editModal.confirmDelete = true;
+    const btn = document.getElementById('edit-modal-delete-btn');
+    if (btn) {
+      btn.classList.remove('btn-danger-soft');
+      btn.classList.add('btn-danger-solid');
+      btn.textContent = '⚠️ Silmeyi Onayla';
     }
+    return;
   }
 
-  async function handleSubmitExpense() {
-    if (state.isSubmitting) return;
+  const idx = state.transactions.findIndex((t) => t.id === txId);
+  if (idx === -1) return;
 
-    const amtInp = document.getElementById('add-amount');
-    const weekSel = document.getElementById('add-week');
-    const merchInp = document.getElementById('add-merchant');
+  const removedTx = state.transactions[idx];
+  state.transactions.splice(idx, 1);
+  persistCurrentStateToCache();
+  closeModal('edit-modal');
+  renderApp();
+  showToast(`${removedTx.merchant} silindi`, removedTx);
 
-    const amount = amtInp ? parseFloat(amtInp.value) : 0;
-    const week = weekSel ? weekSel.value : state.activeWeekCode;
-    const merchant = merchInp ? merchInp.value.trim().toUpperCase() : '';
-    const category = state.selectedAddCategory;
-
-    if (!amount || amount <= 0 || amount > 100000) {
-      showToast('Tutar 0 ile 100.000 TL arasında olmalıdır.', false);
-      if (amtInp) amtInp.focus();
-      return;
-    }
-    if (!merchant) {
-      showToast('Lütfen iş yeri veya not girin.', false);
-      if (merchInp) merchInp.focus();
-      return;
-    }
-
-    closeModal('add-modal');
-
-    if (!state.apiUrl || !state.apiSecret) {
-      const tempTx = {
-        id: 'demo-' + Date.now(),
-        period: state.selectedPeriod,
-        week: week,
-        dateText: 'Bugün',
-        merchant: merchant,
-        category: category,
-        amount: amount,
-        source: 'Örnek'
-      };
-      state.transactions.unshift(tempTx);
-      state.manualCash = Math.round((state.manualCash - amount) * 100) / 100;
-      state.lastAddedTx = tempTx;
-      renderApp();
-      showToast(formatTL(amount, true) + ' bakiyeden düşüldü (Örnek)', true);
-      return;
-    }
-
-    state.isSubmitting = true;
-    try {
-      const res = await api('add_expense', {
-        amount: amount,
-        merchant: merchant,
-        category: category,
-        period: state.selectedPeriod,
-        week: week,
-        source: 'Mobil Kokpit'
-      });
-
-      const createdTx = {
-        id: res.id,
-        period: normalizePeriodKey(res.period) || state.selectedPeriod,
-        week: res.week || week,
-        dateText: 'Bugün',
-        merchant: res.merchant || merchant,
-        category: res.category || category,
-        amount: Number(res.amount) || amount,
-        source: 'Mobil Kokpit'
-      };
-      state.transactions.unshift(createdTx);
-      if (res.manualCash !== undefined) state.manualCash = Number(res.manualCash);
-      state.lastAddedTx = createdTx;
+  try {
+    const res = await callBackendApi('delete_expense', { id: removedTx.id });
+    if (res && typeof res.manualCash === 'number') {
+      state.manualCash = res.manualCash;
       persistCurrentStateToCache();
-      renderApp();
-      showToast(formatTL(amount, true) + ' bakiyeden düşüldü', true);
-    } catch (err) {
-      showToast(err.message, false);
-    } finally {
-      state.isSubmitting = false;
     }
+  } catch (err) {
+    showToast('E-Tablo silme hatası: ' + err.message);
   }
+}
 
-  async function handleSaveEditedCategory() {
-    const tx = state.transactions.find((t) => t.id === state.editingTxId);
-    if (!tx || !state.selectedEditCategory) return;
+async function handleUndoDeletedTx() {
+  const tx = state.toast.undoTx;
+  if (!tx) return;
+  state.toast.undoTx = null;
+  state.toast.message = '';
+  renderToast();
 
-    const learnCb = document.getElementById('edit-modal-learn');
-    const learnRule = Boolean(learnCb && learnCb.checked);
-    const newCat = state.selectedEditCategory;
+  state.transactions.unshift(tx);
+  persistCurrentStateToCache();
+  renderApp();
 
-    closeModal('edit-modal');
+  try {
+    await callBackendApi('add_expense', {
+      amount: tx.amount,
+      merchant: tx.merchant,
+      category: tx.category,
+      period: tx.period,
+      week: tx.week,
+      source: tx.source || 'Geri Al'
+    });
+    showToast('Harcama geri yüklendi.');
+  } catch (_) {}
+}
 
-    if (!state.apiUrl || !state.apiSecret) {
-      tx.category = newCat;
-      renderApp();
-      showToast('Kategori güncellendi: ' + newCat, false);
-      return;
-    }
-
-    try {
-      await api('update_category', {
-        id: tx.id,
-        category: newCat,
-        learnRule: learnRule
-      });
-      tx.category = newCat;
-      persistCurrentStateToCache();
-      renderApp();
-      showToast('Kategori güncellendi: ' + newCat, false);
-    } catch (err) {
-      showToast(err.message, false);
-    }
-  }
-
-  async function handleDeleteExpense() {
-    const tx = state.transactions.find((t) => t.id === state.editingTxId);
-    if (!tx) return;
-
-    const delBtn = document.getElementById('edit-modal-delete-btn');
-    if (state.confirmDeleteTxId !== tx.id) {
-      state.confirmDeleteTxId = tx.id;
-      if (delBtn) {
-        delBtn.textContent = '⚠️ Emin misiniz? Silmek için tekrar dokunun';
-        delBtn.classList.add('btn-danger-solid');
-      }
-      return;
-    }
-
-    closeModal('edit-modal');
-
-    if (!state.apiUrl || !state.apiSecret) {
-      state.transactions = state.transactions.filter((t) => t.id !== tx.id);
-      state.manualCash = Math.round((state.manualCash + tx.amount) * 100) / 100;
-      renderApp();
-      showToast('"' + tx.merchant + '" silindi', false);
-      return;
-    }
-
-    try {
-      const res = await api('delete_expense', { id: tx.id });
-      state.transactions = state.transactions.filter((t) => t.id !== tx.id);
-      if (res && res.manualCash !== undefined) state.manualCash = Number(res.manualCash);
-      persistCurrentStateToCache();
-      renderApp();
-      showToast('"' + tx.merchant + '" silindi (+' + formatTL(tx.amount, true) + ' iade)', false);
-    } catch (err) {
-      showToast(err.message, false);
-    }
-  }
-
-  async function handleUndoLast() {
-    if (!state.lastAddedTx || !state.lastAddedTx.id) return;
-    const removed = state.lastAddedTx;
-    state.lastAddedTx = null;
-    document.getElementById('toast-box').classList.add('hidden');
-
-    if (!state.apiUrl || !state.apiSecret) {
-      state.transactions = state.transactions.filter((t) => t.id !== removed.id);
-      state.manualCash = Math.round((state.manualCash + removed.amount) * 100) / 100;
-      renderApp();
-      showToast('Son işlem geri alındı (+' + formatTL(removed.amount, true) + ')', false);
-      return;
-    }
-
-    try {
-      const res = await api('delete_expense', { id: removed.id });
-      state.transactions = state.transactions.filter((t) => t.id !== removed.id);
-      if (res && res.manualCash !== undefined) state.manualCash = Number(res.manualCash);
-      persistCurrentStateToCache();
-      renderApp();
-      showToast('Son işlem geri alındı (+' + formatTL(removed.amount, true) + ')', false);
-    } catch (err) {
-      showToast(err.message, false);
-    }
-  }
-
+function bindGlobalEvents() {
   document.addEventListener('click', (event) => {
     const target = event.target.closest('[data-action]');
     if (!target) return;
 
-    const action = target.dataset.action;
-
+    const action = target.getAttribute('data-action');
     if (action === 'switch-tab') {
-      state.activeTab = target.dataset.tab || 'cuzdan';
-      saveStorage(STORAGE_KEYS.TAB, state.activeTab);
-      renderApp();
-      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-      if (state.activeTab === 'plan') {
-        fetchPeriodPlanIfNeeded(state.selectedPeriod);
+      const tab = target.getAttribute('data-tab');
+      if (tab) {
+        state.activeTab = tab;
+        renderApp();
       }
-    } else if (action === 'toggle-category-detail') {
-      const catName = target.dataset.categoryName || '';
-      const willOpen = state.expandedCategoryName !== catName;
-      state.expandedCategoryName = willOpen ? catName : null;
-      renderApp();
-      if (willOpen) {
-        requestAnimationFrame(() => {
-          const cardEl = Array.from(document.querySelectorAll('[data-cat-card]')).find(
-            (el) => el.dataset.catCard === catName
-          );
-          if (cardEl) {
-            cardEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-          }
-        });
-      }
-    } else if (action === 'set-defter-cat-filter') {
-      state.defterCategoryFilter = target.dataset.categoryName || 'ALL';
-      renderApp();
-    } else if (action === 'select-week') {
-      state.activeWeekCode = target.dataset.week || 'W1';
-      renderApp();
-    } else if (action === 'sync-now') {
-      syncSnapshot(false, true);
+    } else if (action === 'open-add-modal') {
+      openAddModal();
     } else if (action === 'open-settings') {
-      const urlInp = document.getElementById('settings-url');
-      const secInp = document.getElementById('settings-secret');
-      if (urlInp) urlInp.value = state.apiUrl;
-      if (secInp) secInp.value = state.apiSecret;
-      openModal('settings-modal');
+      openSettingsModal();
+    } else if (action === 'close-modal') {
+      const mId = target.getAttribute('data-modal');
+      if (mId) closeModal(mId);
+    } else if (action === 'close-modal-backdrop') {
+      if (event.target === target) {
+        const mId = target.getAttribute('data-modal');
+        if (mId) closeModal(mId);
+      }
     } else if (action === 'save-settings') {
       handleSaveSettings();
     } else if (action === 'forget-settings') {
       handleForgetSettings();
-    } else if (action === 'open-add-modal') {
-      const amtInp = document.getElementById('add-amount');
-      const merchInp = document.getElementById('add-merchant');
-      const weekSel = document.getElementById('add-week');
-      if (amtInp) amtInp.value = '';
-      if (merchInp) merchInp.value = '';
-      if (weekSel) weekSel.value = state.activeWeekCode;
-      renderAddCategoryGrid();
-      openModal('add-modal');
-      if (amtInp) {
-        requestAnimationFrame(() => amtInp.focus());
+    } else if (action === 'sync-now') {
+      syncSnapshot({ resetToCalendar: true });
+    } else if (action === 'select-week') {
+      const week = target.getAttribute('data-week');
+      if (week) {
+        state.selectedWeek = week;
+        renderApp();
       }
     } else if (action === 'quick-amount') {
-      const delta = Number(target.dataset.delta) || 0;
-      const amtInp = document.getElementById('add-amount');
-      if (amtInp) {
-        const cur = parseFloat(amtInp.value) || 0;
-        amtInp.value = String(cur + delta);
+      const delta = parseFloat(target.getAttribute('data-delta') || '0');
+      const input = document.getElementById('add-amount');
+      if (input && !isNaN(delta)) {
+        const current = parseFloat(input.value || '0') || 0;
+        input.value = String(current + delta);
       }
     } else if (action === 'pick-add-category') {
-      state.selectedAddCategory = target.dataset.category;
-      renderAddCategoryGrid();
-      const merchInp = document.getElementById('add-merchant');
-      if (merchInp && !merchInp.value.trim()) merchInp.focus();
+      const cat = target.getAttribute('data-category');
+      if (cat) {
+        state.addModal.category = cat;
+        renderAddCategoryGrid();
+      }
     } else if (action === 'submit-expense') {
       handleSubmitExpense();
-    } else if (action === 'open-edit-tx') {
-      const tx = state.transactions.find((t) => t.id === target.dataset.txId);
-      if (!tx) return;
-      state.editingTxId = tx.id;
-      state.selectedEditCategory = tx.category;
-      state.confirmDeleteTxId = null;
-      document.getElementById('edit-modal-merchant').textContent = tx.merchant;
-      document.getElementById('edit-modal-sub').textContent = formatTL(tx.amount, true) + ' · ' + tx.dateText;
-      const learnCb = document.getElementById('edit-modal-learn');
-      if (learnCb) learnCb.checked = false;
-      const delBtn = document.getElementById('edit-modal-delete-btn');
-      if (delBtn) {
-        delBtn.textContent = '🗑️ Bu Harcamayı Sil';
-        delBtn.classList.remove('btn-danger-solid');
-      }
-      renderEditCategoryOptions();
-      openModal('edit-modal');
+    } else if (action === 'open-edit-modal') {
+      const txId = target.getAttribute('data-tx-id');
+      if (txId) openEditModal(txId);
     } else if (action === 'pick-edit-category') {
-      state.selectedEditCategory = target.dataset.category;
-      renderEditCategoryOptions();
+      const cat = target.getAttribute('data-category');
+      if (cat) {
+        state.editModal.selectedCategory = cat;
+        renderEditCategoryOptions();
+      }
     } else if (action === 'save-edited-category') {
       handleSaveEditedCategory();
     } else if (action === 'request-delete-expense') {
-      handleDeleteExpense();
+      handleDeleteExpenseFlow();
     } else if (action === 'undo-last') {
-      handleUndoLast();
-    } else if (action === 'close-modal') {
-      closeModal(target.dataset.modal);
-    } else if (action === 'close-modal-backdrop') {
-      if (event.target === target) {
-        closeModal(target.dataset.modal);
-      }
+      handleUndoDeletedTx();
     }
   });
 
   document.addEventListener('change', (event) => {
-    const target = event.target;
-    if (target && target.dataset && target.dataset.action === 'change-period') {
-      const chosen = normalizePeriodKey(target.value) || target.value;
-      state.userPickedPeriod = true;
-      state.selectedPeriod = chosen;
-      saveStorage(STORAGE_KEYS.PERIOD, state.selectedPeriod);
-      saveStorage(STORAGE_KEYS.USER_PERIOD_LOCKED, '1');
-      const currentCalendarPeriod = getDefaultPeriodByDate();
-      state.activeWeekCode = (chosen === currentCalendarPeriod)
-        ? getActiveWeekFromDate().id
-        : 'W1';
+    if (event.target && event.target.id === 'period-select') {
+      state.selectedPeriod = event.target.value;
+      persistCurrentStateToCache();
       renderApp();
-      if (state.apiUrl && state.apiSecret) {
-        syncSnapshot(true, false);
-      }
-      if (state.activeTab === 'plan') {
-        fetchPeriodPlanIfNeeded(state.selectedPeriod);
-      }
     }
   });
 
   document.addEventListener('input', (event) => {
-    const target = event.target;
-    if (target && target.dataset && target.dataset.action === 'search-defter') {
-      state.searchQuery = target.value;
-      renderApp();
+    if (event.target && event.target.id === 'defter-search-input') {
+      state.searchQuery = event.target.value || '';
+      const mainEl = document.getElementById('main-content');
+      const listCard = mainEl?.querySelector('.tx-list-card');
+      const countPill = mainEl?.querySelector('.count-pill');
+      if (listCard && countPill) {
+        const filtered = getFilteredTransactions();
+        countPill.textContent = `${filtered.length} kayıt`;
+        listCard.innerHTML = filtered.length > 0
+          ? filtered.map((tx) => `
+              <button type="button" data-action="open-edit-modal" data-tx-id="${escapeHtml(tx.id)}" class="tx-row">
+                <div class="min-w-0">
+                  <p class="tx-merchant truncate">${escapeHtml(tx.merchant)}</p>
+                  <p class="tx-cat truncate">${escapeHtml(tx.category)}</p>
+                  <p class="tx-meta">${escapeHtml(tx.dateText || '')} · ${escapeHtml(tx.week || '')} · ${escapeHtml(tx.source || 'Kayıt')}</p>
+                </div>
+                <div class="tx-right">
+                  <p class="tx-amount num">-${formatCurrencyTr(tx.amount)}</p>
+                  <span class="tx-edit-hint">Düzenle</span>
+                </div>
+              </button>
+            `).join('')
+          : `<div style="padding:24px 8px;text-align:center;color:#64748B;font-size:12px;">Bu dönemde eşleşen harcama kaydı bulunamadı.</div>`;
+      }
     }
   });
+}
 
-  window.addEventListener('DOMContentLoaded', () => {
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').then((reg) => reg.update()).catch(() => {});
-    }
-    setupSmartExpenseInputs();
-    hydrateFromCacheOnBoot();
-    hydratePeriodPlansFromCache();
-    renderApp();
-    if (state.apiUrl && state.apiSecret) {
-      // Açılışta her zaman güncel aktif döneme (Ara 2026) hizalanır
-      syncSnapshot(true, true);
-    }
-  });
-})();
+function registerServiceWorker() {
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  loadPersistedState();
+  bindGlobalEvents();
+  registerServiceWorker();
+  renderApp();
+
+  if (state.apiUrl && state.apiSecret) {
+    syncSnapshot({ silent: true });
+  }
+});
