@@ -633,42 +633,6 @@
     }) + ' TL';
   }
 
-  /**
-   * Banka Tipografisi: Tam sayı kısmını kalın (800), kuruş ve para birimini
-   * zarif ve küçük (,00 TL) render eder.
-   */
-  function createAmountNode(val, tagName, className, prefix) {
-    const num = Number(val) || 0;
-    const formatted = num.toLocaleString('tr-TR', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
-    });
-    const parts = formatted.split(',');
-    const integerPart = (prefix || '') + parts[0];
-    const decimalPart = ',' + (parts[1] || '00') + ' TL';
-
-    const el = createEl(tagName || 'div', (className || '') + ' num');
-    el.appendChild(createEl('span', 'amt-int', integerPart));
-    el.appendChild(createEl('span', 'amt-dec', decimalPart));
-    return el;
-  }
-
-  /**
-   * Türkçe karakter uyumlu Title Case dönüşümü:
-   * "OZYURT MARKET" -> "Ozyurt Market", "İSTANBUL BÜFE" -> "İstanbul Büfe"
-   */
-  function toTurkishTitleCase(str) {
-    const raw = String(str || '').trim();
-    if (!raw) return '';
-    const keepUpper = ['A101', 'BİM', 'ŞOK', 'PTT', 'İETT', 'KMH', 'QNB', 'ING', 'POS', 'ATM', 'TL'];
-    return raw.split(/\s+/).map((word) => {
-      const upperWord = word.toLocaleUpperCase('tr-TR');
-      if (keepUpper.includes(upperWord)) return upperWord;
-      const lowerWord = word.toLocaleLowerCase('tr-TR');
-      return lowerWord.charAt(0).toLocaleUpperCase('tr-TR') + lowerWord.slice(1);
-    }).join(' ');
-  }
-
   function resolveStyle(catName, idx) {
     const lower = String(catName || '').toLowerCase();
     for (let i = 0; i < VISUAL_PRESETS.length; i++) {
@@ -1121,7 +1085,7 @@
           'p',
           'cat-sub truncate',
           lastCatTx
-            ? ('Son: ' + toTurkishTitleCase(lastCatTx.merchant) + ' (-' + formatTL(lastCatTx.amount, false) + ')')
+            ? ('Son: ' + lastCatTx.merchant + ' (-' + formatTL(lastCatTx.amount, false) + ')')
             : 'Bu hafta işlem yok'
         )
       );
@@ -1166,7 +1130,7 @@
           rowBtn.dataset.txId = tx.id;
 
           const rLeft = createEl('div', 'min-w-0');
-          rLeft.appendChild(createEl('p', 'tx-merchant truncate', toTurkishTitleCase(tx.merchant)));
+          rLeft.appendChild(createEl('p', 'tx-merchant truncate', tx.merchant));
           rLeft.appendChild(createEl('p', 'tx-meta truncate', tx.dateText + ' · ' + tx.source));
 
           const rRight = createEl('div', 'tx-right');
@@ -1204,7 +1168,7 @@
     const hMain = createEl('div', 'hero-main-row');
     const hLeftBlock = createEl('div', 'min-w-0');
     hLeftBlock.appendChild(createEl('span', 'hero-sublabel', 'Haftalık Kalan Bütçe'));
-    hLeftBlock.appendChild(createAmountNode(pace.remainingBudget, 'div', 'hero-amount'));
+    hLeftBlock.appendChild(createEl('div', 'hero-amount num', formatTL(pace.remainingBudget, true)));
     hMain.appendChild(hLeftBlock);
 
     const todayBox = createEl('div', 'today-pill-box');
@@ -1308,9 +1272,7 @@
     const q = (state.searchQuery || '').trim().toLowerCase();
     const filtered = weekScopedTx.filter((tx) => {
       if (!q) return true;
-      return tx.merchant.toLowerCase().includes(q)
-        || toTurkishTitleCase(tx.merchant).toLowerCase().includes(q)
-        || tx.category.toLowerCase().includes(q);
+      return tx.merchant.toLowerCase().includes(q) || tx.category.toLowerCase().includes(q);
     });
 
     const header = createEl('header', 'defter-header');
@@ -1363,10 +1325,10 @@
     const remRow = createEl('div', 'summary-row');
     remRow.appendChild(createEl('span', 'modal-title', activeWeekFilter === 'ALL' ? 'Kalan Esnek Bakiye' : (weekBadgeLabels[activeWeekFilter] + ' Kalan')));
     remRow.appendChild(
-      createAmountNode(
-        periodRemaining,
+      createEl(
         'span',
-        'instant-rem-val' + (periodRemaining < 0 ? ' text-rose' : '')
+        'instant-rem-val num' + (periodRemaining < 0 ? ' text-rose' : ''),
+        formatTL(periodRemaining, true)
       )
     );
     sumBox.appendChild(remRow);
@@ -1379,7 +1341,6 @@
     search.dataset.action = 'search-defter';
     frag.appendChild(search);
 
-    // 8pt Grid & Design Token uyumlu 5'li Hafta Filtre Şeridi
     const weekFilterBar = createEl('div', 'week-filter-bar');
     const weekFilters = [
       { code: 'ALL', title: 'Tümü', sub: periodTx.length + ' kayıt' },
@@ -1428,13 +1389,13 @@
         leftWrap.appendChild(catBadge);
 
         const info = createEl('div', 'min-w-0 statement-info');
-        info.appendChild(createEl('p', 'tx-merchant truncate', toTurkishTitleCase(tx.merchant)));
+        info.appendChild(createEl('p', 'tx-merchant truncate', tx.merchant));
         const weekText = weekFullNames[tx.week] || tx.week;
         info.appendChild(createEl('p', 'tx-meta truncate', weekText + ' · ' + tx.dateText + ' · ' + tx.source));
         leftWrap.appendChild(info);
 
         const right = createEl('div', 'tx-right');
-        right.appendChild(createAmountNode(tx.amount, 'p', 'tx-amount', '-'));
+        right.appendChild(createEl('p', 'tx-amount num', '-' + formatTL(tx.amount, true)));
         right.appendChild(createEl('span', 'tx-edit-hint', 'Değiştir'));
 
         btn.appendChild(leftWrap);
@@ -1491,7 +1452,7 @@
     incHead.appendChild(createEl('span', 'section-kicker', 'Aylık Toplam Gelir'));
     incHead.appendChild(createEl('span', 'cat-sub truncate', period.incomeDetail || ''));
     incCard.appendChild(incHead);
-    incCard.appendChild(createAmountNode(period.income, 'p', 'hero-amount plan-income-amount'));
+    incCard.appendChild(createEl('p', 'hero-amount num plan-income-amount', formatTL(period.income, true)));
     frag.appendChild(incCard);
 
     const g1 = createEl('div', 'grid-2');
@@ -1900,7 +1861,7 @@
       state.transactions = state.transactions.filter((t) => t.id !== tx.id);
       state.manualCash = Math.round((state.manualCash + tx.amount) * 100) / 100;
       renderApp();
-      showToast('"' + toTurkishTitleCase(tx.merchant) + '" silindi', false);
+      showToast('"' + tx.merchant + '" silindi', false);
       return;
     }
 
@@ -1910,7 +1871,7 @@
       if (res && res.manualCash !== undefined) state.manualCash = Number(res.manualCash);
       persistCurrentStateToCache();
       renderApp();
-      showToast('"' + toTurkishTitleCase(tx.merchant) + '" silindi (+' + formatTL(tx.amount, true) + ' iade)', false);
+      showToast('"' + tx.merchant + '" silindi (+' + formatTL(tx.amount, true) + ' iade)', false);
     } catch (err) {
       showToast(err.message, false);
     }
@@ -2018,7 +1979,7 @@
       state.editingTxId = tx.id;
       state.selectedEditCategory = tx.category;
       state.confirmDeleteTxId = null;
-      document.getElementById('edit-modal-merchant').textContent = toTurkishTitleCase(tx.merchant);
+      document.getElementById('edit-modal-merchant').textContent = tx.merchant;
       document.getElementById('edit-modal-sub').textContent = formatTL(tx.amount, true) + ' · ' + tx.dateText;
       const learnCb = document.getElementById('edit-modal-learn');
       if (learnCb) learnCb.checked = false;
