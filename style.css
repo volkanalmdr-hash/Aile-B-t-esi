@@ -1,5 +1,5 @@
 /* ==========================================================================
-Aile Bütçesi Mobil Kokpit — Tam Arayüz & Banka Design System (v22)
+Aile Bütçesi Mobil Kokpit — Tam Arayüz & Banka Design System (v23)
 ========================================================================== */
 
 :root {
@@ -839,8 +839,8 @@ padding: var(--space-3) var(--space-4);
 .plan-net-val { color: #34D399 !important; }
 .plan-net-share { color: #6EE7B7 !important; }
 
-/* Alt Navigasyon Çubuğu */
-.bottom-nav {
+/* Alt Navigasyon Çubuğu (Tüm Sınıf Varyantları Uyumlu) */
+.bottom-nav, nav.bottom-nav {
 position: fixed;
 bottom: 0;
 left: 50%;
@@ -848,47 +848,65 @@ transform: translateX(-50%);
 width: 100%;
 max-width: 480px;
 background: rgba(255, 255, 255, 0.96);
-backdrop-filter: blur(10px);
+backdrop-filter: blur(12px);
+-webkit-backdrop-filter: blur(12px);
 border-top: 1px solid var(--border-subtle);
-display: flex;
+display: grid;
+grid-template-columns: repeat(4, 1fr);
 align-items: center;
-justify-content: space-around;
-padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
 z-index: 30;
 }
 
-.nav-item {
+.bottom-nav button,
+.nav-item,
+.nav-btn {
 background: transparent;
 border: none;
+outline: none;
 display: flex;
 flex-direction: column;
 align-items: center;
-gap: 3px;
+justify-content: center;
+gap: 4px;
+font-family: inherit;
 font-size: 11px;
 font-weight: 700;
 color: var(--text-muted);
 cursor: pointer;
-padding: 4px 12px;
+padding: 6px 4px;
+border-radius: var(--radius-md);
+transition: color 0.15s ease, transform 0.1s ease;
 }
 
-.nav-item.active { color: var(--color-brand-primary); }
-.nav-icon { font-size: 18px; }
+.bottom-nav button svg,
+.nav-item svg,
+.nav-btn svg {
+width: 22px !important;
+height: 22px !important;
+flex-shrink: 0;
+}
 
+.bottom-nav button.active,
+.nav-item.active,
+.nav-btn.active {
+color: var(--color-brand-primary);
+}
+
+/* Sağdaki '+ Harcama' Aksiyon Butonu Vurgusu */
+.bottom-nav button[data-action="open-add-modal"],
 .fab-btn {
-width: 50px;
-height: 50px;
-border-radius: 50%;
+color: var(--color-brand-primary);
+}
+
+.bottom-nav button[data-action="open-add-modal"] svg {
 background: linear-gradient(135deg, var(--color-brand-primary), var(--color-brand-light));
 color: #FFFFFF;
-border: none;
-font-size: 26px;
-font-weight: 700;
-display: flex;
-align-items: center;
-justify-content: center;
-box-shadow: 0 6px 16px rgba(4, 120, 87, 0.35);
-margin-top: -18px;
-cursor: pointer;
+padding: 4px;
+border-radius: 50%;
+width: 26px !important;
+height: 26px !important;
+box-shadow: 0 3px 10px rgba(4, 120, 87, 0.3);
 }
 
 /* Modallar & Formlar */
@@ -1081,11 +1099,3 @@ font-size: 11px;
 font-weight: 800;
 cursor: pointer;
 }
-
-
-`sw.js` dosyanızdaki önbellek adını da **`v22`** yapmayı unutmayın:
-```javascript
-const CACHE_NAME = 'aile-butcesi-static-v22';
-
-
-Bu eksiksiz style.css dosyasını GitHub'a yüklediğinizde tüm ekran düzeni, kartlar, alt menü ve yeni banka tipografisi kusursuz şekilde geri gelecektir!
