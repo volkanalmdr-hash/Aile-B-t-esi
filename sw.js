@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aile-butcesi-static-v15';
+const CACHE_NAME = 'aile-butcesi-static-v16';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -30,7 +30,6 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  // Yalnızca aynı origin (GitHub Pages statik dosyaları) önbelleğe alınır; API'ye karışılmaz
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(
