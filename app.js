@@ -611,7 +611,7 @@
     categories: DEMO_CATEGORIES.slice(),
     manualCash: 43000.00,
     searchQuery: '',
-    defterCategoryFilter: 'ALL',
+    defterWeekFilter: 'ALL',
     transactions: DEMO_TRANSACTIONS.slice(),
     lastAddedTx: null,
     selectedAddCategory: DEMO_CATEGORIES[0].name,
@@ -977,8 +977,8 @@
   }
 
   /**
-   * Üstteki ay seçici ikonu: Artık tüm sekmelerde (Cüzdan, Defter, Hedef Kağıdı)
-   * 15 dönemin tamamını (Kas 2026 - Oca 2028) 0 ms gecikmeyle listeler!
+   * Üstteki ay seçici ikonu: Tüm sekmelerde (Cüzdan, Defter, Hedef Kağıdı)
+   * 15 dönemin tamamını (Kas 2026 - Oca 2028) 0 ms gecikmeyle listeler.
    */
   function buildPeriodSelect() {
     const wrap = createEl('div', 'period-select-wrap');
@@ -1019,7 +1019,6 @@
     hLeft.appendChild(syncBtn);
 
     const hRight = createEl('div', 'header-right');
-    // Üstteki ay seçici ikonu: 15 ayın tamamına 0 ms gecikmeyle erişim
     hRight.appendChild(buildPeriodSelect());
 
     const gearBtn = createEl('button', 'gear-btn', '⚙️');
@@ -1294,13 +1293,17 @@
   function renderDefterTab() {
     const frag = createEl('div', 'animate-tab');
     const periodTx = state.transactions.filter((tx) => tx.period === state.selectedPeriod);
-    const totalSpentPeriod = periodTx.reduce((sum, tx) => sum + (Number(tx.amount) || 0), 0);
+    const activeWeekFilter = state.defterWeekFilter || 'ALL';
+
+    // Seçili haftaya göre temel kayıt havuzu (üst özet kutusu ve arama buna göre çalışır)
+    const weekScopedTx = activeWeekFilter === 'ALL'
+      ? periodTx
+      : periodTx.filter((tx) => tx.week === activeWeekFilter);
+
+    const totalFilteredSpent = weekScopedTx.reduce((sum, tx) => sum + (Number(tx.amount) || 0), 0);
 
     const q = (state.searchQuery || '').trim().toLowerCase();
-    const activeCatFilter = state.defterCategoryFilter || 'ALL';
-    const filtered = periodTx.filter((tx) => {
-      const catMatch = activeCatFilter === 'ALL' || tx.category.toLowerCase() === activeCatFilter.toLowerCase();
-      if (!catMatch) return false;
+    const filtered = weekScopedTx.filter((tx) => {
       if (!q) return true;
       return tx.merchant.toLowerCase().includes(q) || tx.category.toLowerCase().includes(q);
     });
@@ -1308,7 +1311,7 @@
     const header = createEl('header', 'defter-header');
     const hLeft = createEl('div', 'min-w-0');
     hLeft.appendChild(createEl('h1', 'page-title', 'Günlük Defter'));
-    hLeft.appendChild(createEl('p', 'page-sub', 'Esnek hesap özeti ve harcama kayıtları'));
+    hLeft.appendChild(createEl('p', 'page-sub', 'Kronolojik hesap ekstresi ve harcama akışı'));
     header.appendChild(hLeft);
 
     const hRight = createEl('div', 'header-right');
@@ -1316,29 +1319,44 @@
     header.appendChild(hRight);
     frag.appendChild(header);
 
+    const weekBadgeLabels = {
+      ALL: 'Tüm Dönem',
+      W1: '1. Hafta',
+      W2: '2. Hafta',
+      W3: '3. Hafta',
+      W4: '4. Hafta'
+    };
+
     const sumBox = createEl('section', 'summary-box');
     const sumHead = createEl('div', 'summary-head');
     sumHead.appendChild(createEl('h2', 'summary-head-title', 'Cüzdan · Esnek Hesap'));
-    sumHead.appendChild(createEl('span', 'summary-period-badge', state.selectedPeriod + ' · ' + filtered.length + ' Kayıt'));
+    sumHead.appendChild(
+      createEl(
+        'span',
+        'summary-period-badge',
+        state.selectedPeriod + ' · ' + (weekBadgeLabels[activeWeekFilter] || 'Tüm Dönem') + ' (' + filtered.length + ')'
+      )
+    );
     sumBox.appendChild(sumHead);
 
+    const ceilingVal = activeWeekFilter === 'ALL' ? 43000 : 10750;
     const cashRow = createEl('div', 'summary-row');
-    cashRow.appendChild(createEl('span', 'form-label', 'Esnek Hesap Tavanı'));
-    cashRow.appendChild(createEl('span', 'cat-mid-val num', formatTL(43000, true)));
+    cashRow.appendChild(createEl('span', 'form-label', activeWeekFilter === 'ALL' ? 'Dönem Esnek Tavanı' : 'Haftalık Hedef Tavan'));
+    cashRow.appendChild(createEl('span', 'cat-mid-val num', formatTL(ceilingVal, true)));
     sumBox.appendChild(cashRow);
 
     const spentRow = createEl('div', 'summary-row');
-    spentRow.appendChild(createEl('span', 'form-label', 'Dönem Harcaması'));
-    spentRow.appendChild(createEl('span', 'cat-mid-val num text-rose', '-' + formatTL(totalSpentPeriod, true)));
+    spentRow.appendChild(createEl('span', 'form-label', activeWeekFilter === 'ALL' ? 'Dönem Harcaması' : (weekBadgeLabels[activeWeekFilter] + ' Harcaması')));
+    spentRow.appendChild(createEl('span', 'cat-mid-val num text-rose', '-' + formatTL(totalFilteredSpent, true)));
     sumBox.appendChild(spentRow);
 
     const isCalendarActive = state.selectedPeriod === getDefaultPeriodByDate();
-    const periodRemaining = isCalendarActive
-      ? state.manualCash
-      : Math.round((43000 - totalSpentPeriod) * 100) / 100;
+    const periodRemaining = activeWeekFilter === 'ALL'
+      ? (isCalendarActive ? state.manualCash : Math.round((43000 - totalFilteredSpent) * 100) / 100)
+      : Math.round((10750 - totalFilteredSpent) * 100) / 100;
 
     const remRow = createEl('div', 'summary-row');
-    remRow.appendChild(createEl('span', 'modal-title', 'Kalan Esnek Bakiye'));
+    remRow.appendChild(createEl('span', 'modal-title', activeWeekFilter === 'ALL' ? 'Kalan Esnek Bakiye' : (weekBadgeLabels[activeWeekFilter] + ' Kalan')));
     remRow.appendChild(
       createEl(
         'span',
@@ -1352,103 +1370,94 @@
     const search = createEl('input', 'search-input');
     search.type = 'search';
     search.value = state.searchQuery;
-    search.placeholder = 'İş yeri veya not ara...';
+    search.placeholder = 'İş yeri veya kategori ara...';
     search.dataset.action = 'search-defter';
     frag.appendChild(search);
 
-    const chipsBar = createEl('div', '');
-    chipsBar.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 12px;width:100%;max-width:100%;box-sizing:border-box;';
+    // Tek satırda dokunması kolay 5 adet Hafta Filtresi şeridi
+    const weekFilterBar = createEl('div', '');
+    weekFilterBar.style.cssText = 'display:grid;grid-template-columns:repeat(5, minmax(0, 1fr));gap:5px;padding:0 16px 12px;width:100%;max-width:100%;box-sizing:border-box;';
 
-    const allChip = createEl('button', '', 'Tümü (' + periodTx.length + ')');
-    allChip.type = 'button';
-    allChip.dataset.action = 'set-defter-cat-filter';
-    allChip.dataset.categoryName = 'ALL';
-    const isAllActive = activeCatFilter === 'ALL';
-    allChip.style.cssText = 'border-radius:999px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;max-width:100%;border:1px solid ' + (isAllActive ? '#047857' : '#CBD5E1') + ';background:' + (isAllActive ? '#047857' : '#FFFFFF') + ';color:' + (isAllActive ? '#FFFFFF' : '#334155') + ';';
-    chipsBar.appendChild(allChip);
+    const weekFilters = [
+      { code: 'ALL', title: 'Tümü', sub: periodTx.length + ' kayıt' },
+      { code: 'W1', title: '1. Hafta', sub: '5–11' },
+      { code: 'W2', title: '2. Hafta', sub: '12–18' },
+      { code: 'W3', title: '3. Hafta', sub: '19–25' },
+      { code: 'W4', title: '4. Hafta', sub: '26–4' }
+    ];
 
-    state.categories.forEach((cat) => {
-      const catCount = periodTx.filter((t) => t.category.toLowerCase() === cat.name.toLowerCase()).length;
-      const isSelected = activeCatFilter.toLowerCase() === cat.name.toLowerCase();
-      const chip = createEl('button', '', cat.emoji + ' ' + (cat.shortName || cat.name) + ' (' + catCount + ')');
+    weekFilters.forEach((wf) => {
+      const isSelected = activeWeekFilter === wf.code;
+      const chip = createEl('button', '');
       chip.type = 'button';
-      chip.dataset.action = 'set-defter-cat-filter';
-      chip.dataset.categoryName = cat.name;
-      chip.style.cssText = 'border-radius:999px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:1px solid ' + (isSelected ? cat.colorHex : '#CBD5E1') + ';background:' + (isSelected ? cat.colorHex : '#FFFFFF') + ';color:' + (isSelected ? '#FFFFFF' : '#334155') + ';';
-      chipsBar.appendChild(chip);
+      chip.dataset.action = 'set-defter-week-filter';
+      chip.dataset.weekCode = wf.code;
+      chip.style.cssText = 'display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;padding:6px 2px;cursor:pointer;touch-action:manipulation;min-width:0;transition:all 0.15s ease;border:1px solid ' + (isSelected ? '#047857' : '#CBD5E1') + ';background:' + (isSelected ? '#047857' : '#FFFFFF') + ';color:' + (isSelected ? '#FFFFFF' : '#1E293B') + ';box-shadow:' + (isSelected ? '0 2px 6px rgba(4,120,87,0.25)' : 'none') + ';';
+
+      const tSpan = createEl('span', '', wf.title);
+      tSpan.style.cssText = 'font-size:11px;font-weight:700;line-height:1.2;white-space:nowrap;';
+      const sSpan = createEl('span', '', wf.sub);
+      sSpan.style.cssText = 'font-size:9.5px;font-weight:600;margin-top:2px;opacity:' + (isSelected ? '0.9' : '0.65') + ';white-space:nowrap;';
+
+      chip.appendChild(tSpan);
+      chip.appendChild(sSpan);
+      weekFilterBar.appendChild(chip);
     });
-    frag.appendChild(chipsBar);
+    frag.appendChild(weekFilterBar);
 
     if (filtered.length === 0) {
       const emptyCard = createEl('section', 'tx-list-card');
-      emptyCard.appendChild(createEl('p', 'page-sub', 'Bu dönem için henüz esnek harcama kaydı bulunmuyor.'));
+      emptyCard.appendChild(createEl('p', 'page-sub', 'Seçili filtre için henüz esnek harcama kaydı bulunmuyor.'));
       frag.appendChild(emptyCard);
       return frag;
     }
 
-    const groupsMap = {};
+    // Tek temiz kart içinde kronolojik banka ekstresi akışı (En yeniden en eskiye)
+    const statementCard = createEl('section', 'tx-list-card');
+    statementCard.style.paddingTop = '4px';
+    statementCard.style.paddingBottom = '4px';
+
+    const weekFullNames = {
+      W1: '1. Hafta',
+      W2: '2. Hafta',
+      W3: '3. Hafta',
+      W4: '4. Hafta'
+    };
+
     filtered.forEach((tx) => {
-      const key = tx.category || 'Diğer';
-      if (!groupsMap[key]) groupsMap[key] = [];
-      groupsMap[key].push(tx);
+      const meta = getCategoryMeta(tx.category);
+      const btn = createEl('button', 'tx-row');
+      btn.type = 'button';
+      btn.dataset.action = 'open-edit-tx';
+      btn.dataset.txId = tx.id;
+      btn.style.gap = '10px';
+
+      // Sol: Renkli kategori ikonu + İş Yeri Adı (kalın) + Hafta · Tarih · Kaynak
+      const leftWrap = createEl('div', '');
+      leftWrap.style.cssText = 'display:flex;align-items:center;gap:10px;min-width:0;flex:1;';
+
+      const catBadge = createEl('span', 'mini-badge', meta.emoji);
+      catBadge.style.cssText = 'width:32px;height:32px;border-radius:10px;font-size:15px;flex-shrink:0;background-color:' + meta.colorHex + ';';
+      leftWrap.appendChild(catBadge);
+
+      const info = createEl('div', 'min-w-0');
+      info.style.flex = '1';
+      info.appendChild(createEl('p', 'tx-merchant truncate', tx.merchant));
+      const weekText = weekFullNames[tx.week] || tx.week;
+      info.appendChild(createEl('p', 'tx-meta truncate', weekText + ' · ' + tx.dateText + ' · ' + tx.source));
+      leftWrap.appendChild(info);
+
+      // Sağ: -Tutar (kırmızı) + Değiştir ipucu
+      const right = createEl('div', 'tx-right');
+      right.appendChild(createEl('p', 'tx-amount num', '-' + formatTL(tx.amount, true)));
+      right.appendChild(createEl('span', 'tx-edit-hint', 'Değiştir'));
+
+      btn.appendChild(leftWrap);
+      btn.appendChild(right);
+      statementCard.appendChild(btn);
     });
 
-    const orderedCatNames = state.categories.map((c) => c.name);
-    Object.keys(groupsMap).forEach((k) => {
-      if (!orderedCatNames.includes(k)) orderedCatNames.push(k);
-    });
-
-    orderedCatNames.forEach((catName) => {
-      const items = groupsMap[catName];
-      if (!items || items.length === 0) return;
-
-      const meta = getCategoryMeta(catName);
-      const groupTotal = items.reduce((s, t) => s + (Number(t.amount) || 0), 0);
-
-      const groupCard = createEl('section', 'tx-list-card');
-      groupCard.style.paddingTop = '10px';
-      groupCard.style.paddingBottom = '6px';
-
-      const gHead = createEl('div', '');
-      gHead.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:8px;margin-bottom:4px;border-bottom:1px solid #E2E8F0;';
-
-      const gLeft = createEl('div', 'cat-card-left');
-      gLeft.style.cssText = 'display:flex;align-items:center;gap:8px;min-width:0;flex:1;';
-      const gBadge = createEl('span', 'mini-badge', meta.emoji);
-      gBadge.style.backgroundColor = meta.colorHex;
-      gLeft.appendChild(gBadge);
-      const gTitle = createEl('span', 'cat-name truncate', meta.shortName || meta.name);
-      gTitle.style.cssText = 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;';
-      gLeft.appendChild(gTitle);
-
-      const gRight = createEl('span', 'cat-limit num', formatTL(groupTotal, true));
-      gRight.style.flexShrink = '0';
-      gHead.appendChild(gLeft);
-      gHead.appendChild(gRight);
-      groupCard.appendChild(gHead);
-
-      items.forEach((tx) => {
-        const btn = createEl('button', 'tx-row');
-        btn.type = 'button';
-        btn.dataset.action = 'open-edit-tx';
-        btn.dataset.txId = tx.id;
-
-        const info = createEl('div', 'min-w-0');
-        info.appendChild(createEl('p', 'tx-merchant truncate', tx.merchant));
-        info.appendChild(createEl('p', 'tx-meta truncate', tx.week + ' · ' + tx.dateText + ' · ' + tx.source));
-
-        const right = createEl('div', 'tx-right');
-        right.appendChild(createEl('p', 'tx-amount num', '-' + formatTL(tx.amount, true)));
-        right.appendChild(createEl('span', 'tx-edit-hint', 'Değiştir'));
-
-        btn.appendChild(info);
-        btn.appendChild(right);
-        groupCard.appendChild(btn);
-      });
-
-      frag.appendChild(groupCard);
-    });
-
+    frag.appendChild(statementCard);
     return frag;
   }
 
@@ -1983,8 +1992,8 @@
           }
         });
       }
-    } else if (action === 'set-defter-cat-filter') {
-      state.defterCategoryFilter = target.dataset.categoryName || 'ALL';
+    } else if (action === 'set-defter-week-filter') {
+      state.defterWeekFilter = target.dataset.weekCode || 'ALL';
       renderApp();
     } else if (action === 'select-week') {
       state.activeWeekCode = target.dataset.week || 'W1';
@@ -2072,7 +2081,6 @@
       state.activeWeekCode = (target.value === currentCalendarPeriod)
         ? getActiveWeekFromDate().id
         : 'W1';
-      // 15 ayın tamamı bellekte hazır olduğu için 0 ms gecikmeyle anında çizilir
       renderApp();
     }
   });
