@@ -1032,28 +1032,6 @@
     header.appendChild(hRight);
     frag.appendChild(header);
 
-    // Seçilen aya ait E-Tablo Plan Özeti Şeridi (15 ayın tamamında anında güncellenir)
-    const isDebtFree = (Number(period.closingDebt) || 0) === 0;
-    const planMiniStrip = createEl('div', '');
-    planMiniStrip.style.cssText = 'margin:0 16px 12px;padding:10px 13px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;display:flex;justify-content:space-between;align-items:center;gap:8px;box-shadow:0 1px 2px rgba(15,23,42,0.03);';
-
-    const pmLeft = createEl('div', 'min-w-0');
-    pmLeft.appendChild(createEl('p', 'tx-meta', (period.fullMonthTitle || period.label) + ' · Gelir / Sabit'));
-    pmLeft.appendChild(createEl('p', 'tx-merchant num truncate', formatTL(period.income, false) + ' / ' + formatTL(period.fixedExpenses, false)));
-
-    const pmRight = createEl('div', 'tx-right');
-    pmRight.appendChild(createEl('p', 'tx-meta', isDebtFree ? 'Birikim Fazlası' : 'Kapanış Borcu'));
-    const pmVal = createEl(
-      'p',
-      'tx-merchant num ' + (isDebtFree ? 'text-emerald' : 'text-rose'),
-      formatTL(isDebtFree ? (period.netDiff || 0) : (period.closingDebt || 0), false)
-    );
-    pmRight.appendChild(pmVal);
-
-    planMiniStrip.appendChild(pmLeft);
-    planMiniStrip.appendChild(pmRight);
-    frag.appendChild(planMiniStrip);
-
     let sumActiveWeekSpent = 0;
     let sumWeeklyLimits = 0;
     const categoryTotals = [];
