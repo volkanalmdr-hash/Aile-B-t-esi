@@ -10,7 +10,6 @@
     PERIOD_PLANS_CACHE: 'ab_period_plans_cache_v2'
   };
 
-  // Repoda sıfır kişisel veri: yalnızca bağlantı yokken görünen anonim örnekler
   const DEMO_CATEGORIES = [
     { id: 'cat-1', name: 'Market ve yemek', shortName: 'Market & Yemek', emoji: '🛒', ceiling: 20000, weeklyLimit: 5000, colorHex: '#10B981' },
     { id: 'cat-2', name: 'Çocuk harçlık', shortName: 'Çocuk Harçlık', emoji: '🎒', ceiling: 4000, weeklyLimit: 1000, colorHex: '#0EA5E9' },
@@ -37,7 +36,6 @@
 
   const FALLBACK_COLORS = ['#10B981', '#0EA5E9', '#8B5CF6', '#6366F1', '#EC4899', '#F59E0B', '#14B8A6', '#F97316'];
 
-  // Finansal Özgürlük Planı Dönem Projeksiyonları (15 Ay: Kas 2026 - Oca 2028, Canlı E-Tablo ile anında senkronize)
   const PERIOD_PLANS = {
     'Kas 2026': {
       label: 'Kas 2026',
@@ -635,6 +633,42 @@
     }) + ' TL';
   }
 
+  /**
+   * Banka Tipografisi: Tam sayı kısmını kalın (800), kuruş ve para birimini
+   * zarif ve küçük (,00 TL) render eder.
+   */
+  function createAmountNode(val, tagName, className, prefix) {
+    const num = Number(val) || 0;
+    const formatted = num.toLocaleString('tr-TR', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+    const parts = formatted.split(',');
+    const integerPart = (prefix || '') + parts[0];
+    const decimalPart = ',' + (parts[1] || '00') + ' TL';
+
+    const el = createEl(tagName || 'div', (className || '') + ' num');
+    el.appendChild(createEl('span', 'amt-int', integerPart));
+    el.appendChild(createEl('span', 'amt-dec', decimalPart));
+    return el;
+  }
+
+  /**
+   * Türkçe karakter uyumlu Title Case dönüşümü:
+   * "OZYURT MARKET" -> "Ozyurt Market", "İSTANBUL BÜFE" -> "İstanbul Büfe"
+   */
+  function toTurkishTitleCase(str) {
+    const raw = String(str || '').trim();
+    if (!raw) return '';
+    const keepUpper = ['A101', 'BİM', 'ŞOK', 'PTT', 'İETT', 'KMH', 'QNB', 'ING', 'POS', 'ATM', 'TL'];
+    return raw.split(/\s+/).map((word) => {
+      const upperWord = word.toLocaleUpperCase('tr-TR');
+      if (keepUpper.includes(upperWord)) return upperWord;
+      const lowerWord = word.toLocaleLowerCase('tr-TR');
+      return lowerWord.charAt(0).toLocaleUpperCase('tr-TR') + lowerWord.slice(1);
+    }).join(' ');
+  }
+
   function resolveStyle(catName, idx) {
     const lower = String(catName || '').toLowerCase();
     for (let i = 0; i < VISUAL_PRESETS.length; i++) {
@@ -976,10 +1010,6 @@
     return el;
   }
 
-  /**
-   * Üstteki ay seçici ikonu: Tüm sekmelerde (Cüzdan, Defter, Hedef Kağıdı)
-   * 15 dönemin tamamını (Kas 2026 - Oca 2028) 0 ms gecikmeyle listeler.
-   */
   function buildPeriodSelect() {
     const wrap = createEl('div', 'period-select-wrap');
     const sel = createEl('select', 'period-select');
@@ -1063,24 +1093,18 @@
       const hasExpandableDetails = catWeekTxs.length > 0 && !isSingleCompleted;
       const isExpanded = hasExpandableDetails && state.expandedCategoryName === cat.name;
 
-      const card = createEl('div', 'spendee-card');
+      const card = createEl('div', 'spendee-card cat-card-shell' + (isExpanded ? ' is-expanded' : ''));
       card.dataset.catCard = cat.name;
-      card.style.padding = '0';
-      card.style.overflow = 'hidden';
-      card.style.scrollMarginBottom = '105px';
       if (isExpanded) {
         card.style.borderColor = cat.colorHex;
       }
 
-      const toggleBtn = createEl(hasExpandableDetails ? 'button' : 'div', '');
+      const toggleBtn = createEl(hasExpandableDetails ? 'button' : 'div', 'cat-card-trigger');
       if (hasExpandableDetails) {
         toggleBtn.type = 'button';
         toggleBtn.dataset.action = 'toggle-category-detail';
         toggleBtn.dataset.categoryName = cat.name;
         toggleBtn.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
-        toggleBtn.style.cssText = 'width:100%;background:transparent;border:none;padding:13px;text-align:left;cursor:pointer;touch-action:manipulation;display:block;';
-      } else {
-        toggleBtn.style.cssText = 'width:100%;padding:13px;display:block;';
       }
 
       const top = createEl('div', 'cat-card-top');
@@ -1096,7 +1120,9 @@
         createEl(
           'p',
           'cat-sub truncate',
-          lastCatTx ? ('Son: ' + lastCatTx.merchant + ' (-' + formatTL(lastCatTx.amount, false) + ')') : 'Bu hafta işlem yok'
+          lastCatTx
+            ? ('Son: ' + toTurkishTitleCase(lastCatTx.merchant) + ' (-' + formatTL(lastCatTx.amount, false) + ')')
+            : 'Bu hafta işlem yok'
         )
       );
       cLeft.appendChild(tBox);
@@ -1128,23 +1154,19 @@
       card.appendChild(toggleBtn);
 
       if (isExpanded && hasExpandableDetails) {
-        const drawer = createEl('div', '');
-        drawer.style.cssText = 'background:#F8FAFC;border-top:1px solid #E2E8F0;padding:10px 13px 12px;';
-
-        const dHead = createEl('div', '');
-        dHead.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:11px;font-weight:700;color:#475569;';
+        const drawer = createEl('div', 'cat-drawer');
+        const dHead = createEl('div', 'cat-drawer-head');
         dHead.appendChild(createEl('span', '', activeWeekInfo.shortLabel + ' Harcamaları (' + catWeekTxs.length + ')'));
         drawer.appendChild(dHead);
 
         catWeekTxs.forEach((tx) => {
-          const rowBtn = createEl('button', 'tx-row');
+          const rowBtn = createEl('button', 'tx-row tx-row-compact');
           rowBtn.type = 'button';
-          rowBtn.style.padding = '8px 0';
           rowBtn.dataset.action = 'open-edit-tx';
           rowBtn.dataset.txId = tx.id;
 
           const rLeft = createEl('div', 'min-w-0');
-          rLeft.appendChild(createEl('p', 'tx-merchant truncate', tx.merchant));
+          rLeft.appendChild(createEl('p', 'tx-merchant truncate', toTurkishTitleCase(tx.merchant)));
           rLeft.appendChild(createEl('p', 'tx-meta truncate', tx.dateText + ' · ' + tx.source));
 
           const rRight = createEl('div', 'tx-right');
@@ -1169,25 +1191,7 @@
     const hero = createEl('section', 'hero-card');
 
     const smartInfo = buildSmartStatusBanner(activeWeekInfo, pace, state.selectedPeriod);
-    const smartStrip = createEl('div', 'smart-status-strip');
-    smartStrip.style.cssText = 'display:flex;align-items:center;gap:6px;padding:7px 10px;margin-bottom:10px;border-radius:10px;font-size:11.5px;font-weight:600;line-height:1.35;';
-    if (smartInfo.tone === 'danger') {
-      smartStrip.style.backgroundColor = 'rgba(244, 63, 94, 0.22)';
-      smartStrip.style.border = '1px solid rgba(251, 113, 133, 0.45)';
-      smartStrip.style.color = '#FFE4E6';
-    } else if (smartInfo.tone === 'warn') {
-      smartStrip.style.backgroundColor = 'rgba(245, 158, 11, 0.22)';
-      smartStrip.style.border = '1px solid rgba(251, 191, 36, 0.45)';
-      smartStrip.style.color = '#FEF3C7';
-    } else if (smartInfo.tone === 'good') {
-      smartStrip.style.backgroundColor = 'rgba(16, 185, 129, 0.22)';
-      smartStrip.style.border = '1px solid rgba(52, 211, 153, 0.4)';
-      smartStrip.style.color = '#D1FAE5';
-    } else {
-      smartStrip.style.backgroundColor = 'rgba(255, 255, 255, 0.1)';
-      smartStrip.style.border = '1px solid rgba(255, 255, 255, 0.16)';
-      smartStrip.style.color = '#E2E8F0';
-    }
+    const smartStrip = createEl('div', 'smart-status-strip tone-' + smartInfo.tone);
     smartStrip.appendChild(createEl('span', '', smartInfo.icon));
     smartStrip.appendChild(createEl('span', 'truncate', smartInfo.text));
     hero.appendChild(smartStrip);
@@ -1200,7 +1204,7 @@
     const hMain = createEl('div', 'hero-main-row');
     const hLeftBlock = createEl('div', 'min-w-0');
     hLeftBlock.appendChild(createEl('span', 'hero-sublabel', 'Haftalık Kalan Bütçe'));
-    hLeftBlock.appendChild(createEl('div', 'hero-amount num', formatTL(pace.remainingBudget, true)));
+    hLeftBlock.appendChild(createAmountNode(pace.remainingBudget, 'div', 'hero-amount'));
     hMain.appendChild(hLeftBlock);
 
     const todayBox = createEl('div', 'today-pill-box');
@@ -1295,7 +1299,6 @@
     const periodTx = state.transactions.filter((tx) => tx.period === state.selectedPeriod);
     const activeWeekFilter = state.defterWeekFilter || 'ALL';
 
-    // Seçili haftaya göre temel kayıt havuzu (üst özet kutusu ve arama buna göre çalışır)
     const weekScopedTx = activeWeekFilter === 'ALL'
       ? periodTx
       : periodTx.filter((tx) => tx.week === activeWeekFilter);
@@ -1305,7 +1308,9 @@
     const q = (state.searchQuery || '').trim().toLowerCase();
     const filtered = weekScopedTx.filter((tx) => {
       if (!q) return true;
-      return tx.merchant.toLowerCase().includes(q) || tx.category.toLowerCase().includes(q);
+      return tx.merchant.toLowerCase().includes(q)
+        || toTurkishTitleCase(tx.merchant).toLowerCase().includes(q)
+        || tx.category.toLowerCase().includes(q);
     });
 
     const header = createEl('header', 'defter-header');
@@ -1358,10 +1363,10 @@
     const remRow = createEl('div', 'summary-row');
     remRow.appendChild(createEl('span', 'modal-title', activeWeekFilter === 'ALL' ? 'Kalan Esnek Bakiye' : (weekBadgeLabels[activeWeekFilter] + ' Kalan')));
     remRow.appendChild(
-      createEl(
+      createAmountNode(
+        periodRemaining,
         'span',
-        'instant-rem-val num' + (periodRemaining < 0 ? ' text-rose' : ''),
-        formatTL(periodRemaining, true)
+        'instant-rem-val' + (periodRemaining < 0 ? ' text-rose' : '')
       )
     );
     sumBox.appendChild(remRow);
@@ -1374,10 +1379,8 @@
     search.dataset.action = 'search-defter';
     frag.appendChild(search);
 
-    // Tek satırda dokunması kolay 5 adet Hafta Filtresi şeridi
-    const weekFilterBar = createEl('div', '');
-    weekFilterBar.style.cssText = 'display:grid;grid-template-columns:repeat(5, minmax(0, 1fr));gap:5px;padding:0 16px 12px;width:100%;max-width:100%;box-sizing:border-box;';
-
+    // 8pt Grid & Design Token uyumlu 5'li Hafta Filtre Şeridi
+    const weekFilterBar = createEl('div', 'week-filter-bar');
     const weekFilters = [
       { code: 'ALL', title: 'Tümü', sub: periodTx.length + ' kayıt' },
       { code: 'W1', title: '1. Hafta', sub: '5–11' },
@@ -1388,19 +1391,13 @@
 
     weekFilters.forEach((wf) => {
       const isSelected = activeWeekFilter === wf.code;
-      const chip = createEl('button', '');
+      const chip = createEl('button', 'week-filter-chip' + (isSelected ? ' is-active' : ''));
       chip.type = 'button';
       chip.dataset.action = 'set-defter-week-filter';
       chip.dataset.weekCode = wf.code;
-      chip.style.cssText = 'display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;padding:6px 2px;cursor:pointer;touch-action:manipulation;min-width:0;transition:all 0.15s ease;border:1px solid ' + (isSelected ? '#047857' : '#CBD5E1') + ';background:' + (isSelected ? '#047857' : '#FFFFFF') + ';color:' + (isSelected ? '#FFFFFF' : '#1E293B') + ';box-shadow:' + (isSelected ? '0 2px 6px rgba(4,120,87,0.25)' : 'none') + ';';
 
-      const tSpan = createEl('span', '', wf.title);
-      tSpan.style.cssText = 'font-size:11px;font-weight:700;line-height:1.2;white-space:nowrap;';
-      const sSpan = createEl('span', '', wf.sub);
-      sSpan.style.cssText = 'font-size:9.5px;font-weight:600;margin-top:2px;opacity:' + (isSelected ? '0.9' : '0.65') + ';white-space:nowrap;';
-
-      chip.appendChild(tSpan);
-      chip.appendChild(sSpan);
+      chip.appendChild(createEl('span', 'wf-title', wf.title));
+      chip.appendChild(createEl('span', 'wf-sub', wf.sub));
       weekFilterBar.appendChild(chip);
     });
     frag.appendChild(weekFilterBar);
@@ -1409,55 +1406,45 @@
       const emptyCard = createEl('section', 'tx-list-card');
       emptyCard.appendChild(createEl('p', 'page-sub', 'Seçili filtre için henüz esnek harcama kaydı bulunmuyor.'));
       frag.appendChild(emptyCard);
-      return frag;
+    } else {
+      const statementCard = createEl('section', 'tx-list-card statement-card');
+      const weekFullNames = {
+        W1: '1. Hafta',
+        W2: '2. Hafta',
+        W3: '3. Hafta',
+        W4: '4. Hafta'
+      };
+
+      filtered.forEach((tx) => {
+        const meta = getCategoryMeta(tx.category);
+        const btn = createEl('button', 'tx-row statement-row');
+        btn.type = 'button';
+        btn.dataset.action = 'open-edit-tx';
+        btn.dataset.txId = tx.id;
+
+        const leftWrap = createEl('div', 'statement-left');
+        const catBadge = createEl('span', 'mini-badge statement-badge', meta.emoji);
+        catBadge.style.backgroundColor = meta.colorHex;
+        leftWrap.appendChild(catBadge);
+
+        const info = createEl('div', 'min-w-0 statement-info');
+        info.appendChild(createEl('p', 'tx-merchant truncate', toTurkishTitleCase(tx.merchant)));
+        const weekText = weekFullNames[tx.week] || tx.week;
+        info.appendChild(createEl('p', 'tx-meta truncate', weekText + ' · ' + tx.dateText + ' · ' + tx.source));
+        leftWrap.appendChild(info);
+
+        const right = createEl('div', 'tx-right');
+        right.appendChild(createAmountNode(tx.amount, 'p', 'tx-amount', '-'));
+        right.appendChild(createEl('span', 'tx-edit-hint', 'Değiştir'));
+
+        btn.appendChild(leftWrap);
+        btn.appendChild(right);
+        statementCard.appendChild(btn);
+      });
+
+      frag.appendChild(statementCard);
     }
 
-    // Tek temiz kart içinde kronolojik banka ekstresi akışı (En yeniden en eskiye)
-    const statementCard = createEl('section', 'tx-list-card');
-    statementCard.style.paddingTop = '4px';
-    statementCard.style.paddingBottom = '4px';
-
-    const weekFullNames = {
-      W1: '1. Hafta',
-      W2: '2. Hafta',
-      W3: '3. Hafta',
-      W4: '4. Hafta'
-    };
-
-    filtered.forEach((tx) => {
-      const meta = getCategoryMeta(tx.category);
-      const btn = createEl('button', 'tx-row');
-      btn.type = 'button';
-      btn.dataset.action = 'open-edit-tx';
-      btn.dataset.txId = tx.id;
-      btn.style.gap = '10px';
-
-      // Sol: Renkli kategori ikonu + İş Yeri Adı (kalın) + Hafta · Tarih · Kaynak
-      const leftWrap = createEl('div', '');
-      leftWrap.style.cssText = 'display:flex;align-items:center;gap:10px;min-width:0;flex:1;';
-
-      const catBadge = createEl('span', 'mini-badge', meta.emoji);
-      catBadge.style.cssText = 'width:32px;height:32px;border-radius:10px;font-size:15px;flex-shrink:0;background-color:' + meta.colorHex + ';';
-      leftWrap.appendChild(catBadge);
-
-      const info = createEl('div', 'min-w-0');
-      info.style.flex = '1';
-      info.appendChild(createEl('p', 'tx-merchant truncate', tx.merchant));
-      const weekText = weekFullNames[tx.week] || tx.week;
-      info.appendChild(createEl('p', 'tx-meta truncate', weekText + ' · ' + tx.dateText + ' · ' + tx.source));
-      leftWrap.appendChild(info);
-
-      // Sağ: -Tutar (kırmızı) + Değiştir ipucu
-      const right = createEl('div', 'tx-right');
-      right.appendChild(createEl('p', 'tx-amount num', '-' + formatTL(tx.amount, true)));
-      right.appendChild(createEl('span', 'tx-edit-hint', 'Değiştir'));
-
-      btn.appendChild(leftWrap);
-      btn.appendChild(right);
-      statementCard.appendChild(btn);
-    });
-
-    frag.appendChild(statementCard);
     return frag;
   }
 
@@ -1487,9 +1474,8 @@
     goalBox.appendChild(gTop);
 
     const gTrack = createEl('div', 'progress-track');
-    const gFill = createEl('div', 'progress-fill');
+    const gFill = createEl('div', 'progress-fill goal-progress-fill');
     gFill.style.width = debtFreePct + '%';
-    gFill.style.background = 'linear-gradient(90deg, #047857, #10B981)';
     gTrack.appendChild(gFill);
     goalBox.appendChild(gTrack);
 
@@ -1500,18 +1486,12 @@
     header.appendChild(goalBox);
     frag.appendChild(header);
 
-    const incCard = createEl('div', 'spendee-card');
-    incCard.style.marginTop = '12px';
-    incCard.style.marginLeft = '16px';
-    incCard.style.marginRight = '16px';
+    const incCard = createEl('div', 'spendee-card plan-income-card');
     const incHead = createEl('div', 'cat-card-top');
     incHead.appendChild(createEl('span', 'section-kicker', 'Aylık Toplam Gelir'));
     incHead.appendChild(createEl('span', 'cat-sub truncate', period.incomeDetail || ''));
     incCard.appendChild(incHead);
-    const incVal = createEl('p', 'hero-amount num', formatTL(period.income, true));
-    incVal.style.color = '#020617';
-    incVal.style.margin = '4px 0 0';
-    incCard.appendChild(incVal);
+    incCard.appendChild(createAmountNode(period.income, 'p', 'hero-amount plan-income-amount'));
     frag.appendChild(incCard);
 
     const g1 = createEl('div', 'grid-2');
@@ -1618,24 +1598,20 @@
     const netBar = createEl('div', 'plan-net-diff');
     const nbL = createEl('div', 'min-w-0');
     nbL.appendChild(
-      createEl('p', 'modal-title', isDebtFree ? 'BİRİKİME AKTARILAN NET FARK' : 'BORCU AZALTAN NET FARK')
-    ).style.color = '#FFFFFF';
+      createEl('p', 'modal-title plan-net-title', isDebtFree ? 'BİRİKİME AKTARILAN NET FARK' : 'BORCU AZALTAN NET FARK')
+    );
     nbL.appendChild(
       createEl(
         'p',
-        'tx-meta',
+        'tx-meta plan-net-sub',
         isDebtFree
           ? ('Birikim Fonuna Aktarılan' + (cumulativeSavings > 0 ? (' · Kümülatif: ' + formatTL(cumulativeSavings, false)) : ''))
           : 'Avans Borcuna Aktarılan'
       )
-    ).style.color = '#A7F3D0';
+    );
     const nbR = createEl('div', 'tx-right');
-    const nbVal = createEl('p', 'cat-mid-val num', formatTL(period.netDiff || 0, true));
-    nbVal.style.color = '#34D399';
-    nbR.appendChild(nbVal);
-    const nbShare = createEl('span', 'tx-meta num', period.netDiffShare || '');
-    nbShare.style.color = '#6EE7B7';
-    nbR.appendChild(nbShare);
+    nbR.appendChild(createEl('p', 'cat-mid-val num plan-net-val', formatTL(period.netDiff || 0, true)));
+    nbR.appendChild(createEl('span', 'tx-meta num plan-net-share', period.netDiffShare || ''));
     netBar.appendChild(nbL);
     netBar.appendChild(nbR);
     sheetCard.appendChild(netBar);
@@ -1803,7 +1779,7 @@
 
     const amount = amtInp ? parseFloat(amtInp.value) : 0;
     const week = weekSel ? weekSel.value : state.activeWeekCode;
-    const merchant = merchInp ? merchInp.value.trim().toUpperCase() : '';
+    const merchant = merchInp ? merchInp.value.trim().toLocaleUpperCase('tr-TR') : '';
     const category = state.selectedAddCategory;
 
     if (!amount || amount <= 0 || amount > 100000) {
@@ -1924,7 +1900,7 @@
       state.transactions = state.transactions.filter((t) => t.id !== tx.id);
       state.manualCash = Math.round((state.manualCash + tx.amount) * 100) / 100;
       renderApp();
-      showToast('"' + tx.merchant + '" silindi', false);
+      showToast('"' + toTurkishTitleCase(tx.merchant) + '" silindi', false);
       return;
     }
 
@@ -1934,7 +1910,7 @@
       if (res && res.manualCash !== undefined) state.manualCash = Number(res.manualCash);
       persistCurrentStateToCache();
       renderApp();
-      showToast('"' + tx.merchant + '" silindi (+' + formatTL(tx.amount, true) + ' iade)', false);
+      showToast('"' + toTurkishTitleCase(tx.merchant) + '" silindi (+' + formatTL(tx.amount, true) + ' iade)', false);
     } catch (err) {
       showToast(err.message, false);
     }
@@ -2042,7 +2018,7 @@
       state.editingTxId = tx.id;
       state.selectedEditCategory = tx.category;
       state.confirmDeleteTxId = null;
-      document.getElementById('edit-modal-merchant').textContent = tx.merchant;
+      document.getElementById('edit-modal-merchant').textContent = toTurkishTitleCase(tx.merchant);
       document.getElementById('edit-modal-sub').textContent = formatTL(tx.amount, true) + ' · ' + tx.dateText;
       const learnCb = document.getElementById('edit-modal-learn');
       if (learnCb) learnCb.checked = false;
