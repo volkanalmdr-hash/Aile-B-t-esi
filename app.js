@@ -37,7 +37,7 @@
 
   const FALLBACK_COLORS = ['#10B981', '#0EA5E9', '#8B5CF6', '#6366F1', '#EC4899', '#F59E0B', '#14B8A6', '#F97316'];
 
-  // Finansal Özgürlük Planı Dönem Projeksiyonları (500 TL Aylık Bağış kalemi dahil, Canlı E-Tablo ile senkronize)
+  // Finansal Özgürlük Planı Dönem Projeksiyonları (15 Ay: Kas 2026 - Oca 2028, Canlı E-Tablo ile anında senkronize)
   const PERIOD_PLANS = {
     'Kas 2026': {
       label: 'Kas 2026',
@@ -507,16 +507,6 @@
     return 'Oca 2028';
   }
 
-  function getCockpitPeriodKeys() {
-    const allKeys = Object.keys(PERIOD_PLANS);
-    const currentKey = getDefaultPeriodByDate();
-    const idx = allKeys.indexOf(currentKey);
-    if (idx === -1) return allKeys.slice(0, 2);
-    const visible = [allKeys[idx]];
-    if (allKeys[idx + 1]) visible.push(allKeys[idx + 1]);
-    return visible;
-  }
-
   function computeCumulativeSavingsForPeriod(targetKey) {
     const periodKeys = Object.keys(PERIOD_PLANS);
     const targetIdx = periodKeys.indexOf(targetKey);
@@ -610,10 +600,7 @@
 
   const savedTab = loadStorage(STORAGE_KEYS.TAB, 'cuzdan');
   const savedPeriod = loadStorage(STORAGE_KEYS.PERIOD, getDefaultPeriodByDate());
-  const initialCockpitKeys = getCockpitPeriodKeys();
-  const initialPeriod = (savedTab === 'plan' ? PERIOD_PLANS[savedPeriod] : initialCockpitKeys.includes(savedPeriod))
-    ? savedPeriod
-    : getDefaultPeriodByDate();
+  const initialPeriod = PERIOD_PLANS[savedPeriod] ? savedPeriod : getDefaultPeriodByDate();
 
   const state = {
     apiUrl: loadStorage(STORAGE_KEYS.URL, ''),
@@ -745,10 +732,10 @@
 
   function applySnapshot(data, forceCalendarReset) {
     if (!data || typeof data !== 'object') return;
-    const allowedKeys = state.activeTab === 'plan' ? Object.keys(PERIOD_PLANS) : getCockpitPeriodKeys();
+    const allKeys = Object.keys(PERIOD_PLANS);
     const currentCalendarPeriod = getDefaultPeriodByDate();
     const rawServerPeriod = data.calendarPeriod || data.activePeriod;
-    const targetPeriod = (rawServerPeriod && allowedKeys.includes(rawServerPeriod))
+    const targetPeriod = (rawServerPeriod && allKeys.includes(rawServerPeriod))
       ? rawServerPeriod
       : currentCalendarPeriod;
 
@@ -756,7 +743,7 @@
       state.userPickedPeriod = false;
     }
 
-    if ((forceCalendarReset || !state.userPickedPeriod) && targetPeriod && allowedKeys.includes(targetPeriod)) {
+    if ((forceCalendarReset || !state.userPickedPeriod) && targetPeriod && allKeys.includes(targetPeriod)) {
       state.selectedPeriod = targetPeriod;
       saveStorage(STORAGE_KEYS.PERIOD, state.selectedPeriod);
       state.activeWeekCode = (targetPeriod === currentCalendarPeriod)
@@ -873,7 +860,7 @@
       state.isLive = true;
       state.syncStatus = 'Canlı · ' + t;
       renderApp();
-      if (!silent) showToast('Canlı E-Tablo verileri güncellendi (' + state.selectedPeriod + ')', false);
+      if (!silent) showToast('Tüm 15 dönem ve canlı veriler güncellendi', false);
     } catch (err) {
       if (!hadCache) {
         state.isLive = false;
@@ -883,50 +870,6 @@
       }
       renderApp();
       if (!silent) showToast(err.message, false);
-    }
-  }
-
-  async function fetchPeriodPlanIfNeeded(periodKey) {
-    if (!periodKey || !PERIOD_PLANS[periodKey]) return;
-    if (!state.apiUrl || !state.apiSecret) return;
-    if (state.loadedPeriods[periodKey]) return;
-
-    const cachedPlans = loadCachedPeriodPlans();
-    if (cachedPlans[periodKey]) {
-      PERIOD_PLANS[periodKey] = Object.assign({}, PERIOD_PLANS[periodKey], cachedPlans[periodKey]);
-      state.loadedPeriods[periodKey] = true;
-      renderApp();
-      return;
-    }
-
-    state.loadingPeriodKey = periodKey;
-    renderApp();
-
-    try {
-      const data = await api('get_period_plan', { period: periodKey });
-      if (data && typeof data === 'object') {
-        const planPayload = data.periodPlans && data.periodPlans[periodKey]
-          ? data.periodPlans[periodKey]
-          : (data.plan || data);
-        if (planPayload && typeof planPayload === 'object') {
-          const merged = Object.assign({}, PERIOD_PLANS[periodKey], planPayload);
-          if (merged.income > 0 && merged.totalExpense > 0) {
-            merged.totalExpenseShare = ((merged.totalExpense / merged.income) * 100).toFixed(1).replace('.', ',') + '%';
-            if (merged.netDiff !== undefined) {
-              merged.netDiffShare = ((merged.netDiff / merged.income) * 100).toFixed(1).replace('.', ',') + '%';
-            }
-          }
-          PERIOD_PLANS[periodKey] = merged;
-          saveCachedPeriodPlan(periodKey, merged);
-        }
-      }
-      state.loadedPeriods[periodKey] = true;
-    } catch (_) {
-    } finally {
-      if (state.loadingPeriodKey === periodKey) {
-        state.loadingPeriodKey = null;
-      }
-      renderApp();
     }
   }
 
@@ -975,13 +918,13 @@
       if (pace.actualPct > 100) {
         return {
           icon: '⚠️',
-          text: weekNum + '. Hafta tamamlandı · Tavan %' + (pace.actualPct - 100) + ' aşıldı',
+          text: weekNum + '. Hafta · Tavan %' + (pace.actualPct - 100) + ' aşıldı',
           tone: 'danger'
         };
       }
       return {
-        icon: '✅',
-        text: weekNum + '. Hafta özeti · Bütçenin %' + pace.actualPct + "'i kullanıldı (" + formatTL(pace.remainingBudget, false) + ' arttı)',
+        icon: '📅',
+        text: periodKey + ' · ' + weekNum + '. Hafta (Kalan: ' + formatTL(pace.remainingBudget, false) + ')',
         tone: 'good'
       };
     }
@@ -1033,13 +976,17 @@
     return el;
   }
 
-  function buildPeriodSelect(onlyCockpitTwo) {
+  /**
+   * Üstteki ay seçici ikonu: Artık tüm sekmelerde (Cüzdan, Defter, Hedef Kağıdı)
+   * 15 dönemin tamamını (Kas 2026 - Oca 2028) 0 ms gecikmeyle listeler!
+   */
+  function buildPeriodSelect() {
     const wrap = createEl('div', 'period-select-wrap');
     const sel = createEl('select', 'period-select');
-    sel.setAttribute('aria-label', 'Bütçe Dönemi Seçin');
+    sel.setAttribute('aria-label', 'Bütçe Dönemi Seçin (15 Ay)');
     sel.dataset.action = 'change-period';
 
-    const keys = onlyCockpitTwo ? getCockpitPeriodKeys() : Object.keys(PERIOD_PLANS);
+    const keys = Object.keys(PERIOD_PLANS);
     keys.forEach((key) => {
       const opt = createEl('option', '', PERIOD_PLANS[key].label);
       opt.value = key;
@@ -1054,10 +1001,6 @@
 
   function renderCuzdanTab() {
     const frag = createEl('div', 'animate-tab');
-    const cockpitKeys = getCockpitPeriodKeys();
-    if (!cockpitKeys.includes(state.selectedPeriod)) {
-      state.selectedPeriod = cockpitKeys[0] || getDefaultPeriodByDate();
-    }
     const period = PERIOD_PLANS[state.selectedPeriod] || PERIOD_PLANS['Ara 2026'];
     const periodTx = state.transactions.filter((tx) => tx.period === state.selectedPeriod);
     const activeWeekInfo = WEEK_DEFINITIONS[state.activeWeekCode] || getActiveWeekFromDate();
@@ -1076,7 +1019,8 @@
     hLeft.appendChild(syncBtn);
 
     const hRight = createEl('div', 'header-right');
-    hRight.appendChild(buildPeriodSelect(true));
+    // Üstteki ay seçici ikonu: 15 ayın tamamına 0 ms gecikmeyle erişim
+    hRight.appendChild(buildPeriodSelect());
 
     const gearBtn = createEl('button', 'gear-btn', '⚙️');
     gearBtn.type = 'button';
@@ -1087,6 +1031,28 @@
     header.appendChild(hLeft);
     header.appendChild(hRight);
     frag.appendChild(header);
+
+    // Seçilen aya ait E-Tablo Plan Özeti Şeridi (15 ayın tamamında anında güncellenir)
+    const isDebtFree = (Number(period.closingDebt) || 0) === 0;
+    const planMiniStrip = createEl('div', '');
+    planMiniStrip.style.cssText = 'margin:0 16px 12px;padding:10px 13px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;display:flex;justify-content:space-between;align-items:center;gap:8px;box-shadow:0 1px 2px rgba(15,23,42,0.03);';
+
+    const pmLeft = createEl('div', 'min-w-0');
+    pmLeft.appendChild(createEl('p', 'tx-meta', (period.fullMonthTitle || period.label) + ' · Gelir / Sabit'));
+    pmLeft.appendChild(createEl('p', 'tx-merchant num truncate', formatTL(period.income, false) + ' / ' + formatTL(period.fixedExpenses, false)));
+
+    const pmRight = createEl('div', 'tx-right');
+    pmRight.appendChild(createEl('p', 'tx-meta', isDebtFree ? 'Birikim Fazlası' : 'Kapanış Borcu'));
+    const pmVal = createEl(
+      'p',
+      'tx-merchant num ' + (isDebtFree ? 'text-emerald' : 'text-rose'),
+      formatTL(isDebtFree ? (period.netDiff || 0) : (period.closingDebt || 0), false)
+    );
+    pmRight.appendChild(pmVal);
+
+    planMiniStrip.appendChild(pmLeft);
+    planMiniStrip.appendChild(pmRight);
+    frag.appendChild(planMiniStrip);
 
     let sumActiveWeekSpent = 0;
     let sumWeeklyLimits = 0;
@@ -1362,18 +1328,20 @@
     });
 
     const header = createEl('header', 'defter-header');
-    const hLeft = createEl('div', '');
+    const hLeft = createEl('div', 'min-w-0');
     hLeft.appendChild(createEl('h1', 'page-title', 'Günlük Defter'));
     hLeft.appendChild(createEl('p', 'page-sub', 'Esnek hesap özeti ve harcama kayıtları'));
     header.appendChild(hLeft);
-    header.appendChild(createEl('span', 'count-pill num', filtered.length + ' Kayıt'));
+
+    const hRight = createEl('div', 'header-right');
+    hRight.appendChild(buildPeriodSelect());
+    header.appendChild(hRight);
     frag.appendChild(header);
 
-    // Yeni Cüzdan Sekmesi Esnek Hesap Özeti Kartı
     const sumBox = createEl('section', 'summary-box');
     const sumHead = createEl('div', 'summary-head');
     sumHead.appendChild(createEl('h2', 'summary-head-title', 'Cüzdan · Esnek Hesap'));
-    sumHead.appendChild(createEl('span', 'summary-period-badge', state.selectedPeriod));
+    sumHead.appendChild(createEl('span', 'summary-period-badge', state.selectedPeriod + ' · ' + filtered.length + ' Kayıt'));
     sumBox.appendChild(sumHead);
 
     const cashRow = createEl('div', 'summary-row');
@@ -1386,13 +1354,18 @@
     spentRow.appendChild(createEl('span', 'cat-mid-val num text-rose', '-' + formatTL(totalSpentPeriod, true)));
     sumBox.appendChild(spentRow);
 
+    const isCalendarActive = state.selectedPeriod === getDefaultPeriodByDate();
+    const periodRemaining = isCalendarActive
+      ? state.manualCash
+      : Math.round((43000 - totalSpentPeriod) * 100) / 100;
+
     const remRow = createEl('div', 'summary-row');
     remRow.appendChild(createEl('span', 'modal-title', 'Kalan Esnek Bakiye'));
     remRow.appendChild(
       createEl(
         'span',
-        'instant-rem-val num' + (state.manualCash < 0 ? ' text-rose' : ''),
-        formatTL(state.manualCash, true)
+        'instant-rem-val num' + (periodRemaining < 0 ? ' text-rose' : ''),
+        formatTL(periodRemaining, true)
       )
     );
     sumBox.appendChild(remRow);
@@ -1430,7 +1403,7 @@
 
     if (filtered.length === 0) {
       const emptyCard = createEl('section', 'tx-list-card');
-      emptyCard.appendChild(createEl('p', 'page-sub', 'Bu filtreye uygun harcama kaydı bulunamadı.'));
+      emptyCard.appendChild(createEl('p', 'page-sub', 'Bu dönem için henüz esnek harcama kaydı bulunmuyor.'));
       frag.appendChild(emptyCard);
       return frag;
     }
@@ -1515,12 +1488,9 @@
     const topRow = createEl('div', 'top-header');
     const hLeft = createEl('div', 'min-w-0');
     hLeft.appendChild(createEl('h1', 'page-title', period.fullMonthTitle || period.label));
-    const subText = (state.loadingPeriodKey === state.selectedPeriod)
-      ? (period.label + ' dönemi sunucudan yükleniyor...')
-      : (period.stageNote || period.rangeText);
-    hLeft.appendChild(createEl('p', 'page-sub truncate', subText));
+    hLeft.appendChild(createEl('p', 'page-sub truncate', period.stageNote || period.rangeText));
     topRow.appendChild(hLeft);
-    topRow.appendChild(buildPeriodSelect(false));
+    topRow.appendChild(buildPeriodSelect());
     header.appendChild(topRow);
 
     const goalBox = createEl('div', 'goal-banner');
@@ -2018,19 +1988,8 @@
     if (action === 'switch-tab') {
       state.activeTab = target.dataset.tab || 'cuzdan';
       saveStorage(STORAGE_KEYS.TAB, state.activeTab);
-      if (state.activeTab !== 'plan') {
-        const cockpitKeys = getCockpitPeriodKeys();
-        if (!cockpitKeys.includes(state.selectedPeriod)) {
-          state.selectedPeriod = cockpitKeys[0] || getDefaultPeriodByDate();
-          saveStorage(STORAGE_KEYS.PERIOD, state.selectedPeriod);
-          state.activeWeekCode = getActiveWeekFromDate().id;
-        }
-      }
       renderApp();
       window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-      if (state.activeTab === 'plan') {
-        fetchPeriodPlanIfNeeded(state.selectedPeriod);
-      }
     } else if (action === 'toggle-category-detail') {
       const catName = target.dataset.categoryName || '';
       const willOpen = state.expandedCategoryName !== catName;
@@ -2135,10 +2094,8 @@
       state.activeWeekCode = (target.value === currentCalendarPeriod)
         ? getActiveWeekFromDate().id
         : 'W1';
+      // 15 ayın tamamı bellekte hazır olduğu için 0 ms gecikmeyle anında çizilir
       renderApp();
-      if (state.activeTab === 'plan') {
-        fetchPeriodPlanIfNeeded(state.selectedPeriod);
-      }
     }
   });
 
