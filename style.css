@@ -901,7 +901,7 @@ background: var(--color-brand-tint);
 color: var(--color-brand-dark);
 }
 
-/* Alt Navigasyon Çubuğu (Tüm Sınıf & Nitelik Varyantları Uyumlu) */
+/* Alt Navigasyon Çubuğu (Tek Satır Yatay Hizalama Garantili) */
 nav,
 .bottom-nav,
 .tab-bar,
@@ -916,11 +916,21 @@ background: rgba(255, 255, 255, 0.97) !important;
 backdrop-filter: blur(12px) !important;
 -webkit-backdrop-filter: blur(12px) !important;
 border-top: 1px solid var(--border-subtle) !important;
-display: grid !important;
-grid-template-columns: repeat(4, 1fr) !important;
+display: flex !important;
+flex-direction: row !important;
 align-items: center !important;
-padding: 8px 8px calc(8px + env(safe-area-inset-bottom)) !important;
+justify-content: space-around !important;
+padding: 6px 8px calc(6px + env(safe-area-inset-bottom)) !important;
 z-index: 40 !important;
+}
+
+nav > div,
+.bottom-nav > div {
+display: flex !important;
+flex-direction: row !important;
+align-items: center !important;
+justify-content: space-around !important;
+width: 100% !important;
 }
 
 nav button,
@@ -935,15 +945,15 @@ display: flex !important;
 flex-direction: column !important;
 align-items: center !important;
 justify-content: center !important;
-gap: 4px !important;
+gap: 3px !important;
 font-family: inherit !important;
 font-size: 11px !important;
 font-weight: 700 !important;
 color: var(--text-muted) !important;
 cursor: pointer !important;
-padding: 6px 4px !important;
+padding: 4px 2px !important;
+flex: 1 1 0% !important;
 min-width: 0 !important;
-width: 100% !important;
 height: auto !important;
 border-radius: var(--radius-md) !important;
 }
