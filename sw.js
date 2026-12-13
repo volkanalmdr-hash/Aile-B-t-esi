@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aile-butcesi-static-v29';
+const CACHE_NAME = 'aile-butcesi-static-v31';
 const STATIC_ASSETS = [
   './',
   './index.html',
