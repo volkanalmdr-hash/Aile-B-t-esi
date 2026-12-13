@@ -146,7 +146,7 @@
       border-radius: 24px;
       padding: 16px;
       box-shadow: 0 12px 28px rgba(4, 120, 87, 0.24);
-      margin-bottom: 16px;
+      margin-bottom: 12px;
     }
 
     .hero-top-row {
@@ -318,7 +318,6 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 6px;
-      margin-bottom: 10px;
     }
 
     .week-pill {
@@ -361,36 +360,39 @@
       color: #047857;
     }
 
-    /* En Alttaki Akıllı Durum Şeridi */
+    /* Hero Altındaki Akıllı Durum Şeridi (Açık Zemin Uyumlu) */
     .smart-status-strip {
       display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 9px 12px;
-      border-radius: 12px;
+      gap: 9px;
+      padding: 11px 13px;
+      border-radius: 16px;
       font-size: 12.5px;
       line-height: 1.4;
-      font-weight: 600;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-weight: 700;
+      margin-bottom: 12px;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      color: #334155;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035);
     }
 
     .smart-status-strip.tone-warn {
-      background: rgba(245, 158, 11, 0.22);
-      border-color: rgba(253, 224, 71, 0.35);
-      color: #FEF08A;
+      background: #FFFBEB;
+      border-color: #FDE68A;
+      color: #92400E;
     }
 
     .smart-status-strip.tone-danger {
-      background: rgba(244, 63, 94, 0.28);
-      border-color: rgba(253, 164, 175, 0.45);
-      color: #FECDD3;
+      background: #FFF1F2;
+      border-color: #FECDD3;
+      color: #BE123C;
     }
 
     .smart-status-strip.tone-good {
-      background: rgba(16, 185, 129, 0.22);
-      border-color: rgba(167, 243, 208, 0.35);
-      color: #D1FAE5;
+      background: #ECFDF5;
+      border-color: #A7F3D0;
+      color: #065F46;
     }
 
     /* Kategori Başlık & Kompakt 2 Satırlı Kartlar */
@@ -1225,9 +1227,34 @@
 
     .cat-option-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
       margin-top: 6px;
+    }
+
+    .cat-option-btn, .edit-cat-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      width: 100%;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 9px 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .cat-option-btn span:last-child {
+      display: block;
+      min-width: 0;
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .cat-option-btn, .edit-cat-row {
@@ -1918,7 +1945,6 @@
 
       function renderCuzdan() {
         const pObj = PERIOD_PLANS[state.period] || PERIOD_PLANS['Ara 2026'];
-        const wMeta = WEEK_META[state.week];
         const flexTxs = state.transactions.filter(t => t.period === state.period && t.source !== 'Sabit Ödeme' && t.category !== 'Sabit Giderler');
         const weekTxs = flexTxs.filter(t => t.week === state.week);
         const totalLimit = state.categories.reduce((s, c) => s + (Number(c.weeklyLimit) || 0), 0) || 10750;
@@ -2036,16 +2062,11 @@
                 </button>
               `).join('')}
             </div>
-
-            <div class="smart-status-strip tone-${statusTone}">
-              <span>${statusIcon}</span>
-              <span>${statusText}</span>
-            </div>
           </section>
 
-          <div class="section-header">
-            <h2 class="section-kicker">Haftalık Kategori Dağılımı · ${wMeta.short}</h2>
-            <span class="section-meta num">Tavan: ${totalLimit.toLocaleString('tr-TR')} TL</span>
+          <div class="smart-status-strip tone-${statusTone}">
+            <span>${statusIcon}</span>
+            <span>${statusText}</span>
           </div>
 
           <div class="card-stack">${catCardsHtml}</div>
