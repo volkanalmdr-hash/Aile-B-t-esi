@@ -8,6 +8,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Aile Bütçesi" />
   <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <title>Aile Bütçesi · Mobil Kokpit</title>
   <style>
     *, *::before, *::after {
@@ -24,12 +27,17 @@
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: #F1F5F9;
       color: #0F172A;
       line-height: 1.45;
       -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
       overflow-x: hidden;
+    }
+
+    .hero-amount, .dual-pill-val, .cat-rem-big, .page-title, .cat-name {
+      font-family: "Plus Jakarta Sans", "Inter", sans-serif;
     }
 
     .hidden { display: none !important; }
@@ -150,7 +158,7 @@
     }
 
     .hero-kicker {
-      font-size: clamp(15.5px, 4.3vw, 17px);
+      font-size: clamp(13.5px, 3.8vw, 15px);
       font-weight: 800;
       color: #FFFFFF;
       letter-spacing: -0.015em;
@@ -184,22 +192,22 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       margin-bottom: 14px;
     }
 
     .hero-amount {
-      font-size: clamp(40px, 10.8vw, 46px);
+      font-size: clamp(33px, 9.1vw, 42px);
       font-weight: 900;
-      line-height: 1.04;
-      letter-spacing: -0.02em;
+      line-height: 1.05;
+      letter-spacing: -0.025em;
       white-space: nowrap;
       color: #FFFFFF;
     }
 
     .hero-wallet-badge {
-      height: 46px;
-      border-radius: 16px;
+      height: 44px;
+      border-radius: 15px;
       background: rgba(255, 255, 255, 0.13);
       border: 1px solid rgba(255, 255, 255, 0.18);
       display: inline-flex;
@@ -208,8 +216,8 @@
       color: #A7F3D0;
       flex-shrink: 0;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
-      padding: 0 12px;
-      gap: 7px;
+      padding: 0 11px;
+      gap: 6px;
       cursor: pointer;
     }
 
