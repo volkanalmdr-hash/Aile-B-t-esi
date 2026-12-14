@@ -1445,10 +1445,6 @@
   <div id="add-modal" class="modal-backdrop hidden" data-action="close-modal-backdrop" data-modal="add-modal">
     <div class="modal-sheet">
       <div class="sheet-handle"></div>
-      <div class="modal-header">
-        <h3 class="modal-title">Yeni Harcama Ekle</h3>
-        <button type="button" class="modal-close" data-action="close-modal" data-modal="add-modal">✕</button>
-      </div>
       <div class="form-group">
         <label class="form-label" for="add-amount">Tutar (TL)</label>
         <input id="add-amount" type="number" step="0.01" inputmode="decimal" class="form-input" placeholder="Örn: 350" />
@@ -1478,21 +1474,11 @@
   <div id="debt-pay-modal" class="modal-backdrop hidden" data-action="close-modal-backdrop" data-modal="debt-pay-modal">
     <div class="modal-sheet">
       <div class="sheet-handle"></div>
-      <div class="modal-header">
-        <div>
-          <h3 class="modal-title">💳 Borç / Sabit Gider Öde</h3>
-          <p class="page-sub">Borç seçin, istediğiniz tutarı yazın, E-Tablo'ya işlensin</p>
-        </div>
-        <button type="button" class="modal-close" data-action="close-modal" data-modal="debt-pay-modal">✕</button>
-      </div>
       <div class="form-group">
         <label class="form-label">Ödenecek Borç / Sabit Kalem</label>
         <div id="debt-choice-list" class="debt-chip-grid"></div>
       </div>
-      <div class="form-group">
-        <label class="form-label" for="debt-custom-name">Ödeme Açıklaması</label>
-        <input id="debt-custom-name" type="text" class="form-input" placeholder="Örn: Kredi Kartı Ekstresi veya Avans Borcu" />
-      </div>
+      <input id="debt-custom-name" type="hidden" />
       <div class="form-group">
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <label class="form-label" for="debt-pay-amount">Ödenecek Tutar (TL)</label>
@@ -1735,7 +1721,8 @@
         bankCash: !isNaN(savedBankCash) ? savedBankCash : 37926.00,
         confirmingFixedKey: null,
         payingFixedKey: null,
-        selectedDebtId: 'f1',
+        selectedDebtId: null,
+        debtHistoryPushed: false,
         editingFixedTxId: null,
         confirmDeleteFixedTxId: null,
         selectedAddCat: 'Market ve yemek',
@@ -2353,6 +2340,45 @@
         `;
       }
 
+      function renderAddCatGrid() {
+        const grid = document.getElementById('add-category-grid');
+        if (!grid) return;
+        grid.innerHTML = state.categories.map(cat => `
+          <button type="button" class="cat-option-btn ${state.selectedAddCat === cat.name ? 'selected' : ''}" data-action="pick-add-cat" data-cat="${cat.name}">
+            <span>${cat.emoji}</span>
+            <span>${cat.shortName || cat.name}</span>
+          </button>
+        `).join('');
+      }
+
+      function renderEditCatGrid() {
+        const container = document.getElementById('edit-category-options');
+        if (!container) return;
+        container.innerHTML = state.categories.map(cat => `
+          <button type="button" class="edit-cat-row ${state.selectedEditCat === cat.name ? 'selected' : ''}" data-action="pick-edit-cat" data-cat="${cat.name}">
+            <span>${cat.emoji} ${cat.name}</span>
+            <span>${state.selectedEditCat === cat.name ? '✓' : ''}</span>
+          </button>
+        `).join('');
+      }
+
+      function openMenuSheet() {
+        const sel = document.getElementById('menu-period-select');
+        sel.innerHTML = Object.keys(PERIOD_PLANS).map(k => `
+          <option value="${k}" ${state.period === k ? 'selected' : ''}>${PERIOD_PLANS[k].title} (${PERIOD_PLANS[k].range})</option>
+        `).join('');
+        const dot = document.getElementById('menu-status-dot');
+        const sub = document.getElementById('menu-sync-sub');
+        if (state.apiUrl && state.apiSecret) {
+          dot.classList.toggle('live', state.isLive);
+          sub.textContent = state.isLive ? `Canlı Bağlı · ${state.lastSyncedAt}` : 'Bağlantı ayarlandı · Yenile bekleniyor';
+        } else {
+          dot.classList.remove('live');
+          sub.textContent = 'Bağlantı tanımlı değil (Örnek Mod)';
+        }
+        document.getElementById('menu-modal').classList.remove('hidden');
+      }
+
       function render() {
         const main = document.getElementById('main-content');
         if (state.tab === 'defter') main.innerHTML = renderDefter();
@@ -2360,7 +2386,8 @@
         else main.innerHTML = renderCuzdan();
 
         ['cuzdan', 'defter', 'plan'].forEach(t => {
-          document.getElementById('nav-' + t).classList.toggle('active', state.tab === t);
+          const navBtn = document.getElementById('nav-' + t);
+          if (navBtn) navBtn.classList.toggle('active', state.tab === t);
         });
 
         const smartLabel = document.getElementById('nav-smart-label');
@@ -2374,6 +2401,69 @@
             smartCircle.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>`;
           }
         }
+      }
+
+      async function syncLiveData(silent) {
+        if (!state.apiUrl || !state.apiSecret) return;
+        try {
+          if (!silent) showToast('Google E-Tablo senkronize ediliyor...');
+          const snap = await apiCall('snapshot', { period: state.period });
+          applySnapshotData(snap);
+          state.isLive = true;
+          const now = new Date();
+          state.lastSyncedAt = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+          try {
+            localStorage.setItem(STORAGE_KEYS.SNAPSHOT_CACHE, JSON.stringify(snap));
+          } catch (_) {}
+          render();
+          if (!silent) showToast('✓ Veriler Google E-Tablo ile güncellendi');
+        } catch (err) {
+          state.isLive = false;
+          render();
+          if (!silent) showToast(err.message);
+        }
+      }
+
+      function setupPullToRefresh() {
+        const app = document.getElementById('app');
+        const indicator = document.getElementById('ptr-indicator');
+        const text = document.getElementById('ptr-text');
+        if (!app || !indicator) return;
+        let startY = 0;
+        let pulling = false;
+
+        app.addEventListener('touchstart', (e) => {
+          if (window.scrollY <= 0 && e.touches.length === 1) {
+            startY = e.touches[0].clientY;
+            pulling = true;
+          }
+        }, { passive: true });
+
+        app.addEventListener('touchmove', (e) => {
+          if (!pulling) return;
+          const diff = e.touches[0].clientY - startY;
+          if (diff > 15 && window.scrollY <= 0) {
+            const h = Math.min(48, Math.round(diff * 0.45));
+            indicator.style.height = h + 'px';
+            indicator.classList.add('is-visible');
+            text.textContent = diff > 85 ? 'Yenilemek için bırakın' : 'Yenilemek için aşağı çekin';
+          }
+        }, { passive: true });
+
+        app.addEventListener('touchend', async (e) => {
+          if (!pulling) return;
+          pulling = false;
+          const endY = e.changedTouches[0] ? e.changedTouches[0].clientY : startY;
+          const diff = endY - startY;
+          if (diff > 85 && window.scrollY <= 0) {
+            indicator.classList.add('is-spinning');
+            text.textContent = 'Güncelleniyor...';
+            await syncLiveData(false);
+            indicator.classList.remove('is-spinning');
+          }
+          indicator.style.height = '0px';
+          indicator.classList.remove('is-visible');
+        }, { passive: true });
       }
 
       function renderDebtChoiceList() {
@@ -2411,131 +2501,79 @@
           </button>
         `).join('');
 
-        const activeChoice = allChoices.find(c => c.id === state.selectedDebtId) || allChoices[0];
+        const activeChoice = state.selectedDebtId ? allChoices.find(c => c.id === state.selectedDebtId) : null;
+        const nameInput = document.getElementById('debt-custom-name');
+        const hint = document.getElementById('debt-remaining-hint');
+        const amtInput = document.getElementById('debt-pay-amount');
         if (activeChoice) {
-          document.getElementById('debt-custom-name').value = activeChoice.name;
-          const hint = document.getElementById('debt-remaining-hint');
-          hint.textContent = activeChoice.rem > 0 ? `Kalan Borç: ${activeChoice.rem.toLocaleString('tr-TR')} TL` : '';
-          if (activeChoice.rem > 0) {
-            document.getElementById('debt-pay-amount').value = String(activeChoice.rem);
-          } else {
-            document.getElementById('debt-pay-amount').value = '';
-          }
+          if (nameInput) nameInput.value = activeChoice.name;
+          if (hint) hint.textContent = activeChoice.rem > 0 ? `Kalan Borç: ${activeChoice.rem.toLocaleString('tr-TR')} TL` : '';
+          if (amtInput) amtInput.value = activeChoice.rem > 0 ? String(activeChoice.rem) : '';
+        } else {
+          if (nameInput) nameInput.value = '';
+          if (hint) hint.textContent = '';
+          if (amtInput) amtInput.value = '';
         }
       }
 
-      function renderAddCatGrid() {
-        document.getElementById('add-category-grid').innerHTML = state.categories.map(cat => `
-          <button type="button" class="cat-option-btn ${state.selectedAddCat === cat.name ? 'selected' : ''}" data-action="pick-add-cat" data-cat="${cat.name}">
-            <span class="mini-badge" style="background:${cat.colorHex};width:28px;height:28px;font-size:14px">${cat.emoji}</span>
-            <span class="truncate">${cat.shortName || cat.name}</span>
-          </button>
-        `).join('');
-      }
-
-      function renderEditCatGrid() {
-        document.getElementById('edit-category-options').innerHTML = state.categories.map(cat => `
-          <button type="button" class="edit-cat-row ${state.selectedEditCat === cat.name ? 'selected' : ''}" data-action="pick-edit-cat" data-cat="${cat.name}">
-            <span style="display:flex;align-items:center;gap:8px;min-width:0;">
-              <span class="mini-badge" style="background:${cat.colorHex};width:26px;height:26px;font-size:13px">${cat.emoji}</span>
-              <span class="truncate">${cat.name}</span>
-            </span>
-            ${state.selectedEditCat === cat.name ? '<span style="color:#047857;font-weight:900;">✓</span>' : ''}
-          </button>
-        `).join('');
-      }
-
-      function openMenuSheet() {
-        const sel = document.getElementById('menu-period-select');
-        sel.innerHTML = Object.keys(PERIOD_PLANS).map(k => {
-          const p = PERIOD_PLANS[k];
-          return `<option value="${k}" ${state.period === k ? 'selected' : ''}>${p.title} (${p.range})</option>`;
-        }).join('');
-        const dot = document.getElementById('menu-status-dot');
-        if (dot) dot.classList.toggle('live', state.isLive);
-        document.getElementById('menu-sync-sub').textContent = state.lastSyncedAt;
-        document.getElementById('menu-modal').classList.remove('hidden');
-      }
-
-      async function syncLiveData(silent) {
-        if (!state.apiUrl || !state.apiSecret) {
-          state.isLive = false;
-          state.lastSyncedAt = 'Örnek Mod (Bağlantı Yok)';
-          render();
-          return;
-        }
+      function openDebtPayModal() {
+        const modal = document.getElementById('debt-pay-modal');
+        if (!modal) return;
+        modal.classList.remove('hidden');
         try {
-          const data = await apiCall('snapshot', { period: state.period });
-          applySnapshotData(data);
-          state.isLive = true;
-          const now = new Date();
-          const hh = String(now.getHours()).padStart(2, '0');
-          const mm = String(now.getMinutes()).padStart(2, '0');
-          state.lastSyncedAt = `Canlı Bağlı · Son Eşitleme ${hh}:${mm}`;
+          if (!history.state || !history.state.debtPayModalOpen) {
+            history.pushState({ debtPayModalOpen: true }, '');
+          }
+        } catch (_) {}
+      }
+
+      function closeDebtPayModal(fromPopState) {
+        const modal = document.getElementById('debt-pay-modal');
+        if (!modal || modal.classList.contains('hidden')) return;
+        modal.classList.add('hidden');
+        if (!fromPopState) {
           try {
-            localStorage.setItem(STORAGE_KEYS.SNAPSHOT_CACHE, JSON.stringify(data));
+            if (history.state && history.state.debtPayModalOpen) {
+              history.back();
+            }
           } catch (_) {}
-          render();
-          if (!silent) showToast('Google E-Tablo verileri güncellendi');
-        } catch (err) {
-          state.isLive = false;
-          state.lastSyncedAt = 'Bağlantı Hatası: ' + err.message;
-          render();
-          if (!silent) showToast(err.message);
         }
       }
 
-      function setupPullToRefresh() {
-        const shell = document.getElementById('app');
-        const ptr = document.getElementById('ptr-indicator');
-        const ptrText = document.getElementById('ptr-text');
-        let startY = 0;
-        let pulling = false;
-        let currentPull = 0;
-
-        function onStart(clientY) {
-          if (window.scrollY <= 2) {
-            startY = clientY;
-            pulling = true;
-            currentPull = 0;
+      function openAddExpenseModal() {
+        const modal = document.getElementById('add-modal');
+        if (!modal) return;
+        modal.classList.remove('hidden');
+        try {
+          if (!history.state || !history.state.addModalOpen) {
+            history.pushState({ addModalOpen: true }, '');
           }
-        }
-
-        function onMove(clientY) {
-          if (!pulling) return;
-          const diff = clientY - startY;
-          if (diff > 6 && window.scrollY <= 2) {
-            currentPull = Math.min(82, diff * 0.55);
-            ptr.classList.add('is-visible');
-            ptr.style.height = currentPull + 'px';
-            ptrText.textContent = currentPull >= 52 ? 'Bırakın, güncellensin' : 'Yenilemek için aşağı çekin';
-          }
-        }
-
-        async function onEnd() {
-          if (!pulling) return;
-          pulling = false;
-          if (currentPull >= 52) {
-            ptr.style.height = '44px';
-            ptr.classList.add('is-spinning');
-            ptrText.textContent = 'Google E-Tablo eşitleniyor...';
-            await syncLiveData(false);
-            ptr.classList.remove('is-spinning', 'is-visible');
-            ptr.style.height = '0px';
-          } else {
-            ptr.classList.remove('is-visible');
-            ptr.style.height = '0px';
-          }
-        }
-
-        shell.addEventListener('touchstart', (e) => {
-          if (e.touches && e.touches.length === 1) onStart(e.touches[0].clientY);
-        }, { passive: true });
-        shell.addEventListener('touchmove', (e) => {
-          if (e.touches && e.touches.length === 1) onMove(e.touches[0].clientY);
-        }, { passive: true });
-        shell.addEventListener('touchend', onEnd);
+        } catch (_) {}
       }
+
+      function closeAddExpenseModal(fromPopState) {
+        const modal = document.getElementById('add-modal');
+        if (!modal || modal.classList.contains('hidden')) return;
+        modal.classList.add('hidden');
+        if (!fromPopState) {
+          try {
+            if (history.state && history.state.addModalOpen) {
+              history.back();
+            }
+          } catch (_) {}
+        }
+      }
+
+      window.addEventListener('popstate', () => {
+        const debtModal = document.getElementById('debt-pay-modal');
+        if (debtModal && !debtModal.classList.contains('hidden')) {
+          closeDebtPayModal(true);
+        }
+        const addModal = document.getElementById('add-modal');
+        if (addModal && !addModal.classList.contains('hidden')) {
+          closeAddExpenseModal(true);
+        }
+      });
 
       document.addEventListener('click', async (e) => {
         const btn = e.target.closest('[data-action]');
@@ -2560,27 +2598,21 @@
           render();
         } else if (act === 'smart-primary-action') {
           if (state.tab === 'plan') {
-            const isActiveDefaultPeriod = state.period === getDefaultPeriodKey();
-            const useLiveSheetFixed = isActiveDefaultPeriod && state.liveFixedPayments && Array.isArray(state.liveFixedPayments.items) && state.liveFixedPayments.items.length > 0;
-            const fixedItems = useLiveSheetFixed
-              ? state.liveFixedPayments.items.filter(it => Number(it.planned) > 0)
-              : getFixedChecklistForPeriod(state.period);
-            state.selectedDebtId = fixedItems[0] ? fixedItems[0].id : 'custom-kmh';
+            state.selectedDebtId = null;
             renderDebtChoiceList();
-            document.getElementById('debt-pay-modal').classList.remove('hidden');
-            requestAnimationFrame(() => document.getElementById('debt-pay-amount').focus());
+            openDebtPayModal();
           } else {
             document.getElementById('add-amount').value = '';
             document.getElementById('add-merchant').value = '';
             document.getElementById('add-week').value = state.week;
             renderAddCatGrid();
-            document.getElementById('add-modal').classList.remove('hidden');
+            openAddExpenseModal();
             requestAnimationFrame(() => document.getElementById('add-amount').focus());
           }
         } else if (act === 'open-debt-pay-for') {
           state.selectedDebtId = btn.dataset.fixedId || 'f1';
           renderDebtChoiceList();
-          document.getElementById('debt-pay-modal').classList.remove('hidden');
+          openDebtPayModal();
           requestAnimationFrame(() => document.getElementById('debt-pay-amount').focus());
         } else if (act === 'pick-debt-choice') {
           state.selectedDebtId = btn.dataset.debtId;
@@ -2588,11 +2620,15 @@
         } else if (act === 'submit-debt-payment') {
           const amt = parseFloat(document.getElementById('debt-pay-amount').value);
           const customName = document.getElementById('debt-custom-name').value.trim();
-          if (!amt || amt <= 0 || !customName) {
-            showToast('Lütfen geçerli bir borç adı ve tutar girin.');
+          if (!customName) {
+            showToast('Lütfen listeden bir borç veya sabit kalem seçin.');
             return;
           }
-          document.getElementById('debt-pay-modal').classList.add('hidden');
+          if (!amt || amt <= 0) {
+            showToast('Lütfen geçerli bir ödeme tutarı girin.');
+            return;
+          }
+          closeDebtPayModal(false);
 
           if (!state.apiUrl || !state.apiSecret) {
             state.transactions.unshift({
@@ -2734,7 +2770,7 @@
           document.getElementById('add-merchant').value = '';
           document.getElementById('add-week').value = state.week;
           renderAddCatGrid();
-          document.getElementById('add-modal').classList.remove('hidden');
+          openAddExpenseModal();
           requestAnimationFrame(() => document.getElementById('add-amount').focus());
         } else if (act === 'pick-add-cat') {
           state.selectedAddCat = btn.dataset.cat;
@@ -2747,7 +2783,7 @@
             showToast('Lütfen geçerli tutar ve iş yeri girin.');
             return;
           }
-          document.getElementById('add-modal').classList.add('hidden');
+          closeAddExpenseModal(false);
 
           if (!state.apiUrl || !state.apiSecret) {
             const demoTx = {
@@ -2901,9 +2937,21 @@
           render();
           showToast('Bağlantı bilgileri temizlendi');
         } else if (act === 'close-modal') {
-          document.getElementById(btn.dataset.modal).classList.add('hidden');
+          if (btn.dataset.modal === 'debt-pay-modal') {
+            closeDebtPayModal(false);
+          } else if (btn.dataset.modal === 'add-modal') {
+            closeAddExpenseModal(false);
+          } else {
+            document.getElementById(btn.dataset.modal).classList.add('hidden');
+          }
         } else if (act === 'close-modal-backdrop' && e.target === btn) {
-          btn.classList.add('hidden');
+          if (btn.id === 'debt-pay-modal') {
+            closeDebtPayModal(false);
+          } else if (btn.id === 'add-modal') {
+            closeAddExpenseModal(false);
+          } else {
+            btn.classList.add('hidden');
+          }
         }
       });
 
