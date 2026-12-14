@@ -515,9 +515,311 @@
       white-space: nowrap;
     }
 
-    .plan-trio-sub {
+    .progress-track {
+      height: 6px;
+      background: #F1F5F9;
+      border-radius: 9999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 9999px;
+      transition: width 0.3s ease;
+    }
+
+    .cat-drawer {
+      background: #F8FAFC;
+      border-top: 1px solid #E2E8F0;
+      padding: 6px 14px 12px;
+    }
+
+    .cat-drawer-empty {
+      font-size: 12.5px;
+      color: #64748B;
+      padding: 10px 0;
+    }
+
+    .cat-quick-add-btn {
+      width: 100%;
+      margin-top: 8px;
+      background: #ECFDF5;
+      border: 1px dashed #10B981;
+      color: #047857;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    /* Günlük Defter: Özet Kartı, Arama, Hafta Filtresi & Kronolojik Ekstre */
+    .summary-box {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035);
+    }
+
+    .summary-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid #E2E8F0;
+    }
+
+    .summary-head-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #047857;
+    }
+
+    .summary-period-badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      background: #ECFDF5;
+      color: #047857;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      white-space: nowrap;
+    }
+
+    .summary-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 0;
+    }
+
+    .cat-mid-val {
+      font-size: 15px;
+      font-weight: 800;
+      color: #0F172A;
+    }
+
+    .instant-rem-val {
+      font-size: 17.5px;
+      font-weight: 800;
+      color: #047857;
+    }
+
+    .search-input {
+      width: 100%;
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      border-radius: 14px;
+      padding: 11px 14px;
+      font-size: 14.5px;
+      color: #0F172A;
+      margin-bottom: 10px;
+      outline: none;
+      min-height: 44px;
+      font-family: inherit;
+    }
+
+    .search-input:focus {
+      border-color: #047857;
+      box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.12);
+    }
+
+    .week-filter-bar {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+
+    .week-filter-chip {
+      background: #FFFFFF;
+      color: #475569;
+      border: 1px solid #CBD5E1;
+      border-radius: 12px;
+      padding: 8px 3px;
+      min-height: 44px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .week-filter-chip.is-active {
+      background: #047857;
+      color: #FFFFFF;
+      border-color: #047857;
+    }
+
+    .wf-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .wf-sub {
+      font-size: 10px;
+      opacity: 0.85;
+      line-height: 1.1;
+    }
+
+    .tx-list-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 18px;
+      padding: 4px 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035);
+    }
+
+    .tx-row {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid #E2E8F0;
+      padding: 12px 0;
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .tx-row:last-child {
+      border-bottom: none;
+    }
+
+    .statement-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .mini-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      color: #FFFFFF;
+      flex-shrink: 0;
+    }
+
+    .tx-merchant {
+      font-size: 14px;
+      font-weight: 700;
+      color: #0F172A;
+      line-height: 1.25;
+    }
+
+    .tx-meta {
+      font-size: 11.5px;
+      color: #64748B;
+      margin-top: 2px;
+    }
+
+    .tx-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .tx-amount {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #F43F5E;
+      white-space: nowrap;
+    }
+
+    .tx-chevron {
+      font-size: 16px;
+      font-weight: 700;
+      color: #94A3B8;
+    }
+
+    /* Hedef Kağıdı Üst Banner & 3'lü Nakit Akışı Izgarası */
+    .goal-banner {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035);
+    }
+
+    .goal-banner-top,
+    .goal-banner-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #64748B;
+    }
+
+    .goal-banner-top {
+      margin-bottom: 8px;
+    }
+
+    .goal-banner-foot {
+      margin-top: 8px;
+      margin-bottom: 12px;
+    }
+
+    .plan-trio-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      padding-top: 12px;
+      border-top: 1px solid #E2E8F0;
+    }
+
+    .plan-trio-cell {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 13px;
+      padding: 9px 7px;
+      text-align: center;
+      min-width: 0;
+    }
+
+    .plan-trio-cell.is-highlight {
+      background: #ECFDF5;
+      border-color: #A7F3D0;
+    }
+
+    .plan-trio-label {
       display: block;
       font-size: 11px;
+      font-weight: 700;
+      color: #64748B;
+      margin-bottom: 2px;
+    }
+
+    .plan-trio-val {
+      display: block;
+      font-size: clamp(13.5px, 3.8vw, 15.5px);
+      font-weight: 800;
+      color: #0F172A;
+      white-space: nowrap;
+    }
+
+    .plan-trio-sub {
+      display: block;
+      font-size: 10.5px;
       font-weight: 600;
       color: #64748B;
       margin-top: 2px;
@@ -2258,7 +2560,11 @@
           render();
         } else if (act === 'smart-primary-action') {
           if (state.tab === 'plan') {
-            const fixedItems = getFixedChecklistForPeriod(state.period);
+            const isActiveDefaultPeriod = state.period === getDefaultPeriodKey();
+            const useLiveSheetFixed = isActiveDefaultPeriod && state.liveFixedPayments && Array.isArray(state.liveFixedPayments.items) && state.liveFixedPayments.items.length > 0;
+            const fixedItems = useLiveSheetFixed
+              ? state.liveFixedPayments.items.filter(it => Number(it.planned) > 0)
+              : getFixedChecklistForPeriod(state.period);
             state.selectedDebtId = fixedItems[0] ? fixedItems[0].id : 'custom-kmh';
             renderDebtChoiceList();
             document.getElementById('debt-pay-modal').classList.remove('hidden');
