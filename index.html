@@ -13,6 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <title>Aile Bütçesi · Mobil Kokpit</title>
   <style>
+    /* Temel sıfırlama ve dokunma davranışı */
     *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
@@ -26,17 +27,64 @@
       scroll-behavior: smooth;
     }
 
+    /* Varsayılan Aydınlık Tema Değişkenleri */
+    :root {
+      --bg-outer: #F1F5F9;
+      --bg-shell: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F8FAFC;
+      --bg-track: #F1F5F9;
+      --bg-input: #F8FAFC;
+      --bg-close: #F1F5F9;
+      --border-card: #E2E8F0;
+      --border-input: #CBD5E1;
+      --text-primary: #0F172A;
+      --text-secondary: #334155;
+      --text-muted: #475569;
+      --text-subtle: #64748B;
+      --accent: #047857;
+      --accent-soft: #ECFDF5;
+      --accent-border: #A7F3D0;
+      --nav-bg: rgba(255, 255, 255, 0.97);
+      --shadow-card: 0 2px 8px rgba(15, 23, 42, 0.035);
+    }
+
+    /* Samsung Galaxy A36 Super AMOLED Karanlık Tema Değişkenleri */
+    body.dark-theme {
+      --bg-outer: #05080F;
+      --bg-shell: #090E1A;
+      --bg-card: #111827;
+      --bg-subtle: #0D1422;
+      --bg-track: #1E293B;
+      --bg-input: #0B1120;
+      --bg-close: #1E293B;
+      --border-card: #1E293B;
+      --border-input: #334155;
+      --text-primary: #F8FAFC;
+      --text-secondary: #E2E8F0;
+      --text-muted: #CBD5E1;
+      --text-subtle: #94A3B8;
+      --accent: #10B981;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --accent-border: rgba(16, 185, 129, 0.35);
+      --nav-bg: rgba(11, 17, 32, 0.96);
+      --shadow-card: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+
     body {
       font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #F1F5F9;
-      color: #0F172A;
+      background-color: var(--bg-outer);
+      color: var(--text-primary);
       line-height: 1.42;
       -webkit-font-smoothing: antialiased;
       text-rendering: optimizeLegibility;
       overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
     .hero-amount, .dual-pill-val, .cat-rem-big, .page-title, .cat-name,
     .cat-mid-val, .instant-rem-val, .plan-trio-val, .fixed-pay-amt, .tx-amount,
-    .hero-amount, .dual-pill-val, .cat-rem-big, .page-title, .cat-name, .cat-mid-val, .instant-rem-val, .plan-trio-val, .fixed-pay-amt, .tx-amount, .modal-title, .milestone-title, .summary-head-title {
+    .modal-title, .milestone-title, .summary-head-title {
       font-family: "Plus Jakarta Sans", "Inter", sans-serif;
     }
 
@@ -47,7 +95,9 @@
     .tl-dec { font-size: 0.74em; font-weight: 700; opacity: 0.92; letter-spacing: 0; }
     .text-rose { color: #F43F5E !important; }
     .text-rose-light { color: #FDA4AF !important; }
-    .text-emerald { color: #047857 !important; }
+    .text-emerald { color: var(--accent) !important; }
+
+    body.dark-theme .text-rose { color: #FB7185 !important; }
 
     /* Samsung Galaxy A36 (6.7" Super AMOLED · 384px–412px Viewport) Tam Uyumlu Kabuk */
     .app-shell,
@@ -56,7 +106,7 @@
       max-width: 520px;
       margin: 0 auto;
       min-height: 100dvh;
-      background-color: #F8FAFC;
+      background-color: var(--bg-shell);
       padding: calc(14px + env(safe-area-inset-top)) 14px calc(92px + env(safe-area-inset-bottom));
       position: relative;
       touch-action: pan-y;
@@ -71,7 +121,7 @@
       height: 0;
       overflow: hidden;
       opacity: 0;
-      color: #047857;
+      color: var(--accent);
       font-size: 12px;
       font-weight: 700;
       transition: height 0.22s ease, opacity 0.2s ease, margin 0.2s ease;
@@ -86,7 +136,7 @@
       width: 22px;
       height: 22px;
       border-radius: 50%;
-      background: #ECFDF5;
+      background: var(--accent-soft);
       border: 1.5px solid #10B981;
       display: inline-flex;
       align-items: center;
@@ -103,41 +153,20 @@
       to { transform: rotate(360deg); }
     }
 
-    /* Üst Başlık (Defter & Hedef Kağıdı İçin) */
-    .top-header, .defter-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .page-title {
-      font-size: clamp(21px, 5.6vw, 24px);
-      font-weight: 800;
-      color: #0F172A;
-      letter-spacing: -0.02em;
-    }
-
-    .page-sub {
-      font-size: 13px;
-      color: #475569;
-      margin-top: 2px;
-    }
-
+    /* Kart İçi Üç Nokta Butonu */
     .more-btn-light {
       width: 38px;
       height: 38px;
       border-radius: 9999px;
-      background: #FFFFFF;
-      border: 1px solid #E2E8F0;
-      color: #0F172A;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-card);
+      color: var(--text-primary);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      box-shadow: var(--shadow-card);
     }
 
     /* Cüzdan Hero Kartı */
@@ -146,8 +175,14 @@
       color: #FFFFFF;
       border-radius: 22px;
       padding: 15px 14px;
-      box-shadow: 0 12px 28px rgba(4, 120, 87, 0.24);
+      box-shadow: 0 12px 28px rgba(4, 120, 87, 0.26);
       margin-bottom: 11px;
+    }
+
+    body.dark-theme .hero-card {
+      background: linear-gradient(155deg, #065F46 0%, #022C22 100%);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
     }
 
     .hero-top-row {
@@ -188,7 +223,7 @@
       background: rgba(255, 255, 255, 0.25);
     }
 
-    /* Ana Odak Bakiye & Sağ Cüzdan İkonu (Bankadaki Gerçek Para) */
+    /* Ana Odak Bakiye & Sağ Cüzdan İkonu */
     .hero-main-row {
       display: flex;
       align-items: center;
@@ -222,7 +257,7 @@
       cursor: pointer;
     }
 
-    /* Yatay Hizalı Günlük Limit & Harcanan Şeridi */
+    /* Günlük Limit & Harcanan Şeridi */
     .hero-dual-strip {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -231,7 +266,7 @@
     }
 
     .dual-pill-card {
-      background: rgba(0, 0, 0, 0.22);
+      background: rgba(0, 0, 0, 0.24);
       border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 14px;
       padding: 8px 10px;
@@ -260,17 +295,12 @@
       white-space: nowrap;
     }
 
-    .dual-pill-val.is-spent {
-      color: #FDA4AF;
-    }
-
-    .dual-pill-val.is-warn {
-      color: #FDE047;
-    }
+    .dual-pill-val.is-spent { color: #FDA4AF; }
+    .dual-pill-val.is-warn { color: #FDE047; }
 
     /* Harcama Hızı Çubuğu */
     .pace-strip {
-      background: rgba(0, 0, 0, 0.18);
+      background: rgba(0, 0, 0, 0.2);
       border-radius: 12px;
       padding: 9px 12px;
       margin-bottom: 12px;
@@ -314,7 +344,7 @@
       border-radius: 2px;
     }
 
-    /* Hafta Seçim Butonları (İki Satırlı: Hafta + Gün Aralığı) */
+    /* Hafta Seçim Butonları */
     .week-pills {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -353,15 +383,15 @@
       background: #FFFFFF;
       color: #064E3B;
       border-color: #FFFFFF;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
     }
 
     .week-pill.active .wp-dates {
-      opacity: 0.75;
+      opacity: 0.82;
       color: #047857;
     }
 
-    /* Hero Altındaki Akıllı Durum Şeridi (Açık Zemin Uyumlu) */
+    /* Hero Altındaki Akıllı Durum Şeridi */
     .smart-status-strip {
       display: flex;
       align-items: center;
@@ -372,10 +402,10 @@
       line-height: 1.4;
       font-weight: 700;
       margin-bottom: 12px;
-      background: #FFFFFF;
-      border: 1px solid #E2E8F0;
-      color: #334155;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035);
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      color: var(--text-secondary);
+      box-shadow: var(--shadow-card);
     }
 
     .smart-status-strip.tone-warn {
@@ -390,13 +420,19 @@
       color: #BE123C;
     }
 
-    .smart-status-strip.tone-good {
-      background: #ECFDF5;
-      border-color: #A7F3D0;
-      color: #065F46;
+    body.dark-theme .smart-status-strip.tone-warn {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.35);
+      color: #FDE68A;
     }
 
-    /* Kategori Başlık & Kompakt 2 Satırlı Kartlar */
+    body.dark-theme .smart-status-strip.tone-danger {
+      background: rgba(244, 63, 94, 0.15);
+      border-color: rgba(244, 63, 94, 0.38);
+      color: #FDA4AF;
+    }
+
+    /* Kategori Kartları */
     .section-header {
       display: flex;
       align-items: center;
@@ -410,14 +446,13 @@
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.03em;
-      color: #475569;
+      color: var(--text-muted);
     }
 
-    .section-meta {
+    .page-sub {
       font-size: 12.5px;
-      font-weight: 700;
-      color: #334155;
-      flex-shrink: 0;
+      color: var(--text-muted);
+      margin-top: 2px;
     }
 
     .card-stack {
@@ -427,11 +462,11 @@
     }
 
     .spendee-card {
-      background: #FFFFFF;
-      border: 1px solid #E2E8F0;
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
       border-radius: 18px;
       padding: 13px 14px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035);
+      box-shadow: var(--shadow-card);
     }
 
     .cat-card-shell {
@@ -483,7 +518,7 @@
     .cat-name {
       font-size: 14.5px;
       font-weight: 700;
-      color: #0F172A;
+      color: var(--text-primary);
       line-height: 1.34;
       padding-bottom: 2px;
       letter-spacing: -0.015em;
@@ -500,7 +535,7 @@
       display: block;
       font-size: clamp(16.5px, 4.4vw, 18px);
       font-weight: 800;
-      color: #0F172A;
+      color: var(--text-primary);
       line-height: 1.18;
       letter-spacing: -0.015em;
       white-space: nowrap;
@@ -510,14 +545,14 @@
       display: block;
       font-size: 11.5px;
       font-weight: 600;
-      color: #475569;
+      color: var(--text-muted);
       margin-top: 3px;
       white-space: nowrap;
     }
 
     .progress-track {
       height: 6px;
-      background: #F1F5F9;
+      background: var(--bg-track);
       border-radius: 9999px;
       overflow: hidden;
     }
@@ -529,23 +564,23 @@
     }
 
     .cat-drawer {
-      background: #F8FAFC;
-      border-top: 1px solid #E2E8F0;
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--border-card);
       padding: 6px 14px 12px;
     }
 
     .cat-drawer-empty {
       font-size: 12.5px;
-      color: #64748B;
+      color: var(--text-subtle);
       padding: 10px 0;
     }
 
     .cat-quick-add-btn {
       width: 100%;
       margin-top: 8px;
-      background: #ECFDF5;
+      background: var(--accent-soft);
       border: 1px dashed #10B981;
-      color: #047857;
+      color: var(--accent);
       border-radius: 12px;
       padding: 10px 12px;
       font-size: 12.5px;
@@ -554,14 +589,14 @@
       font-family: inherit;
     }
 
-    /* Günlük Defter: Özet Kartı, Arama, Hafta Filtresi & Kronolojik Ekstre */
+    /* Günlük Defter Sekmesi */
     .summary-box {
-      background: #FFFFFF;
-      border: 1px solid #E2E8F0;
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
       border-radius: 18px;
       padding: 14px;
       margin-bottom: 12px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035);
+      box-shadow: var(--shadow-card);
     }
 
     .summary-head {
@@ -571,20 +606,20 @@
       gap: 8px;
       padding-bottom: 10px;
       margin-bottom: 8px;
-      border-bottom: 1px solid #E2E8F0;
+      border-bottom: 1px solid var(--border-card);
     }
 
     .summary-head-title {
       font-size: 13.5px;
       font-weight: 800;
-      color: #047857;
+      color: var(--accent);
     }
 
     .summary-period-badge {
       font-size: 11.5px;
       font-weight: 700;
-      background: #ECFDF5;
-      color: #047857;
+      background: var(--accent-soft);
+      color: var(--accent);
       padding: 4px 10px;
       border-radius: 9999px;
       white-space: nowrap;
@@ -597,37 +632,53 @@
       padding: 5px 0;
     }
 
+    .form-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
     .cat-mid-val {
       font-size: 15px;
       font-weight: 800;
-      color: #0F172A;
+      color: var(--text-primary);
       letter-spacing: -0.015em;
     }
 
     .instant-rem-val {
       font-size: 17.5px;
       font-weight: 800;
-      color: #047857;
+      color: var(--accent);
       letter-spacing: -0.015em;
+    }
+
+    .bank-cash-chip {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: 10px;
+      padding: 3px 9px;
+      cursor: pointer;
     }
 
     .search-input {
       width: 100%;
-      background: #FFFFFF;
-      border: 1px solid #CBD5E1;
+      background: var(--bg-card);
+      border: 1px solid var(--border-input);
       border-radius: 14px;
       padding: 11px 14px;
       font-size: 14.5px;
-      color: #0F172A;
+      color: var(--text-primary);
       margin-bottom: 10px;
       outline: none;
       min-height: 44px;
       font-family: inherit;
     }
 
+    .search-input::placeholder { color: var(--text-subtle); }
+
     .search-input:focus {
-      border-color: #047857;
-      box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.12);
+      border-color: #10B981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
     }
 
     .week-filter-bar {
@@ -638,9 +689,9 @@
     }
 
     .week-filter-chip {
-      background: #FFFFFF;
-      color: #475569;
-      border: 1px solid #CBD5E1;
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border-input);
       border-radius: 12px;
       padding: 8px 3px;
       min-height: 44px;
@@ -672,18 +723,18 @@
     }
 
     .tx-list-card {
-      background: #FFFFFF;
-      border: 1px solid #E2E8F0;
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
       border-radius: 18px;
       padding: 4px 14px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035);
+      box-shadow: var(--shadow-card);
     }
 
     .tx-row {
       width: 100%;
       background: transparent;
       border: none;
-      border-bottom: 1px solid #E2E8F0;
+      border-bottom: 1px solid var(--border-card);
       padding: 12px 0;
       min-height: 54px;
       display: flex;
@@ -695,9 +746,7 @@
       font-family: inherit;
     }
 
-    .tx-row:last-child {
-      border-bottom: none;
-    }
+    .tx-row:last-child { border-bottom: none; }
 
     .statement-left {
       display: flex;
@@ -722,13 +771,13 @@
     .tx-merchant {
       font-size: 14px;
       font-weight: 700;
-      color: #0F172A;
+      color: var(--text-primary);
       line-height: 1.25;
     }
 
     .tx-meta {
       font-size: 11.5px;
-      color: #64748B;
+      color: var(--text-subtle);
       margin-top: 2px;
     }
 
@@ -748,20 +797,22 @@
       white-space: nowrap;
     }
 
+    body.dark-theme .tx-amount { color: #FB7185; }
+
     .tx-chevron {
       font-size: 16px;
       font-weight: 700;
-      color: #94A3B8;
+      color: var(--text-subtle);
     }
 
-    /* Hedef Kağıdı Üst Banner & 3'lü Nakit Akışı Izgarası */
+    /* Hedef Kağıdı Sekmesi */
     .goal-banner {
-      background: #FFFFFF;
-      border: 1px solid #E2E8F0;
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
       border-radius: 18px;
       padding: 14px;
       margin-bottom: 12px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035);
+      box-shadow: var(--shadow-card);
     }
 
     .goal-banner-top,
@@ -770,29 +821,23 @@
       justify-content: space-between;
       align-items: center;
       font-size: 12px;
-      color: #64748B;
+      color: var(--text-subtle);
     }
 
-    .goal-banner-top {
-      margin-bottom: 8px;
-    }
-
-    .goal-banner-foot {
-      margin-top: 8px;
-      margin-bottom: 12px;
-    }
+    .goal-banner-top { margin-bottom: 8px; }
+    .goal-banner-foot { margin-top: 8px; margin-bottom: 12px; }
 
     .plan-trio-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 7px;
       padding-top: 12px;
-      border-top: 1px solid #E2E8F0;
+      border-top: 1px solid var(--border-card);
     }
 
     .plan-trio-cell {
-      background: #F8FAFC;
-      border: 1px solid #E2E8F0;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-card);
       border-radius: 13px;
       padding: 9px 7px;
       text-align: center;
@@ -800,15 +845,15 @@
     }
 
     .plan-trio-cell.is-highlight {
-      background: #ECFDF5;
-      border-color: #A7F3D0;
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
     }
 
     .plan-trio-label {
       display: block;
       font-size: 11px;
       font-weight: 700;
-      color: #64748B;
+      color: var(--text-subtle);
       margin-bottom: 2px;
     }
 
@@ -816,7 +861,7 @@
       display: block;
       font-size: clamp(13.5px, 3.8vw, 15.5px);
       font-weight: 800;
-      color: #0F172A;
+      color: var(--text-primary);
       letter-spacing: -0.015em;
       white-space: nowrap;
     }
@@ -825,18 +870,18 @@
       display: block;
       font-size: 10.5px;
       font-weight: 600;
-      color: #64748B;
+      color: var(--text-subtle);
       margin-top: 2px;
     }
 
     /* Özgürlük Kilometre Taşları Kartı */
     .milestone-card {
-      background: #FFFFFF;
-      border: 1px solid #E2E8F0;
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
       border-radius: 18px;
       margin-top: 12px;
       padding: 14px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035);
+      box-shadow: var(--shadow-card);
     }
 
     .milestone-list {
@@ -844,23 +889,21 @@
       flex-direction: column;
       gap: 12px;
       margin-top: 10px;
-      position: relative;
     }
 
     .milestone-item {
       display: flex;
       align-items: flex-start;
       gap: 11px;
-      position: relative;
     }
 
     .milestone-dot {
       width: 28px;
       height: 28px;
       border-radius: 50%;
-      background: #F1F5F9;
-      border: 2px solid #CBD5E1;
-      color: #475569;
+      background: var(--bg-track);
+      border: 2px solid var(--border-input);
+      color: var(--text-muted);
       font-size: 13px;
       font-weight: 800;
       display: inline-flex;
@@ -871,21 +914,19 @@
     }
 
     .milestone-item.is-done .milestone-dot {
-      background: #ECFDF5;
+      background: var(--accent-soft);
       border-color: #10B981;
-      color: #047857;
+      color: var(--accent);
     }
 
     .milestone-item.is-next .milestone-dot {
       background: #047857;
-      border-color: #047857;
+      border-color: #10B981;
       color: #FFFFFF;
-      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.18);
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2);
     }
 
-    .milestone-item.is-done {
-      opacity: 0.58;
-    }
+    .milestone-item.is-done { opacity: 0.62; }
 
     .milestone-head {
       display: flex;
@@ -897,46 +938,46 @@
     .milestone-date {
       font-size: 12px;
       font-weight: 800;
-      color: #047857;
+      color: var(--accent);
     }
 
     .milestone-gain {
       font-size: 12px;
       font-weight: 800;
-      color: #0F172A;
-      background: #F1F5F9;
+      color: var(--text-primary);
+      background: var(--bg-track);
       padding: 2px 8px;
       border-radius: 9999px;
     }
 
     .milestone-item.is-next .milestone-gain {
-      background: #ECFDF5;
-      color: #047857;
+      background: var(--accent-soft);
+      color: var(--accent);
     }
 
     .milestone-title {
       font-size: 14.5px;
       font-weight: 800;
-      color: #0F172A;
+      color: var(--text-primary);
       letter-spacing: -0.015em;
       margin-top: 2px;
     }
 
     .milestone-desc {
       font-size: 12.5px;
-      color: #475569;
+      color: var(--text-muted);
       margin-top: 2px;
       line-height: 1.35;
     }
 
-    /* Sabit Giderler Ödeme Yap & E-Tabloya Yaz Listesi */
+    /* Sabit Giderler Kartı */
     .fixed-tracker-card {
-      background: #FFFFFF;
-      border: 1px solid #E2E8F0;
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
       border-radius: 18px;
       margin-bottom: 12px;
       overflow: hidden;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035);
+      box-shadow: var(--shadow-card);
     }
 
     .fixed-tracker-head {
@@ -969,8 +1010,8 @@
     }
 
     .ft-pill.paid {
-      background: #ECFDF5;
-      color: #047857;
+      background: var(--accent-soft);
+      color: var(--accent);
     }
 
     .ft-pill.pending {
@@ -978,9 +1019,14 @@
       color: #E11D48;
     }
 
+    body.dark-theme .ft-pill.pending {
+      background: rgba(244, 63, 94, 0.16);
+      color: #FDA4AF;
+    }
+
     .fixed-checklist-body {
-      border-top: 1px solid #E2E8F0;
-      background: #F8FAFC;
+      border-top: 1px solid var(--border-card);
+      background: var(--bg-subtle);
       padding: 4px 14px 8px;
     }
 
@@ -990,26 +1036,21 @@
       justify-content: space-between;
       gap: 10px;
       padding: 11px 0;
-      border-bottom: 1px solid #E2E8F0;
+      border-bottom: 1px solid var(--border-card);
     }
 
-    .fixed-pay-row:last-child {
-      border-bottom: none;
-    }
-
-    .fixed-pay-row.is-paid .tx-merchant {
-      color: #64748B;
-    }
+    .fixed-pay-row:last-child { border-bottom: none; }
+    .fixed-pay-row.is-paid .tx-merchant { color: var(--text-subtle); }
 
     .fixed-pay-amt {
       font-size: 15.5px;
       font-weight: 800;
-      color: #0F172A;
+      color: var(--text-primary);
       letter-spacing: -0.015em;
     }
 
     .fixed-pay-row.is-paid .fixed-pay-amt {
-      color: #94A3B8;
+      color: var(--text-subtle);
       text-decoration: line-through;
     }
 
@@ -1017,8 +1058,8 @@
       display: inline-block;
       font-size: 12px;
       font-weight: 800;
-      color: #475569;
-      background: #E2E8F0;
+      color: var(--text-muted);
+      background: var(--bg-track);
       padding: 5px 11px;
       border-radius: 9999px;
       flex-shrink: 0;
@@ -1035,12 +1076,18 @@
       color: #B45309;
     }
 
+    body.dark-theme .fixed-sub-badge {
+      background: rgba(245, 158, 11, 0.18);
+      color: #FCD34D;
+    }
+
     .fixed-history-box {
       margin-top: 12px;
-      background: #FFFFFF;
-      border: 1px solid #E2E8F0;
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
       border-radius: 18px;
       padding: 12px 14px;
+      box-shadow: var(--shadow-card);
     }
 
     .debt-chip-grid {
@@ -1055,8 +1102,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      background: #F8FAFC;
-      border: 1px solid #E2E8F0;
+      background: var(--bg-input);
+      border: 1px solid var(--border-card);
       border-radius: 12px;
       padding: 10px 12px;
       text-align: left;
@@ -1065,11 +1112,11 @@
     }
 
     .debt-choice-btn.selected {
-      background: #ECFDF5;
-      border-color: #047857;
+      background: var(--accent-soft);
+      border-color: #10B981;
     }
 
-    /* Alt Navigasyon Çubuğu (Samsung A36 Gesture Bar & Dokunma Dostu) */
+    /* Alt Navigasyon Çubuğu */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -1077,10 +1124,10 @@
       transform: translateX(-50%);
       width: 100%;
       max-width: 520px;
-      background: rgba(255, 255, 255, 0.97);
+      background: var(--nav-bg);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      border-top: 1px solid #E2E8F0;
+      border-top: 1px solid var(--border-card);
       display: flex;
       align-items: center;
       justify-content: space-around;
@@ -1098,16 +1145,16 @@
       gap: 3px;
       font-size: 12px;
       font-weight: 700;
-      color: #64748B;
+      color: var(--text-subtle);
       cursor: pointer;
       min-height: 50px;
       flex: 1;
     }
 
-    .nav-btn.active { color: #047857; }
+    .nav-btn.active { color: var(--accent); }
     .nav-btn svg { width: 22px; height: 22px; }
 
-    .nav-add-btn { color: #047857; }
+    .nav-add-btn { color: var(--accent); }
     .nav-add-btn .add-circle {
       width: 28px;
       height: 28px;
@@ -1120,11 +1167,11 @@
       box-shadow: 0 3px 10px rgba(4, 120, 87, 0.3);
     }
 
-    /* Modallar & Bottom Sheet Çekmeceler (Galaxy A36 Ekran Genişliğine Kilitli) */
+    /* Modallar & Bottom Sheet Çekmeceler */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(2, 6, 23, 0.72);
       backdrop-filter: blur(4px);
       display: flex;
       align-items: flex-end;
@@ -1136,12 +1183,13 @@
     .modal-sheet {
       width: 100%;
       max-width: 520px;
-      background: #FFFFFF;
+      background: var(--bg-card);
+      color: var(--text-primary);
       border-radius: 22px 22px 0 0;
       padding: 20px 16px calc(24px + env(safe-area-inset-bottom));
       max-height: 92dvh;
       overflow-y: auto;
-      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.25);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
       animation: sheetUp 0.22s ease-out;
     }
 
@@ -1154,7 +1202,7 @@
       width: 38px;
       height: 4px;
       border-radius: 9999px;
-      background: #CBD5E1;
+      background: var(--border-input);
       margin: 0 auto 14px;
     }
 
@@ -1165,26 +1213,29 @@
       margin-bottom: 14px;
     }
 
-    .modal-title { font-size: 17.5px; font-weight: 800; color: #0F172A; letter-spacing: -0.015em; }
+    .modal-title { font-size: 17.5px; font-weight: 800; color: var(--text-primary); letter-spacing: -0.015em; }
+
     .modal-close {
       width: 36px;
       height: 36px;
       border-radius: 9999px;
       border: none;
-      background: #F1F5F9;
+      background: var(--bg-close);
+      color: var(--text-primary);
       font-size: 15px;
       cursor: pointer;
     }
 
     .form-group { margin-bottom: 12px; }
+
     .form-input, .form-select {
       width: 100%;
-      background: #F8FAFC;
-      border: 1px solid #CBD5E1;
+      background: var(--bg-input);
+      border: 1px solid var(--border-input);
       border-radius: 12px;
       padding: 12px;
       font-size: 16px;
-      color: #0F172A;
+      color: var(--text-primary);
       margin-top: 4px;
     }
 
@@ -1201,8 +1252,9 @@
       gap: 7px;
       min-width: 0;
       width: 100%;
-      background: #F8FAFC;
-      border: 1px solid #E2E8F0;
+      background: var(--bg-input);
+      border: 1px solid var(--border-card);
+      color: var(--text-primary);
       border-radius: 12px;
       padding: 9px 8px;
       font-size: 12.5px;
@@ -1224,8 +1276,9 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      background: #F8FAFC;
-      border: 1px solid #E2E8F0;
+      background: var(--bg-input);
+      border: 1px solid var(--border-card);
+      color: var(--text-primary);
       border-radius: 12px;
       padding: 10px;
       font-size: 13px;
@@ -1238,9 +1291,9 @@
     }
 
     .cat-option-btn.selected, .edit-cat-row.selected {
-      background: #ECFDF5;
-      border-color: #047857;
-      color: #064E3B;
+      background: var(--accent-soft);
+      border-color: #10B981;
+      color: var(--accent);
     }
 
     .btn-primary {
@@ -1258,9 +1311,9 @@
 
     .btn-secondary {
       width: 100%;
-      background: #F1F5F9;
-      color: #0F172A;
-      border: 1px solid #CBD5E1;
+      background: var(--bg-track);
+      color: var(--text-primary);
+      border: 1px solid var(--border-input);
       border-radius: 14px;
       padding: 12px;
       font-size: 13.5px;
@@ -1281,6 +1334,11 @@
       margin-top: 8px;
     }
 
+    body.dark-theme .btn-danger-outline {
+      color: #FDA4AF;
+      border-color: rgba(244, 63, 94, 0.45);
+    }
+
     .btn-danger-solid {
       background: #F43F5E !important;
       color: #FFFFFF !important;
@@ -1289,13 +1347,13 @@
 
     .sheet-divider {
       height: 1px;
-      background: #E2E8F0;
+      background: var(--border-card);
       margin: 14px 0;
     }
 
     .sync-status-card {
-      background: #F8FAFC;
-      border: 1px solid #E2E8F0;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-card);
       border-radius: 14px;
       padding: 12px;
       display: flex;
@@ -1303,6 +1361,31 @@
       justify-content: space-between;
       gap: 10px;
       margin-bottom: 12px;
+    }
+
+    .theme-switch-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-card);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .theme-toggle-btn {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+      font-family: inherit;
     }
 
     .status-dot {
@@ -1325,12 +1408,13 @@
       transform: translateX(-50%);
       background: #0F172A;
       color: #FFFFFF;
+      border: 1px solid rgba(148, 163, 184, 0.25);
       padding: 10px 16px;
       border-radius: 9999px;
       font-size: 12.5px;
       font-weight: 600;
       z-index: 70;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
       display: flex;
       align-items: center;
       gap: 10px;
@@ -1361,27 +1445,11 @@
         height: 18px;
       }
 
-      .cat-card-trigger {
-        padding: 11px 12px;
-      }
-
-      .cat-badge {
-        width: 35px;
-        height: 35px;
-        font-size: 16px;
-      }
-
-      .cat-name {
-        font-size: 14px;
-      }
-
-      .week-pill .wp-title {
-        font-size: 12.5px;
-      }
-
-      .week-pill .wp-dates {
-        font-size: 11px;
-      }
+      .cat-card-trigger { padding: 11px 12px; }
+      .cat-badge { width: 35px; height: 35px; font-size: 16px; }
+      .cat-name { font-size: 14px; }
+      .week-pill .wp-title { font-size: 12.5px; }
+      .week-pill .wp-dates { font-size: 11px; }
     }
   </style>
 </head>
@@ -1416,7 +1484,7 @@
     </button>
   </nav>
 
-  <!-- Üç Nokta (⋮) Dönem & Bağlantı Menüsü Çekmecesi -->
+  <!-- Üç Nokta (⋮) Dönem, Görünüm & Bağlantı Menüsü Çekmecesi -->
   <div id="menu-modal" class="modal-backdrop hidden" data-action="close-modal-backdrop" data-modal="menu-modal">
     <div class="modal-sheet">
       <div class="sheet-handle"></div>
@@ -1430,15 +1498,23 @@
         <select id="menu-period-select" class="form-select"></select>
       </div>
 
+      <div class="theme-switch-card">
+        <div>
+          <div style="font-size:13px;font-weight:800;">Görünüm Teması</div>
+          <p id="menu-theme-sub" class="page-sub">Karanlık tema aktif</p>
+        </div>
+        <button type="button" id="menu-theme-toggle-btn" class="theme-toggle-btn" data-action="toggle-theme">☀️ Aydınlık</button>
+      </div>
+
       <div class="sync-status-card">
         <div>
-          <div style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:#0F172A;">
+          <div style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;">
             <span id="menu-status-dot" class="status-dot"></span>
             <span>Google E-Tablo Köprüsü</span>
           </div>
-          <p id="menu-sync-sub" style="font-size:11.5px;color:#64748B;margin-top:2px;">Bağlantı durumu kontrol ediliyor</p>
+          <p id="menu-sync-sub" class="page-sub">Bağlantı durumu kontrol ediliyor</p>
         </div>
-        <button type="button" data-action="sync-now" style="background:#ECFDF5;border:1px solid #10B981;color:#047857;border-radius:10px;padding:7px 11px;font-size:12px;font-weight:800;cursor:pointer;">↻ Yenile</button>
+        <button type="button" data-action="sync-now" class="theme-toggle-btn">↻ Yenile</button>
       </div>
 
       <div class="sheet-divider"></div>
@@ -1488,7 +1564,7 @@
       <div class="form-group">
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <label class="form-label" for="debt-pay-amount">Ödenecek Tutar (TL)</label>
-          <span id="debt-remaining-hint" style="font-size:11px;font-weight:700;color:#047857;"></span>
+          <span id="debt-remaining-hint" class="text-emerald" style="font-size:11px;font-weight:700;"></span>
         </div>
         <input id="debt-pay-amount" type="number" step="0.01" inputmode="decimal" class="form-input" placeholder="Örn: 5000" />
       </div>
@@ -1535,7 +1611,7 @@
         <label class="form-label">Kategori Seçin</label>
         <div id="edit-category-options"></div>
       </div>
-      <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:#475569;margin:10px 0;">
+      <label class="page-sub" style="display:flex;align-items:center;gap:8px;margin:10px 0;">
         <input id="edit-modal-learn" type="checkbox" />
         <span>Bu iş yerinin tüm geçmiş işlemlerini de güncelle</span>
       </label>
@@ -1582,7 +1658,8 @@
         PERIOD: 'ab_selected_period_v2',
         SNAPSHOT_CACHE: 'ab_snapshot_cache_v2',
         PAID_FIXED: 'ab_paid_fixed_items_v1',
-        BANK_CASH: 'ab_real_bank_cash_v1'
+        BANK_CASH: 'ab_real_bank_cash_v1',
+        THEME: 'ab_color_theme_v1'
       };
 
       const PERIOD_FIXED_ITEMS = {
@@ -1708,6 +1785,7 @@
       const currentWeekCode = getCurrentWeekCode();
       const savedPeriod = localStorage.getItem(STORAGE_KEYS.PERIOD);
       const savedBankCash = parseFloat(localStorage.getItem(STORAGE_KEYS.BANK_CASH));
+      const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
       let initialPaidFixed = {};
       try {
         initialPaidFixed = JSON.parse(localStorage.getItem(STORAGE_KEYS.PAID_FIXED) || '{}') || {};
@@ -1718,6 +1796,7 @@
         apiSecret: localStorage.getItem(STORAGE_KEYS.SECRET) || '',
         tab: localStorage.getItem(STORAGE_KEYS.TAB) || 'cuzdan',
         period: (savedPeriod && PERIOD_PLANS[savedPeriod]) ? savedPeriod : getDefaultPeriodKey(),
+        theme: (savedTheme === 'light' || savedTheme === 'dark') ? savedTheme : 'dark',
         week: currentWeekCode,
         defterFilter: currentWeekCode,
         search: '',
@@ -1725,10 +1804,7 @@
         fixedListOpen: true,
         paidFixedMap: initialPaidFixed,
         bankCash: !isNaN(savedBankCash) ? savedBankCash : 37926.00,
-        confirmingFixedKey: null,
-        payingFixedKey: null,
         selectedDebtId: null,
-        debtHistoryPushed: false,
         editingFixedTxId: null,
         confirmDeleteFixedTxId: null,
         selectedAddCat: 'Market ve yemek',
@@ -1749,6 +1825,17 @@
           { id: 't6', period: 'Ara 2026', week: 'W2', dateText: '12 Ara · 09:05', merchant: 'VOLKAN KAHVE & KART', category: 'Volkan harçlık', amount: 1542.97, source: 'Otomatik' }
         ]
       };
+
+      function applyTheme() {
+        const isDark = state.theme === 'dark';
+        document.body.classList.toggle('dark-theme', isDark);
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) metaTheme.setAttribute('content', isDark ? '#065F46' : '#047857');
+        const subEl = document.getElementById('menu-theme-sub');
+        const btnEl = document.getElementById('menu-theme-toggle-btn');
+        if (subEl) subEl.textContent = isDark ? 'Karanlık tema aktif (AMOLED)' : 'Aydınlık tema aktif';
+        if (btnEl) btnEl.textContent = isDark ? '☀️ Aydınlık' : '🌙 Karanlık';
+      }
 
       function resolveCatStyle(catName, idx) {
         const low = String(catName || '').toLowerCase();
@@ -2066,7 +2153,7 @@
             </div>
             <div class="summary-row">
               <span class="form-label">Bankadaki Gerçek Para</span>
-              <button type="button" data-action="open-bank-cash" style="background:#ECFDF5;border:1px solid #A7F3D0;border-radius:10px;padding:3px 9px;cursor:pointer;" class="cat-mid-val num text-emerald">${formatTLHtml(state.bankCash, true)}</button>
+              <button type="button" data-action="open-bank-cash" class="bank-cash-chip cat-mid-val num text-emerald">${formatTLHtml(state.bankCash, true)}</button>
             </div>
             <div class="summary-row">
               <span class="modal-title">Kalan Bakiye</span>
@@ -2167,9 +2254,9 @@
         return `
           <div class="goal-banner">
             <div class="goal-banner-top">
-              <span style="font-weight:800;color:#0F172A;">🎯 Mayıs 2027 Borçsuz Hedefi</span>
+              <span style="font-weight:800;color:var(--text-primary);">🎯 Mayıs 2027 Borçsuz Hedefi</span>
               <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
-                <span style="font-weight:800;color:#047857;">%${debtFreePct} Tamamlandı</span>
+                <span class="text-emerald" style="font-weight:800;">%${debtFreePct} Tamamlandı</span>
                 <button type="button" class="more-btn-light" style="width:32px;height:32px;" data-action="open-menu" aria-label="Dönem ve Sistem Menüsü">
                   ${moreSvg()}
                 </button>
@@ -2206,15 +2293,15 @@
             <button type="button" class="fixed-tracker-head" data-action="toggle-fixed-list">
               <div class="min-w-0" style="flex:1;">
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-                  <h2 class="section-kicker" style="color:#0F172A">🏦 Sabit Ödemeler (${paidCount}/${fixedItems.length})</h2>
-                  <span class="num" style="font-size:15px;font-weight:800;color:#0F172A;">${formatTLHtml(pObj.fixedExpenses, true)}</span>
+                  <h2 class="section-kicker" style="color:var(--text-primary)">🏦 Sabit Ödemeler (${paidCount}/${fixedItems.length})</h2>
+                  <span class="num" style="font-size:15px;font-weight:800;color:var(--text-primary);">${formatTLHtml(pObj.fixedExpenses, true)}</span>
                 </div>
                 <div class="fixed-tracker-pills">
                   <span class="ft-pill paid num">Ödenen: ${Math.round(totalPaidAll).toLocaleString('tr-TR')} TL</span>
                   <span class="ft-pill pending num">Kalan: ${Math.round(remainingFixedTotal).toLocaleString('tr-TR')} TL</span>
                 </div>
               </div>
-              <span style="font-size:15px;color:#64748B;font-weight:800;">${state.fixedListOpen ? '▴' : '▾'}</span>
+              <span style="font-size:15px;color:var(--text-subtle);font-weight:800;">${state.fixedListOpen ? '▴' : '▾'}</span>
             </button>
             ${state.fixedListOpen ? `
               <div class="fixed-checklist-body">
@@ -2249,7 +2336,7 @@
           ${fixedTxs.length > 0 ? `
             <section class="fixed-history-box">
               <div class="section-header" style="margin-bottom:4px;">
-                <h2 class="section-kicker" style="color:#0F172A">🧾 Yapılan Sabit & Borç Ödemeleri (${fixedTxs.length})</h2>
+                <h2 class="section-kicker" style="color:var(--text-primary)">🧾 Yapılan Sabit & Borç Ödemeleri (${fixedTxs.length})</h2>
                 <span class="page-sub" style="margin:0;">Düzenle / Sil</span>
               </div>
               ${fixedTxs.map(tx => `
@@ -2326,7 +2413,7 @@
             return `
               <section class="milestone-card">
                 <div class="section-header" style="margin-bottom:2px;">
-                  <h2 class="section-kicker" style="color:#0F172A">🏁 Özgürlük Kilometre Taşları</h2>
+                  <h2 class="section-kicker" style="color:var(--text-primary)">🏁 Özgürlük Kilometre Taşları</h2>
                   <span class="page-sub" style="margin:0;">Yol Haritası</span>
                 </div>
                 <div class="milestone-list">${itemsHtml}</div>
@@ -2359,6 +2446,7 @@
       }
 
       function openMenuSheet() {
+        applyTheme();
         const sel = document.getElementById('menu-period-select');
         sel.innerHTML = Object.keys(PERIOD_PLANS).map(k => `
           <option value="${k}" ${state.period === k ? 'selected' : ''}>${PERIOD_PLANS[k].title} (${PERIOD_PLANS[k].range})</option>
@@ -2491,7 +2579,7 @@
         container.innerHTML = allChoices.map(ch => `
           <button type="button" class="debt-choice-btn ${state.selectedDebtId === ch.id ? 'selected' : ''}" data-action="pick-debt-choice" data-debt-id="${ch.id}">
             <span class="tx-merchant truncate" style="font-size:12.5px;">${ch.name}</span>
-            <span class="num" style="font-size:12px;font-weight:800;color:${ch.rem > 0 ? '#E11D48' : '#047857'};flex-shrink:0;">
+            <span class="num" style="font-size:12px;font-weight:800;color:${ch.rem > 0 ? '#FB7185' : '#10B981'};flex-shrink:0;">
               ${ch.total > 0 ? (ch.rem > 0 ? ('Kalan: ' + ch.rem.toLocaleString('tr-TR') + ' TL') : '✓ Tamam') : 'Serbest Tutar'}
             </span>
           </button>
@@ -2582,6 +2670,11 @@
           if (state.tab === 'defter') state.defterFilter = currentWeekCode;
           render();
           window.scrollTo({ top: 0, behavior: 'auto' });
+        } else if (act === 'toggle-theme') {
+          state.theme = state.theme === 'dark' ? 'light' : 'dark';
+          localStorage.setItem(STORAGE_KEYS.THEME, state.theme);
+          applyTheme();
+          showToast(state.theme === 'dark' ? '🌙 Karanlık tema aktif' : '☀️ Aydınlık tema aktif');
         } else if (act === 'select-week') {
           state.week = btn.dataset.week;
           state.expandedCat = null;
@@ -2981,6 +3074,7 @@
         }
       } catch (_) {}
 
+      applyTheme();
       setupPullToRefresh();
       render();
       if (state.apiUrl && state.apiSecret) {
