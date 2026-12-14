@@ -21,7 +21,7 @@
     }
 
     html {
-      font-size: 16px;
+      font-size: 15px;
       -webkit-text-size-adjust: 100%;
       scroll-behavior: smooth;
     }
@@ -30,7 +30,7 @@
       font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: #F1F5F9;
       color: #0F172A;
-      line-height: 1.45;
+      line-height: 1.42;
       -webkit-font-smoothing: antialiased;
       text-rendering: optimizeLegibility;
       overflow-x: hidden;
@@ -49,14 +49,15 @@
     .text-rose-light { color: #FDA4AF !important; }
     .text-emerald { color: #047857 !important; }
 
-    /* Samsung Galaxy A36 Super AMOLED & Tüm Mobil Ekranlar İçin Responsive Kabuk */
-    .app-shell {
+    /* Samsung Galaxy A36 (6.7" Super AMOLED · 384px–412px Viewport) Tam Uyumlu Kabuk */
+    .app-shell,
+    #app {
       width: 100%;
       max-width: 520px;
       margin: 0 auto;
       min-height: 100dvh;
       background-color: #F8FAFC;
-      padding: calc(12px + env(safe-area-inset-top)) 14px calc(92px + env(safe-area-inset-bottom));
+      padding: calc(14px + env(safe-area-inset-top)) 14px calc(92px + env(safe-area-inset-bottom));
       position: relative;
       touch-action: pan-y;
     }
@@ -143,10 +144,10 @@
     .hero-card {
       background: linear-gradient(155deg, #047857 0%, #064E3B 100%);
       color: #FFFFFF;
-      border-radius: 24px;
-      padding: 16px;
+      border-radius: 22px;
+      padding: 15px 14px;
       box-shadow: 0 12px 28px rgba(4, 120, 87, 0.24);
-      margin-bottom: 12px;
+      margin-bottom: 11px;
     }
 
     .hero-top-row {
@@ -154,11 +155,11 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .hero-kicker {
-      font-size: clamp(13px, 3.6vw, 14.5px);
+      font-size: clamp(12.5px, 3.4vw, 14px);
       font-weight: 800;
       color: #FFFFFF;
       letter-spacing: -0.015em;
@@ -192,12 +193,12 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
+      gap: 8px;
+      margin-bottom: 12px;
     }
 
     .hero-amount {
-      font-size: clamp(32px, 8.8vw, 41px);
+      font-size: clamp(24px, 7.2vw, 30px);
       font-weight: 900;
       line-height: 1.05;
       letter-spacing: -0.025em;
@@ -206,8 +207,8 @@
     }
 
     .hero-wallet-badge {
-      height: 44px;
-      border-radius: 15px;
+      height: 40px;
+      border-radius: 14px;
       background: rgba(255, 255, 255, 0.13);
       border: 1px solid rgba(255, 255, 255, 0.18);
       display: inline-flex;
@@ -216,8 +217,8 @@
       color: #A7F3D0;
       flex-shrink: 0;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
-      padding: 0 11px;
-      gap: 6px;
+      padding: 0 9px;
+      gap: 5px;
       cursor: pointer;
     }
 
@@ -233,7 +234,7 @@
       background: rgba(0, 0, 0, 0.22);
       border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 14px;
-      padding: 9px 11px;
+      padding: 8px 10px;
       min-width: 0;
     }
 
@@ -243,15 +244,15 @@
 
     .dual-pill-label {
       display: block;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       color: rgba(255, 255, 255, 0.88);
-      margin-bottom: 3px;
+      margin-bottom: 2px;
     }
 
     .dual-pill-val {
       display: block;
-      font-size: clamp(22px, 5.8vw, 25px);
+      font-size: clamp(20px, 5.4vw, 23px);
       font-weight: 900;
       line-height: 1.12;
       letter-spacing: -0.015em;
@@ -480,10 +481,11 @@
     }
 
     .cat-name {
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 700;
       color: #0F172A;
-      line-height: 1.24;
+      line-height: 1.34;
+      padding-bottom: 2px;
       letter-spacing: -0.015em;
       white-space: normal;
       word-break: break-word;
@@ -496,367 +498,20 @@
 
     .cat-rem-big {
       display: block;
-      font-size: 18.5px;
+      font-size: clamp(16.5px, 4.4vw, 18px);
       font-weight: 800;
       color: #0F172A;
-      line-height: 1.15;
+      line-height: 1.18;
       letter-spacing: -0.015em;
+      white-space: nowrap;
     }
 
     .cat-ratio-sub {
       display: block;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       color: #475569;
       margin-top: 3px;
-    }
-
-    .progress-track {
-      height: 6px;
-      background: #F1F5F9;
-      border-radius: 9999px;
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      height: 100%;
-      border-radius: 9999px;
-      transition: width 0.3s ease;
-    }
-
-    /* Kategori Açılır Çekmece (Son Harcama Canlı, Eskiler Soluk) */
-    .cat-drawer {
-      background: #F8FAFC;
-      border-top: 1px solid #E2E8F0;
-      padding: 8px 14px 12px;
-    }
-
-    .cat-drawer-empty {
-      font-size: 12px;
-      color: #64748B;
-      padding: 6px 0 8px;
-    }
-
-    .tx-row {
-      width: 100%;
-      background: transparent;
-      border: none;
-      border-bottom: 1px solid #E2E8F0;
-      padding: 10px 0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      text-align: left;
-      cursor: pointer;
-      font-family: inherit;
-    }
-
-    .tx-row:last-of-type {
-      border-bottom: none;
-    }
-
-    .tx-merchant {
-      font-size: 14.5px;
-      font-weight: 700;
-      color: #0F172A;
-      line-height: 1.3;
-    }
-
-    .tx-meta {
-      font-size: 12.5px;
-      color: #64748B;
-      margin-top: 2px;
-    }
-
-    .tx-right {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      text-align: right;
-      flex-shrink: 0;
-    }
-
-    .tx-amount {
-      font-size: 15.5px;
-      font-weight: 800;
-      color: #F43F5E;
-    }
-
-    .tx-chevron {
-      font-size: 17px;
-      color: #94A3B8;
-      font-weight: 700;
-    }
-
-    .tx-row.is-latest-tx {
-      padding: 12px 0;
-      opacity: 1;
-    }
-
-    .tx-row.is-latest-tx .tx-merchant {
-      font-size: 17px;
-      font-weight: 800;
-      color: #0F172A;
-      letter-spacing: -0.015em;
-    }
-
-    .tx-row.is-latest-tx .tx-meta {
-      font-size: 12.5px;
-      font-weight: 600;
-      color: #475569;
-    }
-
-    .tx-row.is-latest-tx .tx-amount {
-      font-size: 19px;
-      font-weight: 800;
-      color: #E11D48;
-    }
-
-    .tx-row.is-older-tx {
-      opacity: 0.52;
-      padding: 9px 0;
-      transition: opacity 0.15s ease;
-    }
-
-    .tx-row.is-older-tx:hover,
-    .tx-row.is-older-tx:active {
-      opacity: 0.88;
-    }
-
-    .tx-row.is-older-tx .tx-merchant {
-      font-size: 13.5px;
-      font-weight: 600;
-      color: #475569;
-    }
-
-    .tx-row.is-older-tx .tx-amount {
-      font-size: 14.5px;
-      font-weight: 700;
-      color: #64748B;
-    }
-
-    .cat-quick-add-btn {
-      width: 100%;
-      margin-top: 8px;
-      background: #ECFDF5;
-      border: 1px dashed #10B981;
-      color: #047857;
-      border-radius: 12px;
-      padding: 11px 12px;
-      font-size: 13.5px;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-
-    .cat-quick-add-btn:active {
-      background: #D1FAE5;
-    }
-
-    /* Günlük Defter Sekmesi */
-    .summary-box {
-      background: #FFFFFF;
-      border: 1px solid #E2E8F0;
-      border-radius: 18px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-
-    .summary-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-bottom: 10px;
-      margin-bottom: 10px;
-      border-bottom: 1px solid #E2E8F0;
-    }
-
-    .summary-head-title { font-size: 14px; font-weight: 800; color: #047857; }
-    .summary-period-badge {
-      font-size: 12px;
-      font-weight: 700;
-      background: #ECFDF5;
-      color: #047857;
-      padding: 4px 10px;
-      border-radius: 9999px;
-    }
-
-    .summary-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 5px 0;
-    }
-
-    .form-label { font-size: 13.5px; font-weight: 600; color: #475569; }
-    .cat-mid-val { font-size: 17.5px; font-weight: 800; color: #0F172A; }
-    .instant-rem-val { font-size: 19.5px; font-weight: 800; color: #047857; }
-
-    .search-input {
-      width: 100%;
-      background: #FFFFFF;
-      border: 1px solid #CBD5E1;
-      border-radius: 14px;
-      padding: 12px 14px;
-      font-size: 15px;
-      color: #0F172A;
-      margin-bottom: 10px;
-      outline: none;
-    }
-
-    .week-filter-bar {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 5px;
-      margin-bottom: 12px;
-    }
-
-    .week-filter-chip {
-      background: #FFFFFF;
-      color: #475569;
-      border: 1px solid #CBD5E1;
-      border-radius: 12px;
-      padding: 8px 3px;
-      min-height: 48px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      cursor: pointer;
-    }
-
-    .week-filter-chip.is-active {
-      background: #047857;
-      color: #FFFFFF;
-      border-color: #047857;
-    }
-
-    .wf-title { font-size: 12.5px; font-weight: 800; }
-    .wf-sub { font-size: 11px; opacity: 0.86; }
-
-    .tx-list-card {
-      background: #FFFFFF;
-      border: 1px solid #E2E8F0;
-      border-radius: 18px;
-      padding: 4px 14px;
-    }
-
-    .statement-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-      flex: 1;
-    }
-
-    .mini-badge {
-      width: 34px;
-      height: 34px;
-      border-radius: 11px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 16px;
-      color: #FFFFFF;
-      flex-shrink: 0;
-    }
-
-    .tx-list-card .tx-row.is-today-tx {
-      opacity: 1;
-    }
-
-    .tx-list-card .tx-row.is-today-tx .tx-merchant {
-      font-size: 16px;
-      font-weight: 800;
-      color: #0F172A;
-    }
-
-    .tx-list-card .tx-row.is-today-tx .tx-meta {
-      font-size: 12.5px;
-      color: #475569;
-      font-weight: 600;
-    }
-
-    .tx-list-card .tx-row.is-today-tx .tx-amount {
-      font-size: 18px;
-      font-weight: 800;
-      color: #F43F5E;
-    }
-
-    .tx-list-card .tx-row.is-past-day-tx {
-      opacity: 0.5;
-      transition: opacity 0.15s ease;
-    }
-
-    .tx-list-card .tx-row.is-past-day-tx:hover,
-    .tx-list-card .tx-row.is-past-day-tx:active {
-      opacity: 0.88;
-    }
-
-    /* Hedef Kağıdı Sekmesi */
-    .goal-banner {
-      background: #FFFFFF;
-      border: 1px solid #E2E8F0;
-      border-radius: 18px;
-      padding: 15px 14px;
-      margin-bottom: 12px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035);
-    }
-
-    .goal-banner-top, .goal-banner-foot {
-      display: flex;
-      justify-content: space-between;
-      font-size: 13px;
-      color: #475569;
-    }
-
-    .goal-banner-top { margin-bottom: 8px; }
-    .goal-banner-foot { margin-top: 8px; }
-
-    .plan-trio-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 7px;
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid #E2E8F0;
-    }
-
-    .plan-trio-cell {
-      background: #F8FAFC;
-      border: 1px solid #E2E8F0;
-      border-radius: 13px;
-      padding: 9px 8px;
-      min-width: 0;
-    }
-
-    .plan-trio-cell.is-highlight {
-      background: #ECFDF5;
-      border-color: #A7F3D0;
-    }
-
-    .plan-trio-label {
-      display: block;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: #64748B;
-      margin-bottom: 3px;
-    }
-
-    .plan-trio-cell.is-highlight .plan-trio-label {
-      color: #047857;
-    }
-
-    .plan-trio-val {
-      display: block;
-      font-size: clamp(14.5px, 4.1vw, 16px);
-      font-weight: 800;
-      color: #0F172A;
       white-space: nowrap;
     }
 
@@ -1106,7 +761,7 @@
       border-color: #047857;
     }
 
-    /* Alt Navigasyon Çubuğu */
+    /* Alt Navigasyon Çubuğu (Samsung A36 Gesture Bar & Dokunma Dostu) */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -1114,7 +769,7 @@
       transform: translateX(-50%);
       width: 100%;
       max-width: 520px;
-      background: rgba(255, 255, 255, 0.96);
+      background: rgba(255, 255, 255, 0.97);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border-top: 1px solid #E2E8F0;
@@ -1157,7 +812,7 @@
       box-shadow: 0 3px 10px rgba(4, 120, 87, 0.3);
     }
 
-    /* Modallar & Bottom Sheet Çekmeceler (Kategori Kartlarıyla Aynı Genişlikte) */
+    /* Modallar & Bottom Sheet Çekmeceler (Galaxy A36 Ekran Genişliğine Kilitli) */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -1166,17 +821,17 @@
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      padding: 0 14px calc(12px + env(safe-area-inset-bottom));
+      padding: 0;
       z-index: 60;
     }
 
     .modal-sheet {
       width: 100%;
-      max-width: 492px;
+      max-width: 520px;
       background: #FFFFFF;
-      border-radius: 24px;
-      padding: 18px 16px 20px;
-      max-height: 90dvh;
+      border-radius: 22px 22px 0 0;
+      padding: 20px 16px calc(24px + env(safe-area-inset-bottom));
+      max-height: 92dvh;
       overflow-y: auto;
       box-shadow: 0 18px 40px rgba(15, 23, 42, 0.25);
       animation: sheetUp 0.22s ease-out;
@@ -1232,7 +887,7 @@
       margin-top: 6px;
     }
 
-    .cat-option-btn, .edit-cat-row {
+    .cat-option-btn {
       display: flex;
       align-items: center;
       gap: 7px;
@@ -1257,7 +912,7 @@
       white-space: nowrap;
     }
 
-    .cat-option-btn, .edit-cat-row {
+    .edit-cat-row {
       display: flex;
       align-items: center;
       gap: 8px;
@@ -1269,9 +924,6 @@
       font-weight: 700;
       cursor: pointer;
       text-align: left;
-    }
-
-    .edit-cat-row {
       width: 100%;
       justify-content: space-between;
       margin-bottom: 6px;
@@ -1386,6 +1038,42 @@
       font-size: 11px;
       font-weight: 800;
       cursor: pointer;
+    }
+
+    /* Samsung Galaxy A36 (384px - 412px) ve Dar Ekranlar İçin İnce Ayarlar */
+    @media (max-width: 415px) {
+      .hero-wallet-badge {
+        height: 36px;
+        padding: 0 8px;
+        border-radius: 12px;
+      }
+
+      .hero-wallet-badge svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      .cat-card-trigger {
+        padding: 11px 12px;
+      }
+
+      .cat-badge {
+        width: 35px;
+        height: 35px;
+        font-size: 16px;
+      }
+
+      .cat-name {
+        font-size: 14px;
+      }
+
+      .week-pill .wp-title {
+        font-size: 12.5px;
+      }
+
+      .week-pill .wp-dates {
+        font-size: 11px;
+      }
     }
   </style>
 </head>
@@ -1661,21 +1349,21 @@
       }
 
       const PERIOD_PLANS = {
-        'Kas 2026': { label: 'Kas 2026', title: 'Kasım 2026', range: '5 Kas – 4 Ara', income: 103250, fixedExpenses: 48200.00, flexCeiling: 43000, netDiff: 4871.13, closingDebt: 120952.66, totalExpense: 98378.87 },
-        'Ara 2026': { label: 'Ara 2026', title: 'Aralık 2026', range: '5 Ara – 4 Oca', income: 103250, fixedExpenses: 51446.23, flexCeiling: 43000, netDiff: 8803.77, closingDebt: 112148.89, totalExpense: 94446.23 },
-        'Oca 2027': { label: 'Oca 2027', title: 'Ocak 2027', range: '5 Oca – 4 Şub', income: 103250, fixedExpenses: 40312.00, flexCeiling: 43000, netDiff: 15003.00, closingDebt: 97145.89, totalExpense: 88247.00 },
-        'Şub 2027': { label: 'Şub 2027', title: 'Şubat 2027', range: '5 Şub – 4 Mar', income: 144575, fixedExpenses: 47504.00, flexCeiling: 43000, netDiff: 50071.00, closingDebt: 47074.89, totalExpense: 94504.00 },
-        'Mar 2027': { label: 'Mar 2027', title: 'Mart 2027', range: '5 Mar – 4 Nis', income: 134225, fixedExpenses: 37504.00, flexCeiling: 43000, netDiff: 51721.00, closingDebt: 0.00, totalExpense: 82504.00 },
-        'Nis 2027': { label: 'Nis 2027', title: 'Nisan 2027', range: '5 Nis – 4 May', income: 134225, fixedExpenses: 33104.00, flexCeiling: 43000, netDiff: 58121.00, closingDebt: 0.00, totalExpense: 76104.00 },
-        'May 2027': { label: 'May 2027', title: 'Mayıs 2027', range: '5 May – 4 Haz', income: 134225, fixedExpenses: 28208.56, flexCeiling: 43000, netDiff: 63016.44, closingDebt: 0.00, totalExpense: 71208.56 },
-        'Haz 2027': { label: 'Haz 2027', title: 'Haziran 2027', range: '5 Haz – 4 Tem', income: 134225, fixedExpenses: 28208.56, flexCeiling: 43000, netDiff: 63016.44, closingDebt: 0.00, totalExpense: 71208.56 },
-        'Tem 2027': { label: 'Tem 2027', title: 'Temmuz 2027', range: '5 Tem – 4 Ağu', income: 134225, fixedExpenses: 28208.56, flexCeiling: 43000, netDiff: 63016.44, closingDebt: 0.00, totalExpense: 71208.56 },
-        'Ağu 2027': { label: 'Ağu 2027', title: 'Ağustos 2027', range: '5 Ağu – 4 Eyl', income: 134225, fixedExpenses: 28208.56, flexCeiling: 43000, netDiff: 63016.44, closingDebt: 0.00, totalExpense: 71208.56 },
-        'Eyl 2027': { label: 'Eyl 2027', title: 'Eylül 2027', range: '5 Eyl – 4 Eki', income: 134225, fixedExpenses: 28208.56, flexCeiling: 43000, netDiff: 63016.44, closingDebt: 0.00, totalExpense: 71208.56 },
-        'Eki 2027': { label: 'Eki 2027', title: 'Ekim 2027', range: '5 Eki – 4 Kas', income: 134225, fixedExpenses: 28208.56, flexCeiling: 43000, netDiff: 63016.44, closingDebt: 0.00, totalExpense: 71208.56 },
-        'Kas 2027': { label: 'Kas 2027', title: 'Kasım 2027', range: '5 Kas – 4 Ara', income: 134225, fixedExpenses: 28208.56, flexCeiling: 43000, netDiff: 63016.44, closingDebt: 0.00, totalExpense: 71208.56 },
-        'Ara 2027': { label: 'Ara 2027', title: 'Aralık 2027', range: '5 Ara – 4 Oca', income: 134225, fixedExpenses: 28208.56, flexCeiling: 43000, netDiff: 63016.44, closingDebt: 0.00, totalExpense: 71208.56 },
-        'Oca 2028': { label: 'Oca 2028', title: 'Ocak 2028', range: '5 Oca – 4 Şub', income: 134225, fixedExpenses: 28208.56, flexCeiling: 43000, netDiff: 63016.44, closingDebt: 0.00, totalExpense: 71208.56 }
+        'Kas 2026': { label: 'Kas 2026', title: 'Kasım 2026', range: '5 Kas – 4 Ara', income: 103750, fixedExpenses: 48200.00, flexCeiling: 43000, netDiff: 4871.13, closingDebt: 120952.66, totalExpense: 98378.87 },
+        'Ara 2026': { label: 'Ara 2026', title: 'Aralık 2026', range: '5 Ara – 4 Oca', income: 103750, fixedExpenses: 51446.27, flexCeiling: 43000, netDiff: 9303.73, closingDebt: 111648.93, totalExpense: 94446.27 },
+        'Oca 2027': { label: 'Oca 2027', title: 'Ocak 2027', range: '5 Oca – 4 Şub', income: 103750, fixedExpenses: 40312.00, flexCeiling: 43000, netDiff: 15003.00, closingDebt: 97145.89, totalExpense: 88247.00 },
+        'Şub 2027': { label: 'Şub 2027', title: 'Şubat 2027', range: '5 Şub – 4 Mar', income: 134875, fixedExpenses: 47504.00, flexCeiling: 43000, netDiff: 50071.00, closingDebt: 47074.89, totalExpense: 94504.00 },
+        'Mar 2027': { label: 'Mar 2027', title: 'Mart 2027', range: '5 Mar – 4 Nis', income: 134875, fixedExpenses: 37504.00, flexCeiling: 43000, netDiff: 51721.00, closingDebt: 0.00, totalExpense: 82504.00 },
+        'Nis 2027': { label: 'Nis 2027', title: 'Nisan 2027', range: '5 Nis – 4 May', income: 134875, fixedExpenses: 33104.00, flexCeiling: 43000, netDiff: 58121.00, closingDebt: 0.00, totalExpense: 76104.00 },
+        'May 2027': { label: 'May 2027', title: 'Mayıs 2027', range: '5 May – 4 Haz', income: 134875, fixedExpenses: 28208.56, flexCeiling: 43000, netDiff: 63666.44, closingDebt: 0.00, totalExpense: 71208.56 },
+        'Haz 2027': { label: 'Haz 2027', title: 'Haziran 2027', range: '5 Haz – 4 Tem', income: 134875, fixedExpenses: 28208.56, flexCeiling: 43000, netDiff: 63666.44, closingDebt: 0.00, totalExpense: 71208.56 },
+        'Tem 2027': { label: 'Tem 2027', title: 'Temmuz 2027', range: '5 Tem – 4 Ağu', income: 134875, fixedExpenses: 28208.56, flexCeiling: 43000, netDiff: 63666.44, closingDebt: 0.00, totalExpense: 71208.56 },
+        'Ağu 2027': { label: 'Ağu 2027', title: 'Ağustos 2027', range: '5 Ağu – 4 Eyl', income: 134875, fixedExpenses: 28208.56, flexCeiling: 43000, netDiff: 63666.44, closingDebt: 0.00, totalExpense: 71208.56 },
+        'Eyl 2027': { label: 'Eyl 2027', title: 'Eylül 2027', range: '5 Eyl – 4 Eki', income: 134875, fixedExpenses: 28208.56, flexCeiling: 43000, netDiff: 63666.44, closingDebt: 0.00, totalExpense: 71208.56 },
+        'Eki 2027': { label: 'Eki 2027', title: 'Ekim 2027', range: '5 Eki – 4 Kas', income: 134875, fixedExpenses: 28208.56, flexCeiling: 43000, netDiff: 63666.44, closingDebt: 0.00, totalExpense: 71208.56 },
+        'Kas 2027': { label: 'Kas 2027', title: 'Kasım 2027', range: '5 Kas – 4 Ara', income: 134875, fixedExpenses: 28208.56, flexCeiling: 43000, netDiff: 81165.00, closingDebt: 0.00, totalExpense: 53710.00 },
+        'Ara 2027': { label: 'Ara 2027', title: 'Aralık 2027', range: '5 Ara – 4 Oca', income: 134875, fixedExpenses: 28208.56, flexCeiling: 43000, netDiff: 81165.00, closingDebt: 0.00, totalExpense: 53710.00 },
+        'Oca 2028': { label: 'Oca 2028', title: 'Ocak 2028', range: '5 Oca – 4 Şub', income: 134875, fixedExpenses: 28208.56, flexCeiling: 43000, netDiff: 81165.00, closingDebt: 0.00, totalExpense: 53710.00 }
       };
 
       const WEEK_META = {
@@ -1687,11 +1375,10 @@
 
       const DEFAULT_CATEGORIES = [
         { id: 'c1', name: 'Market ve yemek', shortName: 'Market & Yemek', emoji: '🛒', weeklyLimit: 5250, ceiling: 21000, colorHex: '#10B981' },
-        { id: 'c2', name: 'Meryem harçlık', shortName: 'Meryem Harçlık', emoji: '🎒', weeklyLimit: 1000, ceiling: 4000, colorHex: '#0EA5E9' },
-        { id: 'c3', name: 'Online alışveriş', shortName: 'Online Alışveriş', emoji: '🛍️', weeklyLimit: 1125, ceiling: 4500, colorHex: '#8B5CF6' },
-        { id: 'c4', name: 'Kozmetik ve kişisel bakım', shortName: 'Kozmetik & Bakım', emoji: '✨', weeklyLimit: 625, ceiling: 2500, colorHex: '#EC4899' },
-        { id: 'c5', name: 'Fırın, ulaşım, sağlık, ufak giderler', shortName: 'Fırın, Ulaşım & Sağlık', emoji: '🚌', weeklyLimit: 1500, ceiling: 6000, colorHex: '#F59E0B' },
-        { id: 'c6', name: 'Volkan harçlık', shortName: 'Volkan Harçlık', emoji: '🎯', weeklyLimit: 1250, ceiling: 5000, colorHex: '#6366F1' }
+        { id: 'c2', name: 'Online alışveriş', shortName: 'Online Alışveriş', emoji: '🛍️', weeklyLimit: 1125, ceiling: 4500, colorHex: '#8B5CF6' },
+        { id: 'c3', name: 'Kozmetik ve kişisel bakım', shortName: 'Kozmetik & Bakım', emoji: '✨', weeklyLimit: 625, ceiling: 2500, colorHex: '#EC4899' },
+        { id: 'c4', name: 'Fırın, ulaşım, sağlık, ufak giderler', shortName: 'Fırın, Ulaşım & Sağlık', emoji: '🚌', weeklyLimit: 1500, ceiling: 6000, colorHex: '#F59E0B' },
+        { id: 'c5', name: 'Diğer harcamalar', shortName: 'Diğer Harcamalar', emoji: '📦', weeklyLimit: 2250, ceiling: 9000, colorHex: '#0EA5E9' }
       ];
 
       function getCurrentWeekCode() {
@@ -1756,13 +1443,14 @@
         lastAddedTx: null,
         isLive: false,
         lastSyncedAt: 'Örnek Mod',
+        liveFixedPayments: null,
         categories: DEFAULT_CATEGORIES.slice(),
         transactions: [
           { id: 't1', period: 'Ara 2026', week: 'W2', dateText: '13 Ara · 11:20', merchant: 'OZYURT MARKET', category: 'Market ve yemek', amount: 305.00, source: 'Otomatik' },
           { id: 't2', period: 'Ara 2026', week: 'W2', dateText: '12 Ara · 18:10', merchant: 'EKMEKCI GURME PASTAC', category: 'Fırın, ulaşım, sağlık, ufak giderler', amount: 112.00, source: 'Otomatik' },
           { id: 't3', period: 'Ara 2026', week: 'W2', dateText: '12 Ara · 15:40', merchant: 'TRENDYOL.COM', category: 'Online alışveriş', amount: 1290.00, source: 'Otomatik' },
           { id: 't4', period: 'Ara 2026', week: 'W2', dateText: '12 Ara · 12:15', merchant: 'OZYURT MARKET', category: 'Market ve yemek', amount: 824.00, source: 'Otomatik' },
-          { id: 't5', period: 'Ara 2026', week: 'W2', dateText: '12 Ara · 10:30', merchant: 'MERYEM HARÇLIK', category: 'Meryem harçlık', amount: 1000.00, source: 'Mobil Kokpit' },
+          { id: 't5', period: 'Ara 2026', week: 'W2', dateText: '12 Ara · 10:30', merchant: 'DİĞER HARCAMA', category: 'Diğer harcamalar', amount: 1000.00, source: 'Mobil Kokpit' },
           { id: 't6', period: 'Ara 2026', week: 'W2', dateText: '12 Ara · 09:05', merchant: 'VOLKAN KAHVE & KART', category: 'Volkan harçlık', amount: 1542.97, source: 'Otomatik' }
         ]
       };
@@ -1770,7 +1458,7 @@
       function resolveCatStyle(catName, idx) {
         const low = String(catName || '').toLowerCase();
         if (low.includes('market') || low.includes('yemek')) return { emoji: '🛒', colorHex: '#10B981', shortName: 'Market & Yemek' };
-        if (low.includes('meryem') || low.includes('çocuk')) return { emoji: '🎒', colorHex: '#0EA5E9', shortName: 'Meryem Harçlık' };
+        if (low.includes('diğer') || low.includes('diger')) return { emoji: '📦', colorHex: '#0EA5E9', shortName: 'Diğer Harcamalar' };
         if (low.includes('online')) return { emoji: '🛍️', colorHex: '#8B5CF6', shortName: 'Online Alışveriş' };
         if (low.includes('kozmetik')) return { emoji: '✨', colorHex: '#EC4899', shortName: 'Kozmetik & Bakım' };
         if (low.includes('fırın') || low.includes('ulaşım')) return { emoji: '🚌', colorHex: '#F59E0B', shortName: 'Fırın, Ulaşım & Sağlık' };
@@ -1877,29 +1565,8 @@
           state.bankCash = Number(data.manualCash);
           localStorage.setItem(STORAGE_KEYS.BANK_CASH, String(state.bankCash));
         }
-      }
-
-      async function syncLiveData(silent) {
-        if (!state.apiUrl || !state.apiSecret) {
-          state.isLive = false;
-          state.lastSyncedAt = 'Örnek Mod (Bağlantı yok)';
-          render();
-          return;
-        }
-        try {
-          const data = await apiCall('snapshot', { period: state.period });
-          applySnapshotData(data);
-          localStorage.setItem(STORAGE_KEYS.SNAPSHOT_CACHE, JSON.stringify(data));
-          const t = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-          state.isLive = true;
-          state.lastSyncedAt = 'Son eşitleme: ' + t;
-          render();
-          if (!silent) showToast('Google E-Tablo verileri güncellendi');
-        } catch (err) {
-          state.isLive = false;
-          state.lastSyncedAt = 'Bağlantı hatası';
-          render();
-          if (!silent) showToast(err.message);
+        if (data.fixedPayments && Array.isArray(data.fixedPayments.items) && data.fixedPayments.items.length > 0) {
+          state.liveFixedPayments = data.fixedPayments;
         }
       }
 
@@ -2167,13 +1834,28 @@
         const currentDebt = Math.max(0, Number(pObj.closingDebt) || 0);
         const debtFreePct = currentDebt === 0 ? 100 : Math.min(99, Math.max(2, Math.round(((initialDebt - currentDebt) / initialDebt) * 100)));
 
-        const fixedItems = getFixedChecklistForPeriod(state.period);
+        const isActiveDefaultPeriod = state.period === getDefaultPeriodKey();
+        const useLiveSheetFixed = isActiveDefaultPeriod && state.liveFixedPayments && Array.isArray(state.liveFixedPayments.items) && state.liveFixedPayments.items.length > 0;
+
+        const fixedItems = useLiveSheetFixed
+          ? state.liveFixedPayments.items.map((it, i) => ({
+              id: it.id || ('sf-' + i),
+              name: it.name,
+              due: it.status || 'Aylık Sabit Plan',
+              amount: Number(it.planned) || 0,
+              sheetPaid: Number(it.paid) || 0
+            }))
+          : getFixedChecklistForPeriod(state.period);
+
         const periodTxs = state.transactions.filter(t => t.period === state.period);
         const fixedTxs = periodTxs.filter(t => t.source === 'Sabit Ödeme' || t.category === 'Sabit Giderler');
 
         function getPaidAmountForItem(it) {
+          if (typeof it.sheetPaid === 'number' && it.sheetPaid > 0) {
+            return it.sheetPaid;
+          }
           const upName = it.name.toLocaleUpperCase('tr-TR');
-          const prefix = upName.slice(0, 14);
+          const prefix = upName.slice(0, 12);
           const matchedSum = fixedTxs
             .filter(t => t.merchant.includes(prefix))
             .reduce((s, t) => s + (Number(t.amount) || 0), 0);
@@ -2183,13 +1865,14 @@
         }
 
         const paidFixedTotal = fixedItems.reduce((s, it) => s + Math.min(it.amount, getPaidAmountForItem(it)), 0);
-        const extraDebtPaid = fixedTxs
-          .filter(t => !fixedItems.some(it => t.merchant.includes(it.name.toLocaleUpperCase('tr-TR').slice(0, 14))))
+        const extraDebtPaid = useLiveSheetFixed ? 0 : fixedTxs
+          .filter(t => !fixedItems.some(it => t.merchant.includes(it.name.toLocaleUpperCase('tr-TR').slice(0, 12))))
           .reduce((s, t) => s + (Number(t.amount) || 0), 0);
         const totalPaidAll = paidFixedTotal + extraDebtPaid;
         const totalChecklistSum = fixedItems.reduce((s, it) => s + it.amount, 0);
         const remainingFixedTotal = Math.max(0, totalChecklistSum - paidFixedTotal);
-        const paidCount = fixedItems.filter((it) => getPaidAmountForItem(it) >= it.amount - 0.01).length;
+        const activeCountItems = fixedItems.filter(it => it.amount > 0);
+        const paidCount = activeCountItems.filter((it) => getPaidAmountForItem(it) >= it.amount - 0.01).length;
 
         return `
           <header class="top-header">
@@ -2204,8 +1887,8 @@
 
           <div class="goal-banner">
             <div class="goal-banner-top">
-              <strong style="color:#0F172A">🎯 Mayıs 2027 Borçsuz Hedefi</strong>
-              <span class="num" style="font-weight:800;color:#047857">%${debtFreePct} Tamamlandı</span>
+              <span style="font-weight:800;color:#0F172A;">🎯 Mayıs 2027 Borçsuz Hedefi</span>
+              <span style="font-weight:800;color:#047857;">%${debtFreePct} Tamamlandı</span>
             </div>
             <div class="progress-track">
               <div class="progress-fill" style="width:${debtFreePct}%;background:linear-gradient(90deg,#10B981,#047857)"></div>
@@ -2253,19 +1936,22 @@
                 ${fixedItems.map((it) => {
                   const alreadyPaid = getPaidAmountForItem(it);
                   const remItem = Math.max(0, Math.round((it.amount - alreadyPaid) * 100) / 100);
-                  const isPaid = remItem <= 0.01;
-                  const isPartial = !isPaid && alreadyPaid > 0;
+                  const isZeroPlan = it.amount <= 0 && alreadyPaid <= 0;
+                  const isPaid = !isZeroPlan && remItem <= 0.01;
+                  const isPartial = !isZeroPlan && !isPaid && alreadyPaid > 0;
 
                   return `
-                    <div class="fixed-pay-row ${isPaid ? 'is-paid' : ''}">
+                    <div class="fixed-pay-row ${isPaid ? 'is-paid' : ''}" data-action="open-debt-pay-for" data-fixed-id="${it.id}" style="cursor:pointer;">
                       <div class="min-w-0" style="flex:1;">
                         <p class="tx-merchant truncate">${it.name}${isPartial ? `<span class="fixed-sub-badge">Kısmi Ödendi</span>` : ''}</p>
                         <p class="tx-meta">${it.due}${isPartial ? ` · Ödenen: ${alreadyPaid.toLocaleString('tr-TR')} TL` : ''}</p>
                       </div>
                       <div style="text-align:right;flex-shrink:0;">
-                        ${isPaid
-                          ? `<span class="paid-done-pill">✓ Ödendi</span>`
-                          : `<p class="fixed-pay-amt num">${formatTLHtml(remItem, true)}</p>${isPartial ? `<p class="tx-meta num">/ ${it.amount.toLocaleString('tr-TR')} TL</p>` : ''}`
+                        ${isZeroPlan
+                          ? `<span class="tx-meta" style="font-weight:700;">Ödeme Yok</span>`
+                          : (isPaid
+                            ? `<span class="paid-done-pill">✓ Ödendi</span>`
+                            : `<p class="fixed-pay-amt num">${formatTLHtml(remItem, true)}</p>${isPartial ? `<p class="tx-meta num">/ ${it.amount.toLocaleString('tr-TR')} TL</p>` : ''}`)
                         }
                       </div>
                     </div>
@@ -2389,11 +2075,23 @@
       }
 
       function renderDebtChoiceList() {
-        const fixedItems = getFixedChecklistForPeriod(state.period);
+        const isActiveDefaultPeriod = state.period === getDefaultPeriodKey();
+        const useLiveSheetFixed = isActiveDefaultPeriod && state.liveFixedPayments && Array.isArray(state.liveFixedPayments.items) && state.liveFixedPayments.items.length > 0;
+        const fixedItems = useLiveSheetFixed
+          ? state.liveFixedPayments.items.map((it, i) => ({
+              id: it.id || ('sf-' + i),
+              name: it.name,
+              amount: Number(it.planned) || 0,
+              sheetPaid: Number(it.paid) || 0
+            }))
+          : getFixedChecklistForPeriod(state.period);
+
         const periodTxs = state.transactions.filter(t => t.period === state.period && (t.source === 'Sabit Ödeme' || t.category === 'Sabit Giderler'));
-        const allChoices = fixedItems.map(it => {
-          const prefix = it.name.toLocaleUpperCase('tr-TR').slice(0, 14);
-          const paid = periodTxs.filter(t => t.merchant.includes(prefix)).reduce((s, t) => s + (Number(t.amount) || 0), 0);
+        const allChoices = fixedItems.filter(it => it.amount > 0).map(it => {
+          const prefix = it.name.toLocaleUpperCase('tr-TR').slice(0, 12);
+          const paid = (typeof it.sheetPaid === 'number' && it.sheetPaid > 0)
+            ? it.sheetPaid
+            : periodTxs.filter(t => t.merchant.includes(prefix)).reduce((s, t) => s + (Number(t.amount) || 0), 0);
           const rem = Math.max(0, Math.round((it.amount - paid) * 100) / 100);
           return { id: it.id, name: it.name, rem: rem, total: it.amount };
         }).concat([
@@ -2455,6 +2153,34 @@
         if (dot) dot.classList.toggle('live', state.isLive);
         document.getElementById('menu-sync-sub').textContent = state.lastSyncedAt;
         document.getElementById('menu-modal').classList.remove('hidden');
+      }
+
+      async function syncLiveData(silent) {
+        if (!state.apiUrl || !state.apiSecret) {
+          state.isLive = false;
+          state.lastSyncedAt = 'Örnek Mod (Bağlantı Yok)';
+          render();
+          return;
+        }
+        try {
+          const data = await apiCall('snapshot', { period: state.period });
+          applySnapshotData(data);
+          state.isLive = true;
+          const now = new Date();
+          const hh = String(now.getHours()).padStart(2, '0');
+          const mm = String(now.getMinutes()).padStart(2, '0');
+          state.lastSyncedAt = `Canlı Bağlı · Son Eşitleme ${hh}:${mm}`;
+          try {
+            localStorage.setItem(STORAGE_KEYS.SNAPSHOT_CACHE, JSON.stringify(data));
+          } catch (_) {}
+          render();
+          if (!silent) showToast('Google E-Tablo verileri güncellendi');
+        } catch (err) {
+          state.isLive = false;
+          state.lastSyncedAt = 'Bağlantı Hatası: ' + err.message;
+          render();
+          if (!silent) showToast(err.message);
+        }
       }
 
       function setupPullToRefresh() {
@@ -2555,7 +2281,7 @@
           renderDebtChoiceList();
         } else if (act === 'submit-debt-payment') {
           const amt = parseFloat(document.getElementById('debt-pay-amount').value);
-          const customName = document.getElementById('debt-custom-name').value.trim().toLocaleUpperCase('tr-TR');
+          const customName = document.getElementById('debt-custom-name').value.trim();
           if (!amt || amt <= 0 || !customName) {
             showToast('Lütfen geçerli bir borç adı ve tutar girin.');
             return;
@@ -2568,7 +2294,7 @@
               period: state.period,
               week: currentWeekCode,
               dateText: 'Bugün · Şimdi',
-              merchant: customName,
+              merchant: customName.toLocaleUpperCase('tr-TR'),
               category: 'Sabit Giderler',
               amount: amt,
               source: 'Sabit Ödeme'
@@ -2579,26 +2305,34 @@
           }
 
           try {
-            const res = await apiCall('add_expense', {
+            const res = await apiCall('record_fixed_payment', {
               amount: amt,
-              merchant: customName,
-              category: 'Sabit Giderler',
+              name: customName,
+              mode: 'add',
               period: state.period,
-              week: currentWeekCode,
-              source: 'Sabit Ödeme'
+              week: currentWeekCode
             });
-            state.transactions.unshift({
-              id: res.id || ('fixed-' + Date.now()),
-              period: res.period || state.period,
-              week: res.week || currentWeekCode,
-              dateText: 'Bugün · Şimdi',
-              merchant: res.merchant || customName,
-              category: 'Sabit Giderler',
-              amount: Number(res.amount) || amt,
-              source: 'Sabit Ödeme'
-            });
+            if (res.fixedPayments && Array.isArray(res.fixedPayments.items)) {
+              state.liveFixedPayments = res.fixedPayments;
+            }
+            if (res.transaction) {
+              state.transactions.unshift({
+                id: res.transaction.id || ('fixed-' + Date.now()),
+                period: res.transaction.period || state.period,
+                week: res.transaction.week || currentWeekCode,
+                dateText: 'Bugün · Şimdi',
+                merchant: res.transaction.merchant || customName.toLocaleUpperCase('tr-TR'),
+                category: 'Sabit Giderler',
+                amount: Number(res.transaction.amount) || amt,
+                source: 'Sabit Ödeme'
+              });
+            }
+            if (res.manualCash !== undefined && Number(res.manualCash) > 0) {
+              state.bankCash = Number(res.manualCash);
+              localStorage.setItem(STORAGE_KEYS.BANK_CASH, String(state.bankCash));
+            }
             render();
-            showToast(`✓ ${amt.toLocaleString('tr-TR')} TL ödeme E-Tablo'ya işlendi!`);
+            showToast(`✓ ${amt.toLocaleString('tr-TR')} TL sabit ödeme E-Tablo'ya işlendi!`);
           } catch (err) {
             showToast(err.message);
           }
