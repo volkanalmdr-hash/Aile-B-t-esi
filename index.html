@@ -248,6 +248,74 @@
       touch-action: pan-y;
     }
 
+    /* Gerçek Garanti BBVA Mobil — Sekme Geçiş Süzülme Animasyonu (0.24s) */
+    @keyframes tabViewReveal {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .tab-view-enter {
+      animation: tabViewReveal 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+      will-change: transform, opacity;
+    }
+
+    /* Gerçek Garanti BBVA Mobil — Dokunma (Tap) Geri Bildirimi (scale(0.975), 0.1s) */
+    .hero-card,
+    .hero-wallet-badge,
+    .hero-more-btn,
+    .more-btn-light,
+    .week-pill,
+    .week-filter-chip,
+    .cat-card-trigger,
+    .tx-row,
+    .fixed-tracker-head,
+    .fixed-pay-row,
+    .fixed-seg-btn,
+    .bottom-nav .nav-btn,
+    .cat-option-btn,
+    .edit-cat-row,
+    .debt-choice-btn,
+    .cat-quick-add-btn,
+    .active-cat-chip,
+    .defter-empty-reset-btn,
+    .theme-toggle-btn,
+    .btn-primary,
+    .btn-secondary,
+    .btn-danger-outline {
+      transition: transform 0.1s ease, background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+    }
+
+    .hero-card:active,
+    .hero-wallet-badge:active,
+    .hero-more-btn:active,
+    .more-btn-light:active,
+    .week-pill:active,
+    .week-filter-chip:active,
+    .cat-card-trigger:active,
+    .tx-row:active,
+    .fixed-tracker-head:active,
+    .fixed-pay-row:active,
+    .fixed-seg-btn:active,
+    .bottom-nav .nav-btn:active,
+    .cat-option-btn:active,
+    .edit-cat-row:active,
+    .debt-choice-btn:active,
+    .cat-quick-add-btn:active,
+    .active-cat-chip:active,
+    .defter-empty-reset-btn:active,
+    .theme-toggle-btn:active,
+    .btn-primary:active,
+    .btn-secondary:active,
+    .btn-danger-outline:active {
+      transform: scale(0.975);
+    }
+
     .ptr-indicator {
       display: flex;
       align-items: center;
@@ -300,7 +368,6 @@
       justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
-      transition: background-color 0.15s ease;
     }
 
     .more-btn-light:active {
@@ -363,11 +430,6 @@
       padding: 0 10px;
       gap: 5px;
       cursor: pointer;
-      transition: transform 0.12s ease;
-    }
-
-    .hero-wallet-badge:active {
-      transform: scale(0.97);
     }
 
     .hero-more-btn {
@@ -463,7 +525,7 @@
       opacity: 0;
       overflow: hidden;
       margin-bottom: 0;
-      transition: max-height 0.28s ease, opacity 0.22s ease, margin-bottom 0.24s ease;
+      transition: max-height 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, margin-bottom 0.24s ease;
     }
 
     .hero-drawer-wrap.is-open {
@@ -562,7 +624,7 @@
       height: 100%;
       background: var(--hero-fill-color);
       border-radius: 9999px;
-      transition: width 0.3s ease;
+      transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .pace-fill.warn { background: #F59E0B; }
@@ -607,7 +669,7 @@
       height: 100%;
       background: var(--hero-fill-color);
       border-radius: 9999px;
-      transition: width 0.3s ease;
+      transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     /* Hafta Seçim Hapları (1. Hafta – 4. Hafta) */
@@ -632,7 +694,6 @@
       justify-content: center;
       gap: 2px;
       cursor: pointer;
-      transition: all 0.16s ease;
       min-width: 0;
     }
 
@@ -784,7 +845,6 @@
       color: inherit;
       font-family: inherit;
       box-shadow: var(--shadow-card);
-      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.12s ease;
     }
 
     .cat-card-trigger.is-expanded {
@@ -792,10 +852,6 @@
       border-bottom-left-radius: 0;
       border-bottom-right-radius: 0;
       border-bottom-color: transparent;
-    }
-
-    .cat-card-trigger:active {
-      transform: scale(0.992);
     }
 
     /* Sol İkon Kutusu & İçindeki SVG */
@@ -901,7 +957,8 @@
     .progress-fill {
       height: 100%;
       border-radius: 999px;
-      transition: width 0.3s ease;
+      transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: width;
     }
 
     .cat-drawer {
@@ -912,6 +969,7 @@
       border-bottom-right-radius: 14px;
       padding: 6px 14px 12px;
       margin-bottom: 12px;
+      animation: tabViewReveal 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
     .cat-drawer-empty {
@@ -1088,7 +1146,6 @@
       font-weight: 700;
       font-family: inherit;
       cursor: pointer;
-      transition: opacity 0.15s ease;
     }
 
     .active-cat-chip:active {
@@ -1127,7 +1184,6 @@
       cursor: pointer;
       font-family: inherit;
       min-width: 0;
-      transition: all 0.16s ease;
     }
 
     .week-filter-chip.is-active {
@@ -1517,7 +1573,8 @@
       fill: none;
       stroke-width: 12;
       stroke-linecap: round;
-      transition: stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: stroke-dashoffset 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: stroke-dashoffset;
     }
 
     .donut-center-copy {
@@ -1605,7 +1662,6 @@
       cursor: pointer;
       font-family: inherit;
       white-space: nowrap;
-      transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
     }
 
     .fixed-seg-btn.is-active {
@@ -1929,7 +1985,6 @@
       min-width: 0;
       padding: 2px 4px;
       font-family: inherit;
-      transition: color 0.16s ease;
     }
 
     .bottom-nav button.active {
@@ -1987,7 +2042,35 @@
       stroke-linejoin: round;
     }
 
-    /* Modallar & Alt Çekmeceler */
+    /* Modallar & Alt Çekmeceler — Garanti BBVA Mobil Süzülme & Perde Kararması */
+    @keyframes backdropFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes backdropFadeOut {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+
+    @keyframes sheetSlideUp {
+      from {
+        transform: translateY(100%);
+      }
+      to {
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes sheetSlideDown {
+      from {
+        transform: translateY(0);
+      }
+      to {
+        transform: translateY(100%);
+      }
+    }
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -1998,6 +2081,12 @@
       justify-content: center;
       padding: 0;
       z-index: 120;
+      animation: backdropFadeIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .modal-backdrop.is-closing {
+      animation: backdropFadeOut 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      pointer-events: none;
     }
 
     .modal-sheet {
@@ -2010,12 +2099,12 @@
       max-height: 92dvh;
       overflow-y: auto;
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
-      animation: sheetUp 0.22s ease-out;
+      animation: sheetSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      will-change: transform;
     }
 
-    @keyframes sheetUp {
-      from { transform: translateY(24px); opacity: 0.6; }
-      to { transform: translateY(0); opacity: 1; }
+    .modal-backdrop.is-closing .modal-sheet {
+      animation: sheetSlideDown 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     .sheet-handle {
@@ -3041,11 +3130,12 @@
         lastSyncedAt: 'Örnek Mod',
         liveFixedPayments: null,
         pinUnlocked: initialSessionUnlocked,
-        pinMode: 'unlock', // 'unlock' | 'setup_first' | 'setup_confirm' | 'change_first' | 'change_confirm'
+        pinMode: 'unlock',
         pinBuffer: '',
         pinDraft: '',
         pinErrorMsg: '',
         pinShaking: false,
+        animateGauges: true,
         categories: DEFAULT_CATEGORIES.slice(),
         transactions: [
           { id: 't1', period: 'Ara 2026', week: 'W2', dateText: '13 Ara · 11:20', merchant: 'OZYURT MARKET', category: 'Market ve yemek', amount: 305.00, source: 'Otomatik' },
@@ -3266,13 +3356,14 @@
 
       function enforceDefaultCuzdanOnLaunch() {
         state.tab = 'cuzdan';
+        state.animateGauges = true;
         try {
           localStorage.setItem(STORAGE_KEYS.TAB, 'cuzdan');
           if (window.location.hash) {
             history.replaceState(null, '', window.location.pathname + window.location.search);
           }
         } catch (_) {}
-        render();
+        render({ animateTab: true, animateGauges: true });
         resetAllScrollPositions();
       }
 
@@ -3564,6 +3655,7 @@
 
         const barBlue = state.theme === 'dark' ? '#38BDF8' : '#0284C7';
         const barRed = state.theme === 'dark' ? '#FF5A5F' : '#EF4444';
+        const deferBars = Boolean(state.animateGauges);
 
         const catCardsHtml = state.categories.map(cat => {
           const catTxs = weekTxs.filter(t => t.category.toLowerCase() === cat.name.toLowerCase());
@@ -3583,7 +3675,7 @@
                 <div class="cat-mid-col">
                   <p class="cat-name">${displayTitle}</p>
                   <div class="progress-track">
-                    <div class="progress-fill" style="width:${pct}%;background:${fillCol}"></div>
+                    <div class="progress-fill" data-target-width="${pct}%" style="width:${deferBars ? 0 : pct}%;background:${fillCol}"></div>
                   </div>
                 </div>
                 <div class="cat-compact-right">
@@ -3668,7 +3760,7 @@
                 <span class="pace-strip-tag ${pace.diffPct > 5 ? 'over' : ''}">${pace.diffPct > 5 ? 'Hızlı (+%' + pace.diffPct + ')' : 'Dengede (%' + pace.actualPct + ')'}</span>
               </div>
               <div class="pace-track">
-                <div class="pace-fill ${pace.actualPct > 100 ? 'over' : (pace.diffPct > 5 ? 'warn' : '')}" style="width:${Math.min(100, pace.actualPct)}%"></div>
+                <div class="pace-fill ${pace.actualPct > 100 ? 'over' : (pace.diffPct > 5 ? 'warn' : '')}" data-target-width="${Math.min(100, pace.actualPct)}%" style="width:${deferBars ? 0 : Math.min(100, pace.actualPct)}%"></div>
                 <div class="pace-marker" style="left:${Math.min(98, Math.max(2, pace.expectedPct))}%"></div>
               </div>
               <div class="monthly-limit-row">
@@ -3677,7 +3769,7 @@
                   <span class="num">Kalan: ${monthlyRemaining.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TL</span>
                 </div>
                 <div class="monthly-limit-track">
-                  <div class="monthly-limit-fill" style="width:${monthlyPct}%;background:${monthlyRemaining < 0 ? barRed : barBlue}"></div>
+                  <div class="monthly-limit-fill" data-target-width="${monthlyPct}%" style="width:${deferBars ? 0 : monthlyPct}%;background:${monthlyRemaining < 0 ? barRed : barBlue}"></div>
                 </div>
               </div>
             </div>
@@ -3845,9 +3937,11 @@
         const expRatio = incomeAmt > 0 ? Math.min(1, Math.max(0.04, totalExpAmt / incomeAmt)) : 0;
         const ringR = 54;
         const ringCirc = 2 * Math.PI * ringR;
+        const ringCircStr = ringCirc.toFixed(2);
         const expDashOffset = (ringCirc * (1 - expRatio)).toFixed(2);
         const greenRingColor = state.theme === 'dark' ? '#00A859' : '#008744';
         const coralRingColor = state.theme === 'dark' ? '#FB7185' : '#F97316';
+        const deferGauges = Boolean(state.animateGauges);
 
         const isActiveDefaultPeriod = state.period === getDefaultPeriodKey();
         const useLiveSheetFixed = isActiveDefaultPeriod && state.liveFixedPayments && Array.isArray(state.liveFixedPayments.items) && state.liveFixedPayments.items.length > 0;
@@ -3971,7 +4065,7 @@
                 </div>
               </div>
               <div class="progress-track">
-                <div class="progress-fill" style="width:${debtFreePct}%;background:var(--brand-blue)"></div>
+                <div class="progress-fill" data-target-width="${debtFreePct}%" style="width:${deferGauges ? 0 : debtFreePct}%;background:var(--brand-blue)"></div>
               </div>
               <div class="goal-banner-foot">
                 <span>KMH Açılış: 120.953 TL</span>
@@ -3983,7 +4077,7 @@
                   <div class="donut-svg-box">
                     <svg viewBox="0 0 136 136" aria-hidden="true">
                       <circle class="donut-track-ring" cx="68" cy="68" r="${ringR}"></circle>
-                      <circle class="donut-progress-ring" cx="68" cy="68" r="${ringR}" stroke="${greenRingColor}" stroke-dasharray="${ringCirc.toFixed(2)}" stroke-dashoffset="0"></circle>
+                      <circle class="donut-progress-ring" cx="68" cy="68" r="${ringR}" stroke="${greenRingColor}" stroke-dasharray="${ringCircStr}" data-target-offset="0" style="stroke-dashoffset:${deferGauges ? ringCircStr : '0'}"></circle>
                     </svg>
                     <div class="donut-center-copy">
                       <span class="donut-center-val num">${formatMoney(incomeAmt, { decimals: true })}</span>
@@ -3995,7 +4089,7 @@
                   <div class="donut-svg-box">
                     <svg viewBox="0 0 136 136" aria-hidden="true">
                       <circle class="donut-track-ring" cx="68" cy="68" r="${ringR}"></circle>
-                      <circle class="donut-progress-ring" cx="68" cy="68" r="${ringR}" stroke="${coralRingColor}" stroke-dasharray="${ringCirc.toFixed(2)}" stroke-dashoffset="${expDashOffset}"></circle>
+                      <circle class="donut-progress-ring" cx="68" cy="68" r="${ringR}" stroke="${coralRingColor}" stroke-dasharray="${ringCircStr}" data-target-offset="${expDashOffset}" style="stroke-dashoffset:${deferGauges ? ringCircStr : expDashOffset}"></circle>
                     </svg>
                     <div class="donut-center-copy">
                       <span class="donut-center-val num">${formatMoney(totalExpAmt, { decimals: true })}</span>
@@ -4153,12 +4247,49 @@
         openModalById('menu-modal');
       }
 
-      function render() {
+      function playGaugeEntranceAnimations(containerEl) {
+        if (!containerEl) return;
+        const barEls = containerEl.querySelectorAll('[data-target-width]');
+        const ringEls = containerEl.querySelectorAll('[data-target-offset]');
+        if (barEls.length === 0 && ringEls.length === 0) return;
+
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            barEls.forEach((bar) => {
+              const targetW = bar.getAttribute('data-target-width');
+              if (targetW !== null) bar.style.width = targetW;
+            });
+            ringEls.forEach((ring) => {
+              const targetOffset = ring.getAttribute('data-target-offset');
+              if (targetOffset !== null) ring.style.strokeDashoffset = targetOffset;
+            });
+          });
+        });
+      }
+
+      function render(options) {
+        const opts = options || {};
         const main = document.getElementById('main-content');
         if (!main) return;
+
+        if (opts.animateGauges) {
+          state.animateGauges = true;
+        }
+
         if (state.tab === 'defter') main.innerHTML = renderDefter();
         else if (state.tab === 'plan') main.innerHTML = renderPlan();
         else main.innerHTML = renderCuzdan();
+
+        if (opts.animateTab) {
+          main.classList.remove('tab-view-enter');
+          void main.offsetWidth;
+          main.classList.add('tab-view-enter');
+        }
+
+        if (state.animateGauges) {
+          playGaugeEntranceAnimations(main);
+          state.animateGauges = false;
+        }
 
         ['cuzdan', 'defter', 'plan'].forEach(t => {
           const navBtn = document.getElementById('nav-' + t);
@@ -4225,7 +4356,6 @@
             pulling = false;
             return;
           }
-          // Sayfa kesinlikle en üstte değilse çek-yenile mekanizmasını hiç başlatma
           if (getTopScrollOffset() > 2) {
             pulling = false;
             return;
@@ -4329,19 +4459,32 @@
         }
       }
 
+      const modalCloseTimers = Object.create(null);
+
       function openModalById(modalId) {
         const modal = document.getElementById(modalId);
-        if (!modal || !modal.classList.contains('hidden')) return;
+        if (!modal) return;
+        if (modalCloseTimers[modalId]) {
+          clearTimeout(modalCloseTimers[modalId]);
+          delete modalCloseTimers[modalId];
+        }
+        modal.classList.remove('is-closing');
+        if (!modal.classList.contains('hidden')) return;
         modal.classList.remove('hidden');
         try {
           history.pushState({ appRoot: true, modal: true, activeModal: modalId }, '');
         } catch (_) {}
       }
 
-      function closeModalById(modalId, fromPopState) {
+      function closeModalById(modalId, fromPopState, immediate) {
         const modal = document.getElementById(modalId);
         if (!modal || modal.classList.contains('hidden')) return;
-        modal.classList.add('hidden');
+
+        if (modalCloseTimers[modalId]) {
+          clearTimeout(modalCloseTimers[modalId]);
+          delete modalCloseTimers[modalId];
+        }
+
         if (!fromPopState) {
           try {
             if (history.state && history.state.activeModal === modalId) {
@@ -4349,14 +4492,19 @@
             }
           } catch (_) {}
         }
-      }
 
-      function isAnyModalOpen() {
-        const allModals = ['menu-modal', 'add-modal', 'debt-pay-modal', 'edit-fixed-modal', 'edit-modal', 'settings-modal', 'exit-confirm-modal'];
-        return allModals.some((id) => {
-          const el = document.getElementById(id);
-          return el && !el.classList.contains('hidden');
-        });
+        if (immediate) {
+          modal.classList.remove('is-closing');
+          modal.classList.add('hidden');
+          return;
+        }
+
+        modal.classList.add('is-closing');
+        modalCloseTimers[modalId] = setTimeout(() => {
+          modal.classList.add('hidden');
+          modal.classList.remove('is-closing');
+          delete modalCloseTimers[modalId];
+        }, 210);
       }
 
       function setSubmitButtonLoading(btn, isLoading, defaultLabel) {
@@ -4388,6 +4536,30 @@
 
       function closeAddExpenseModal(fromPopState) {
         closeModalById('add-modal', fromPopState);
+      }
+
+      function performRealAppExit() {
+        closeModalById('exit-confirm-modal', true, true);
+        try {
+          sessionStorage.removeItem('app_unlocked');
+        } catch (_) {}
+        state.pinUnlocked = false;
+
+        try {
+          window.close();
+        } catch (_) {}
+
+        try {
+          if (history.length > 2) {
+            history.go(-2);
+          } else {
+            history.back();
+          }
+        } catch (_) {
+          try {
+            history.back();
+          } catch (__) {}
+        }
       }
 
       window.addEventListener('popstate', () => {
@@ -4422,7 +4594,7 @@
           resetAllScrollPositions();
           state.tab = 'cuzdan';
           localStorage.setItem(STORAGE_KEYS.TAB, 'cuzdan');
-          render();
+          render({ animateTab: true, animateGauges: true });
           resetAllScrollPositions();
           requestAnimationFrame(resetAllScrollPositions);
           ensureAppRootHistoryGuard();
@@ -4459,25 +4631,14 @@
           return;
         }
         if (act === 'confirm-exit-app') {
-          closeModalById('exit-confirm-modal', true);
-          setSessionUnlocked(false);
-          state.pinUnlocked = false;
-          state.pinMode = hasSavedPin() ? 'unlock' : 'setup_first';
-          state.pinBuffer = '';
-          state.pinDraft = '';
-          state.pinErrorMsg = '';
-          state.pinShaking = false;
-          enforceDefaultCuzdanOnLaunch();
-          renderPinLockScreen();
-          try {
-            window.close();
-          } catch (_) {}
+          performRealAppExit();
           return;
         }
 
         if (act === 'switch-tab') {
           const nextTab = btn.dataset.tab || 'cuzdan';
           const prevTab = state.tab;
+          const tabChanged = nextTab !== prevTab;
           resetAllScrollPositions();
           state.tab = nextTab;
           localStorage.setItem(STORAGE_KEYS.TAB, state.tab);
@@ -4489,7 +4650,7 @@
               }
             } catch (_) {}
           }
-          render();
+          render({ animateTab: tabChanged, animateGauges: tabChanged });
           resetAllScrollPositions();
           requestAnimationFrame(resetAllScrollPositions);
         } else if (act === 'toggle-theme') {
@@ -4501,7 +4662,7 @@
         } else if (act === 'select-week') {
           state.week = btn.dataset.week;
           state.expandedCat = null;
-          render();
+          render({ animateGauges: true });
         } else if (act === 'toggle-hero-details') {
           state.heroDetailsOpen = !state.heroDetailsOpen;
           const drawer = document.getElementById('hero-details-drawer');
@@ -4698,7 +4859,7 @@
           const currentVal = Number(state.bankCash) || 0;
           showToast(`Bankadaki Gerçek Para: ${currentVal.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TL`);
         } else if (act === 'open-connection-settings') {
-          closeModalById('menu-modal', false);
+          closeModalById('menu-modal', false, true);
           document.getElementById('settings-url').value = state.apiUrl;
           document.getElementById('settings-secret').value = state.apiSecret;
           setTimeout(() => openModalById('settings-modal'), 40);
@@ -4895,7 +5056,7 @@
         localStorage.setItem(STORAGE_KEYS.PERIOD, state.period);
         state.week = (state.period === getDefaultPeriodKey()) ? currentWeekCode : 'W1';
         closeModalById('menu-modal', false);
-        render();
+        render({ animateGauges: true });
         const pObj = PERIOD_PLANS[state.period];
         showToast(`${pObj ? pObj.title : state.period} dönemine geçildi`);
       });
