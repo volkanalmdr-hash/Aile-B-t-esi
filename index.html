@@ -194,7 +194,7 @@
       margin: 0 auto;
       min-height: 100dvh;
       background-color: var(--bg-shell);
-      padding: calc(14px + env(safe-area-inset-top)) 14px calc(94px + env(safe-area-inset-bottom));
+      padding: calc(14px + env(safe-area-inset-top)) 14px calc(114px + env(safe-area-inset-bottom));
       position: relative;
       touch-action: pan-y;
     }
@@ -1464,7 +1464,7 @@
       box-shadow: 0 0 0 2px rgba(0, 133, 74, 0.15);
     }
 
-    /* Alt Navigasyon ve Bağlama Duyarlı Zümrüt Yeşili Hap Aksiyon Butonu */
+    /* Alt Navigasyon Çubuğu — 3 Eşit Sekmeli Simetrik Yapı */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -1477,11 +1477,10 @@
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-top: 1px solid var(--border-card);
-      display: flex;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
       align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      padding: 8px 14px calc(8px + env(safe-area-inset-bottom));
+      padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
       z-index: 40;
     }
 
@@ -1493,15 +1492,16 @@
       align-items: center;
       justify-content: center;
       gap: 3px;
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 700;
       color: var(--text-subtle);
       cursor: pointer;
-      min-height: 44px;
+      min-height: 46px;
+      width: 100%;
       min-width: 0;
-      padding-inline: 2px;
-      flex: 1 1 0%;
+      padding-inline: 4px;
       border-radius: 12px;
+      transition: color 0.18s ease;
     }
 
     .nav-btn span {
@@ -1515,105 +1515,61 @@
     }
 
     .nav-btn svg {
-      width: 20px;
-      height: 20px;
+      width: 21px;
+      height: 21px;
       flex-shrink: 0;
     }
 
-    /* Sağda Bağlama Duyarlı Garanti Zümrüt Yeşili (#00A859 / #008744) Zarif Hap Buton */
-    .nav-add-btn {
-      flex: 0 0 auto;
-      flex-direction: row;
-      align-items: center;
-      justify-content: center;
-      height: 40px;
-      min-height: 40px;
-      max-height: 40px;
-      padding: 0 18px;
-      border-radius: 999px;
-      background: var(--accent);
-      color: #FFFFFF !important;
-      gap: 6px;
-      box-shadow: 0 3px 10px rgba(0, 168, 89, 0.24);
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      white-space: nowrap;
+    /* Sağ Alt Köşede Havada Süzülen Yuvarlak Yeşil Aksiyon Butonu (Floating FAB) */
+    .fab-anchor {
+      position: fixed;
+      bottom: calc(74px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 520px;
+      pointer-events: none;
+      z-index: 45;
     }
 
-    .nav-add-btn span {
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      line-height: 1;
-    }
-
-    .nav-add-btn .add-circle {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 15px;
-      height: 15px;
-      font-size: 16px;
-      flex-shrink: 0;
-    }
-
-    .nav-add-btn .add-circle svg {
-      width: 15px;
-      height: 15px;
-      stroke-width: 2.2;
-    }
-
-    .nav-btn {
-      background: transparent;
+    .floating-fab {
+      position: absolute;
+      right: 16px;
+      bottom: 0;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
       border: none;
+      background: #008744;
+      color: #FFFFFF;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2px;
-      font-size: clamp(10.5px, 2.9vw, 11.5px);
-      font-weight: 700;
-      color: var(--text-subtle);
+      box-shadow: 0 6px 16px rgba(0, 135, 68, 0.35);
       cursor: pointer;
-      min-height: 48px;
-      min-width: 0;
-      padding-inline: 2px;
-      flex: 1 1 0%;
-      border-radius: 12px;
+      pointer-events: auto;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .nav-btn span {
-      white-space: nowrap;
+    body.dark-theme .floating-fab,
+    [data-theme="dark"] .floating-fab {
+      background: #00A859;
+      box-shadow: 0 6px 18px rgba(0, 168, 89, 0.35);
     }
 
-    .nav-btn.active {
-      color: var(--nav-active-color);
-      font-weight: 800;
+    .floating-fab:active {
+      transform: scale(0.94);
     }
 
-    .nav-btn svg { width: 20px; height: 20px; flex-shrink: 0; }
-
-    /* Sağda Bağlama Duyarlı Garanti Zümrüt Yeşili (#00A859 / #008744) Hap Buton */
-    .nav-add-btn {
-      flex: 1.25 0 auto;
-      flex-direction: row;
-      background: var(--accent);
-      color: #FFFFFF !important;
-      border-radius: 9999px;
-      min-height: 44px;
-      padding-inline: 12px;
-      gap: 5px;
-      box-shadow: 0 4px 14px rgba(0, 168, 89, 0.28);
-      font-size: clamp(11.5px, 3.2vw, 13px);
-      font-weight: 800;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .nav-add-btn .add-circle svg {
-      width: 16px;
-      height: 16px;
+    .floating-fab svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      display: block;
     }
 
     /* Modallar & Minimalist Bottom Sheet Çekmeceler */
@@ -1895,7 +1851,6 @@
       }
 
       .cat-card-trigger { padding: 10px 12px; }
-      .nav-add-btn { padding: 0 16px; }
     }
   </style>
 </head>
@@ -1908,7 +1863,14 @@
     <main id="main-content"></main>
   </div>
 
-  <!-- Alt Navigasyon ve Sağda Bağlama Duyarlı Zümrüt Yeşili Hap Aksiyon Butonu -->
+  <!-- Sağ Alt Köşede Süzülen Yuvarlak Yeşil Aksiyon Butonu (Floating FAB) -->
+  <div class="fab-anchor">
+    <button type="button" id="nav-smart-action" class="floating-fab" data-action="smart-primary-action" aria-label="Harcama Ekle">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+  </div>
+
+  <!-- Alt Navigasyon Çubuğu (3 Eşit Sekmeli Simetrik Yapı) -->
   <nav class="bottom-nav">
     <button type="button" id="nav-cuzdan" class="nav-btn active" data-action="switch-tab" data-tab="cuzdan">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
@@ -1921,12 +1883,6 @@
     <button type="button" id="nav-plan" class="nav-btn" data-action="switch-tab" data-tab="plan">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
       <span>Hedef Kağıdı</span>
-    </button>
-    <button type="button" id="nav-smart-action" class="nav-btn nav-add-btn" data-action="smart-primary-action">
-      <span id="nav-smart-circle" class="add-circle">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-      </span>
-      <span id="nav-smart-label">Harcama</span>
     </button>
   </nav>
 
@@ -1968,7 +1924,7 @@
       <button type="button" class="btn-secondary" data-action="open-connection-settings">⚙️ Google E-Tablo Bağlantı Ayarları</button>
       <!-- Versiyon Bilgisi -->
       <div style="text-align:center;margin-top:14px;font-size:11.5px;font-weight:700;color:var(--text-subtle);letter-spacing:0.02em;">
-        v7.5.0-exp · Garanti BBVA Mobil Standart Para Tipografisi · PWA v75
+        v7.6.0-exp · Garanti BBVA Mobil Floating FAB · PWA v76
       </div>
     </div>
   </div>
@@ -3045,15 +3001,14 @@
           if (navBtn) navBtn.classList.toggle('active', state.tab === t);
         });
 
-        const smartLabel = document.getElementById('nav-smart-label');
-        const smartCircle = document.getElementById('nav-smart-circle');
-        if (smartLabel && smartCircle) {
+        const fabBtn = document.getElementById('nav-smart-action');
+        if (fabBtn) {
           if (state.tab === 'plan') {
-            smartLabel.textContent = 'Ödeme Yap';
-            smartCircle.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>`;
+            fabBtn.setAttribute('aria-label', 'Ödeme Yap');
+            fabBtn.innerHTML = `<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2.5"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="6" y1="15" x2="10" y2="15"/></svg>`;
           } else {
-            smartLabel.textContent = 'Harcama';
-            smartCircle.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>`;
+            fabBtn.setAttribute('aria-label', 'Harcama Ekle');
+            fabBtn.innerHTML = `<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>`;
           }
         }
       }
