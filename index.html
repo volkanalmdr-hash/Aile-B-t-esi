@@ -911,6 +911,7 @@
       border-bottom-left-radius: 14px;
       border-bottom-right-radius: 14px;
       padding: 6px 14px 12px;
+      margin-bottom: 12px;
     }
 
     .cat-drawer-empty {
@@ -3812,7 +3813,7 @@
         modal.classList.remove('hidden');
         try {
           if (!history.state || history.state.activeModal !== modalId) {
-            history.pushState({ activeModal: modalId }, '');
+            history.pushState({ modal: true, activeModal: modalId }, '');
           }
         } catch (_) {}
       }
@@ -3827,6 +3828,21 @@
               history.back();
             }
           } catch (_) {}
+        }
+      }
+
+      function setSubmitButtonLoading(btn, isLoading, defaultLabel) {
+        if (!btn) return;
+        if (isLoading) {
+          btn.disabled = true;
+          btn.style.opacity = '0.65';
+          btn.style.pointerEvents = 'none';
+          btn.textContent = 'Kaydediliyor...';
+        } else {
+          btn.disabled = false;
+          btn.style.opacity = '';
+          btn.style.pointerEvents = '';
+          btn.textContent = defaultLabel;
         }
       }
 
@@ -3848,12 +3864,22 @@
 
       window.addEventListener('popstate', () => {
         const allModals = ['menu-modal', 'add-modal', 'debt-pay-modal', 'edit-fixed-modal', 'edit-modal', 'settings-modal'];
+        let closedAnyModal = false;
         allModals.forEach((id) => {
           const el = document.getElementById(id);
           if (el && !el.classList.contains('hidden')) {
             closeModalById(id, true);
+            closedAnyModal = true;
           }
         });
+        if (!closedAnyModal && state.tab !== 'cuzdan') {
+          resetAllScrollPositions();
+          state.tab = 'cuzdan';
+          localStorage.setItem(STORAGE_KEYS.TAB, 'cuzdan');
+          render();
+          resetAllScrollPositions();
+          requestAnimationFrame(resetAllScrollPositions);
+        }
       });
 
       document.addEventListener('click', async (e) => {
@@ -3862,10 +3888,19 @@
         const act = btn.dataset.action;
 
         if (act === 'switch-tab') {
+          const nextTab = btn.dataset.tab || 'cuzdan';
+          const prevTab = state.tab;
           resetAllScrollPositions();
-          state.tab = btn.dataset.tab || 'cuzdan';
+          state.tab = nextTab;
           localStorage.setItem(STORAGE_KEYS.TAB, state.tab);
           if (state.tab === 'defter') state.defterFilter = currentWeekCode;
+          if (nextTab !== 'cuzdan' && prevTab === 'cuzdan') {
+            try {
+              if (!history.state || history.state.tab !== nextTab) {
+                history.pushState({ tab: nextTab }, '');
+              }
+            } catch (_) {}
+          }
           render();
           resetAllScrollPositions();
           requestAnimationFrame(resetAllScrollPositions);
@@ -3917,6 +3952,7 @@
           state.selectedDebtId = btn.dataset.debtId;
           renderDebtChoiceList();
         } else if (act === 'submit-debt-payment') {
+          if (btn.disabled) return;
           const amt = parseFloat(document.getElementById('debt-pay-amount').value);
           const customName = document.getElementById('debt-custom-name').value.trim();
           if (!customName) {
@@ -3927,9 +3963,9 @@
             showToast('Lütfen geçerli bir ödeme tutarı girin.');
             return;
           }
-          closeDebtPayModal(false);
 
           if (!state.apiUrl || !state.apiSecret) {
+            closeDebtPayModal(false);
             state.transactions.unshift({
               id: 'fixed-demo-' + Date.now(),
               period: state.period,
@@ -3945,6 +3981,8 @@
             return;
           }
 
+          const originalBtnText = btn.textContent;
+          setSubmitButtonLoading(btn, true, originalBtnText);
           try {
             const res = await apiCall('record_fixed_payment', {
               amount: amt,
@@ -3953,6 +3991,7 @@
               period: state.period,
               week: currentWeekCode
             });
+            closeDebtPayModal(false);
             if (res.fixedPayments && Array.isArray(res.fixedPayments.items)) {
               state.liveFixedPayments = res.fixedPayments;
             }
@@ -3976,6 +4015,8 @@
             showToast(`✓ ${amt.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TL sabit ödeme E-Tablo'ya işlendi!`);
           } catch (err) {
             showToast(err.message);
+          } finally {
+            setSubmitButtonLoading(btn, false, originalBtnText);
           }
         } else if (act === 'open-edit-fixed') {
           const tx = state.transactions.find(t => t.id === btn.dataset.txId);
@@ -4088,6 +4129,7 @@
           state.selectedAddCat = btn.dataset.cat;
           renderAddCatGrid();
         } else if (act === 'submit-expense') {
+          if (btn.disabled) return;
           const amt = parseFloat(document.getElementById('add-amount').value);
           const merch = document.getElementById('add-merchant').value.trim().toLocaleUpperCase('tr-TR');
           const wk = document.getElementById('add-week').value || state.week;
@@ -4095,9 +4137,9 @@
             showToast('Lütfen geçerli tutar ve iş yeri girin.');
             return;
           }
-          closeAddExpenseModal(false);
 
           if (!state.apiUrl || !state.apiSecret) {
+            closeAddExpenseModal(false);
             const demoTx = {
               id: 'demo-' + Date.now(),
               period: state.period,
@@ -4115,6 +4157,8 @@
             return;
           }
 
+          const originalBtnText = btn.textContent;
+          setSubmitButtonLoading(btn, true, originalBtnText);
           try {
             const res = await apiCall('add_expense', {
               amount: amt,
@@ -4124,6 +4168,7 @@
               week: wk,
               source: 'Mobil Kokpit'
             });
+            closeAddExpenseModal(false);
             const createdTx = {
               id: res.id,
               period: res.period || state.period,
@@ -4140,6 +4185,8 @@
             showToast(`${amt.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TL E-Tablo'ya kaydedildi`, true);
           } catch (err) {
             showToast(err.message);
+          } finally {
+            setSubmitButtonLoading(btn, false, originalBtnText);
           }
         } else if (act === 'open-edit-tx') {
           const tx = state.transactions.find(t => t.id === btn.dataset.txId);
@@ -4277,6 +4324,15 @@
               nextInput.setSelectionRange(caretPos, caretPos);
             }
           }
+        }
+      });
+
+      document.addEventListener('focusin', (e) => {
+        const target = e.target;
+        if (target && target.tagName === 'INPUT' && (target.closest('#add-modal') || target.closest('#debt-pay-modal'))) {
+          setTimeout(() => {
+            target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 180);
         }
       });
 
