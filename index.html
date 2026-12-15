@@ -1234,6 +1234,7 @@
       background: var(--nav-bg);
       border-top: 1px solid var(--border-card);
       display: flex;
+      flex-direction: row;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
@@ -1243,6 +1244,85 @@
       padding-bottom: calc(10px + env(safe-area-inset-bottom));
       z-index: 100;
     }
+
+    .bottom-nav button {
+      background: transparent;
+      border: none;
+      color: var(--text-subtle);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      flex: 1;
+      min-width: 0;
+      padding: 4px 2px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .bottom-nav button.active {
+      color: var(--nav-active-color);
+    }
+
+    .bottom-nav button svg {
+      width: 20px;
+      height: 20px;
+      min-width: 20px;
+      max-width: 20px;
+      max-height: 20px;
+      stroke-width: 1.75;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .bottom-nav button span {
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+
+    .bottom-nav button.nav-circle-fab {
+      width: 42px;
+      height: 42px;
+      min-width: 42px;
+      max-width: 42px;
+      max-height: 42px;
+      flex: 0 0 42px;
+      padding: 0;
+      border-radius: 50%;
+      background: #008744;
+      color: #FFFFFF;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(0, 135, 68, 0.28);
+    }
+
+    body.dark-theme .bottom-nav button.nav-circle-fab,
+    [data-theme="dark"] .bottom-nav button.nav-circle-fab {
+      background: #00A859;
+      box-shadow: 0 4px 12px rgba(0, 168, 89, 0.32);
+    }
+
+    .bottom-nav button.nav-circle-fab svg {
+      width: 20px;
+      height: 20px;
+      min-width: 20px;
+      max-width: 20px;
+      max-height: 20px;
+      stroke: #FFFFFF;
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+      display: block;
+    }
+
     .btn-primary {
       width: 100%;
       background: var(--brand-blue);
@@ -2021,11 +2101,11 @@
           const topOver = overCategories[0];
           statusTone = 'danger';
           statusSvg = `<svg viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>`;
-          statusText = `⚠️ ${topOver.name} limiti ${Math.round(topOver.overAmount).toLocaleString('tr-TR')} TL aşıldı · ${weekNumText}`;
+          statusText = `${topOver.name} limiti ${Math.round(topOver.overAmount).toLocaleString('tr-TR')} TL aşıldı · ${weekNumText}`;
         } else if (pace.actualPct > 100) {
           statusTone = 'danger';
           statusSvg = `<svg viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>`;
-          statusText = `⚠️ ${state.week.replace('W','')}. Hafta tavanı ${Math.abs(Math.round(pace.remaining)).toLocaleString('tr-TR')} TL aşıldı · ${weekNumText}`;
+          statusText = `${state.week.replace('W','')}. Hafta tavanı ${Math.abs(Math.round(pace.remaining)).toLocaleString('tr-TR')} TL aşıldı · ${weekNumText}`;
         } else if (pace.diffPct > 8) {
           statusTone = 'warn';
           statusSvg = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`;
