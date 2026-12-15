@@ -1,9 +1,10 @@
+```html
 <!DOCTYPE html>
 <html lang="tr" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#EEF2F6" />
+  <meta name="theme-color" content="#F2F4F7" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Aile Bütçesi" />
@@ -20,122 +21,128 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* 1. Aydınlık Mod — Garanti BBVA Standart Açık Tuval Token'ları */
+    /* 1. Aydınlık Mod — Gerçek Garanti BBVA Mobil Açık Tuval Token'ları */
     :root,
     [data-theme="light"] {
-      --bg-app: #EEF2F6;
-      --bg-outer: #EEF2F6;
-      --bg-shell: #EEF2F6;
-      --bg-body: #EEF2F6;
+      --bg-app: #F2F4F7;
+      --bg-outer: #F2F4F7;
+      --bg-shell: #F2F4F7;
+      --bg-body: #F2F4F7;
       --bg-card: #FFFFFF;
-      --bg-subtle: #F6F8FB;
-      --bg-track: #E2E8F0;
-      --bg-input: #F6F8FB;
-      --bg-close: #E9EEF4;
-      --border-card: #DCE3EC;
+      --bg-subtle: #F7F9FB;
+      --bg-track: #E5E9F0;
+      --bg-input: #F7F9FB;
+      --bg-close: #ECEFF4;
+      --border-card: #E2E6EC;
       --border-input: #CBD5E1;
-      --text-primary: #072146;
-      --text-secondary: #1E293B;
-      --text-muted: #475569;
-      --text-subtle: #64748B;
-      --brand-navy: #072146;
-      --brand-blue: #1973B8;
-      --brand-blue-soft: #E8F2FB;
-      --brand-blue-border: #C3DCF4;
-      --brand-blue-text: #004481;
+      --text-primary: #111827;
+      --text-secondary: #1F2937;
+      --text-muted: #525B68;
+      --text-subtle: #6B7280;
+      --brand-navy: #0284C7;
+      --brand-blue: #0284C7;
+      --brand-blue-soft: #E0F2FE;
+      --brand-blue-border: #BAE6FD;
+      --brand-blue-text: #0284C7;
       --accent: #008744;
       --accent-hover: #006E37;
       --accent-soft: #E6F6EE;
-      --accent-border: #A3DFC1;
+      --accent-border: #B7E4CC;
       --nav-bg: rgba(255, 255, 255, 0.97);
-      --nav-active-color: #072146;
-      --shadow-card: 0 2px 10px rgba(7, 33, 70, 0.045);
+      --nav-active-color: #008744;
+      --nav-inactive-color: #8E96A0;
+      --shadow-card: 0 2px 8px rgba(15, 23, 42, 0.04);
       --hero-bg: #FFFFFF;
-      --hero-border: #DCE3EC;
-      --hero-shadow: 0 4px 16px rgba(7, 33, 70, 0.06);
-      --hero-text: #072146;
-      --hero-subtext: #475569;
-      --hero-label-blue: #1973B8;
-      --hero-chevron-bg: #EEF4FA;
-      --hero-chevron-fg: #004481;
-      --hero-pill-bg: #F3F6FA;
+      --hero-border: #E2E6EC;
+      --hero-shadow: 0 3px 14px rgba(15, 23, 42, 0.05);
+      --hero-text: #111827;
+      --hero-subtext: #525B68;
+      --hero-label-blue: #0284C7;
+      --hero-chevron-bg: #E0F2FE;
+      --hero-chevron-fg: #0284C7;
+      --hero-pill-bg: #F7F9FB;
       --hero-pill-border: transparent;
-      --hero-val-pos: #072146;
-      --hero-val-zero: #5A6877;
+      --hero-val-pos: #111827;
+      --hero-val-zero: #6B7280;
       --hero-val-neg: #FF5A5F;
-      --hero-wallet-bg: #E8F2FB;
-      --hero-wallet-border: #C3DCF4;
-      --hero-wallet-fg: #072146;
-      --hero-track-bg: #E2E8F0;
-      --hero-fill-color: #1973B8;
-      --week-pill-bg: #F3F6FA;
-      --week-pill-border: #DCE3EC;
-      --week-pill-fg: #1E293B;
-      --week-pill-active-bg: #1973B8;
+      --hero-wallet-bg: #E6F6EE;
+      --hero-wallet-border: #B7E4CC;
+      --hero-wallet-fg: #008744;
+      --hero-track-bg: #E5E9F0;
+      --hero-fill-color: #0284C7;
+      --week-pill-bg: #F7F9FB;
+      --week-pill-border: #E2E6EC;
+      --week-pill-fg: #1F2937;
+      --week-pill-active-bg: #008744;
       --week-pill-active-fg: #FFFFFF;
-      --cat-icon-bg: #EEF4FA;
-      --cat-icon-fg: #004481;
-      --cat-pos-val: #072146;
-      --progress-blue: #1973B8;
+      --cat-icon-bg: #F0F4F8;
+      --cat-icon-fg: #0284C7;
+      --cat-pos-val: #111827;
+      --progress-blue: #0284C7;
+      --nav-plus-bg: #111827;
+      --nav-plus-fg: #FFFFFF;
     }
 
-    /* 2. Super AMOLED Karanlık Mod — Gerçek Garanti BBVA Gece Laciverti Paleti */
+    /* 2. Karanlık Mod — Gerçek Garanti BBVA Mobil Saf Siyah (#0B0D10) + Nötr Koyu Füme (#16191D) */
     body.dark-theme,
     [data-theme="dark"] {
-      --bg-app: #070B12;
-      --bg-outer: #070B12;
-      --bg-shell: #070B12;
-      --bg-body: #070B12;
-      --bg-card: #121926;
-      --bg-subtle: #182234;
-      --bg-track: #1C273B;
-      --bg-input: #0F1622;
-      --bg-close: #182234;
-      --border-card: rgba(148, 179, 214, 0.12);
-      --border-input: rgba(148, 179, 214, 0.22);
-      --text-primary: #FFFFFF;
-      --text-secondary: #E2E8F0;
-      --text-muted: #94A3B8;
-      --text-subtle: #7C8EA6;
-      --brand-navy: #4DA3FF;
-      --brand-blue: #2D8CFF;
-      --brand-blue-soft: #162A45;
-      --brand-blue-border: #254B7C;
-      --brand-blue-text: #64B5F6;
+      --bg-app: #0B0D10;
+      --bg-outer: #0B0D10;
+      --bg-shell: #0B0D10;
+      --bg-body: #0B0D10;
+      --bg-card: #16191D;
+      --bg-subtle: #1E2228;
+      --bg-track: #242931;
+      --bg-input: #1E2228;
+      --bg-close: #242931;
+      --border-card: rgba(255, 255, 255, 0.06);
+      --border-input: rgba(255, 255, 255, 0.12);
+      --text-primary: #F5F7FA;
+      --text-secondary: #E2E6EC;
+      --text-muted: #9AA2AE;
+      --text-subtle: #7C8490;
+      --brand-navy: #38BDF8;
+      --brand-blue: #38BDF8;
+      --brand-blue-soft: rgba(56, 189, 248, 0.14);
+      --brand-blue-border: rgba(56, 189, 248, 0.25);
+      --brand-blue-text: #38BDF8;
       --accent: #00A859;
       --accent-hover: #008F4B;
-      --accent-soft: rgba(0, 168, 89, 0.16);
-      --accent-border: rgba(0, 168, 89, 0.35);
-      --nav-bg: rgba(10, 15, 25, 0.96);
-      --nav-active-color: #4DA3FF;
-      --shadow-card: 0 6px 18px rgba(0, 0, 0, 0.35);
-      --hero-bg: #121926;
-      --hero-border: rgba(148, 179, 214, 0.12);
-      --hero-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
-      --hero-text: #FFFFFF;
-      --hero-subtext: #94A3B8;
-      --hero-label-blue: #64B5F6;
-      --hero-chevron-bg: #1A2538;
-      --hero-chevron-fg: #7CC4FA;
-      --hero-pill-bg: #182234;
+      --accent-soft: rgba(0, 168, 89, 0.20);
+      --accent-border: rgba(52, 211, 153, 0.25);
+      --nav-bg: rgba(11, 13, 16, 0.96);
+      --nav-active-color: #00A859;
+      --nav-inactive-color: #8E96A0;
+      --shadow-card: 0 4px 14px rgba(0, 0, 0, 0.42);
+      --hero-bg: #16191D;
+      --hero-border: rgba(255, 255, 255, 0.06);
+      --hero-shadow: 0 8px 22px rgba(0, 0, 0, 0.48);
+      --hero-text: #F5F7FA;
+      --hero-subtext: #9AA2AE;
+      --hero-label-blue: #38BDF8;
+      --hero-chevron-bg: #1E2228;
+      --hero-chevron-fg: #38BDF8;
+      --hero-pill-bg: #1E2228;
       --hero-pill-border: transparent;
-      --hero-val-pos: #FFFFFF;
-      --hero-val-zero: #94A3B8;
+      --hero-val-pos: #F5F7FA;
+      --hero-val-zero: #8E96A0;
       --hero-val-neg: #FF6B6B;
-      --hero-wallet-bg: #162A45;
-      --hero-wallet-border: #254B7C;
-      --hero-wallet-fg: #64B5F6;
-      --hero-track-bg: #1C273B;
-      --hero-fill-color: #2D8CFF;
-      --week-pill-bg: #182234;
-      --week-pill-border: rgba(148, 179, 214, 0.14);
-      --week-pill-fg: #E2E8F0;
-      --week-pill-active-bg: #2D8CFF;
+      --hero-wallet-bg: rgba(0, 168, 89, 0.20);
+      --hero-wallet-border: rgba(52, 211, 153, 0.25);
+      --hero-wallet-fg: #34D399;
+      --hero-track-bg: #242931;
+      --hero-fill-color: #38BDF8;
+      --week-pill-bg: #1E2228;
+      --week-pill-border: rgba(255, 255, 255, 0.06);
+      --week-pill-fg: #E2E6EC;
+      --week-pill-active-bg: #00A859;
       --week-pill-active-fg: #FFFFFF;
-      --cat-icon-bg: #182438;
-      --cat-icon-fg: #64B5F6;
-      --cat-pos-val: #FFFFFF;
-      --progress-blue: #2D8CFF;
+      --cat-icon-bg: #1E2228;
+      --cat-icon-fg: #38BDF8;
+      --cat-pos-val: #F5F7FA;
+      --progress-blue: #38BDF8;
+      --nav-plus-bg: #FFFFFF;
+      --nav-plus-fg: #0B0D10;
     }
 
     html, body {
@@ -414,7 +421,7 @@
       height: 34px;
       border-radius: 50%;
       background: var(--hero-chevron-bg);
-      border: 1px solid rgba(0, 68, 129, 0.12);
+      border: 1px solid var(--brand-blue-border);
       color: var(--hero-chevron-fg);
       display: inline-flex;
       align-items: center;
@@ -639,7 +646,7 @@
       background: var(--week-pill-active-bg);
       color: var(--week-pill-active-fg);
       border-color: var(--week-pill-active-bg);
-      box-shadow: 0 3px 10px rgba(25, 115, 184, 0.25);
+      box-shadow: 0 3px 10px rgba(0, 168, 89, 0.25);
     }
 
     .week-pill.active .wp-dates {
@@ -755,8 +762,8 @@
     .cat-card-trigger {
       appearance: none;
       -webkit-appearance: none;
-      background: #FFFFFF;
-      border: 1px solid #E2E8F0;
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
       border-radius: 14px;
       padding: 10px 14px;
       width: 100%;
@@ -767,15 +774,8 @@
       cursor: pointer;
       color: inherit;
       font-family: inherit;
-      box-shadow: 0 1px 4px rgba(7, 33, 70, 0.04);
+      box-shadow: var(--shadow-card);
       transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.12s ease;
-    }
-
-    body.dark-theme .cat-card-trigger,
-    [data-theme="dark"] .cat-card-trigger {
-      background: #121926;
-      border-color: rgba(148, 179, 214, 0.12);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
     }
 
     .cat-card-trigger.is-expanded {
@@ -884,14 +884,9 @@
     .progress-track {
       height: 4px;
       width: 100%;
-      background: #E8F1FA;
+      background: var(--bg-track);
       border-radius: 999px;
       overflow: hidden;
-    }
-
-    body.dark-theme .progress-track,
-    [data-theme="dark"] .progress-track {
-      background: var(--bg-track);
     }
 
     .progress-fill {
@@ -1129,7 +1124,7 @@
       background: var(--week-pill-active-bg);
       color: var(--week-pill-active-fg);
       border-color: var(--week-pill-active-bg);
-      box-shadow: 0 3px 10px rgba(25, 115, 184, 0.25);
+      box-shadow: 0 3px 10px rgba(0, 168, 89, 0.25);
     }
 
     .wf-title {
@@ -1298,36 +1293,40 @@
     .statement-left {
       display: flex;
       align-items: center;
-      gap: 11px;
+      gap: 12px;
       min-width: 0;
       flex: 1;
     }
 
-    .mini-badge {
-      width: 36px;
-      height: 36px;
-      min-width: 36px;
-      border-radius: 10px;
-      background: var(--cat-icon-bg);
-      color: var(--cat-icon-fg);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+    /* Defter Sekmesi: Sol Taraf 44px 2 Satırlı Sade Tarih Bloğu (Garanti BBVA Hesap Hareketleri Stili) */
+    .tx-date-col {
+      width: 44px;
+      min-width: 44px;
       flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      padding-right: 4px;
+      border-right: 1px solid var(--border-card);
     }
 
-    .mini-badge svg {
-      width: 18px;
-      height: 18px;
-      min-width: 18px;
-      max-width: 18px;
-      max-height: 18px;
-      stroke: currentColor;
-      fill: none;
-      stroke-width: 1.75;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      display: block;
+    .tx-date-day {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tx-date-sub {
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--text-muted);
+      line-height: 1.2;
+      margin-top: 2px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
 
     .tx-merchant {
@@ -1369,7 +1368,7 @@
     .tx-chevron {
       font-size: 16px;
       font-weight: 700;
-      color: var(--text-subtle);
+      color: var(--brand-blue);
     }
 
     /* Hedef Kağıdı Sekmesi — 3 Modüler Bankacılık Kartı */
@@ -1405,18 +1404,13 @@
       min-width: 30px;
       border-radius: 50%;
       background: var(--hero-chevron-bg);
-      border: 1px solid rgba(0, 68, 129, 0.12);
+      border: 1px solid var(--brand-blue-border);
       color: var(--hero-chevron-fg);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
       transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
-    }
-
-    body.dark-theme .fixed-chevron-circle,
-    [data-theme="dark"] .fixed-chevron-circle {
-      border-color: rgba(124, 196, 250, 0.16);
     }
 
     .fixed-chevron-circle svg {
@@ -1462,9 +1456,9 @@
       align-items: center;
       font-size: 11px;
       font-weight: 800;
-      background: var(--brand-blue-soft);
-      border: 1px solid var(--brand-blue-border);
-      color: var(--brand-blue-text);
+      background: var(--hero-wallet-bg);
+      border: 1px solid var(--hero-wallet-border);
+      color: var(--hero-wallet-fg);
       padding: 3px 9px;
       border-radius: 9999px;
       white-space: nowrap;
@@ -1752,7 +1746,7 @@
       border-color: var(--accent);
     }
 
-    /* Alt Navigasyon Çubuğu */
+    /* Alt Navigasyon Çubuğu — 4 Eşit Sütunlu Simetrik Bar + Tam Beyaz Yuvarlak (+) İşlemler Sekmesi */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -1764,11 +1758,10 @@
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border-top: 1px solid var(--border-card);
-      display: flex;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
       align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      padding: 6px 12px calc(8px + env(safe-area-inset-bottom));
+      padding: 6px 6px calc(8px + env(safe-area-inset-bottom));
       z-index: 40;
     }
 
@@ -1779,13 +1772,14 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 3px;
-      color: var(--text-subtle);
+      gap: 4px;
+      color: var(--nav-inactive-color);
       cursor: pointer;
-      min-height: 48px;
-      flex: 1 1 0%;
+      min-height: 50px;
       min-width: 0;
+      padding: 2px 4px;
       font-family: inherit;
+      transition: color 0.16s ease;
     }
 
     .bottom-nav button.active {
@@ -1793,12 +1787,12 @@
     }
 
     .bottom-nav button svg {
-      width: 20px;
-      height: 20px;
-      min-width: 20px;
-      max-width: 20px;
-      max-height: 20px;
-      stroke-width: 1.75;
+      width: 21px;
+      height: 21px;
+      min-width: 21px;
+      max-width: 21px;
+      max-height: 21px;
+      stroke-width: 1.85;
       flex-shrink: 0;
       display: block;
     }
@@ -1810,45 +1804,37 @@
       white-space: nowrap;
     }
 
-    .bottom-nav button.nav-circle-fab {
-      width: 42px;
-      height: 42px;
-      min-width: 42px;
-      max-width: 42px;
-      max-height: 42px;
-      flex: 0 0 42px;
-      padding: 0;
+    /* Gerçek Garanti BBVA Mobil "İşlemler" Tam Yuvarlak (+) İkon Kapsülü */
+    .nav-plus-circle {
+      width: 28px;
+      height: 28px;
+      min-width: 28px;
+      min-height: 28px;
       border-radius: 50%;
-      background: #008744;
-      color: #FFFFFF;
-      border: none;
-      display: flex;
+      background: var(--nav-plus-bg);
+      color: var(--nav-plus-fg);
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      flex-shrink: 0;
-      cursor: pointer;
-      box-shadow: 0 3px 10px rgba(0, 135, 68, 0.28);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+      transition: transform 0.14s ease;
     }
 
-    body.dark-theme .bottom-nav button.nav-circle-fab,
-    [data-theme="dark"] .bottom-nav button.nav-circle-fab {
-      background: #00A859;
-      box-shadow: 0 4px 12px rgba(0, 168, 89, 0.32);
+    .nav-btn:active .nav-plus-circle {
+      transform: scale(0.92);
     }
 
-    .bottom-nav button.nav-circle-fab svg {
-      width: 20px;
-      height: 20px;
-      min-width: 20px;
-      max-width: 20px;
-      max-height: 20px;
-      stroke: #FFFFFF;
+    .nav-plus-circle svg {
+      width: 16px !important;
+      height: 16px !important;
+      min-width: 16px !important;
+      max-width: 16px !important;
+      max-height: 16px !important;
+      stroke: var(--nav-plus-fg);
       fill: none;
-      stroke-width: 2.2;
+      stroke-width: 2.4;
       stroke-linecap: round;
       stroke-linejoin: round;
-      flex-shrink: 0;
-      display: block;
     }
 
     /* Modallar & Alt Çekmeceler */
@@ -2144,22 +2130,25 @@
     <main id="main-content"></main>
   </div>
 
-  <!-- Alt Navigasyon Çubuğu (3 Eşit Sekme + Sağda Kompakt Yuvarlak Aksiyon Butonu) -->
+  <!-- Alt Navigasyon Çubuğu (4 Eşit Sütunlu Simetrik Garanti BBVA Mobil Barı) -->
   <nav class="bottom-nav">
     <button type="button" id="nav-cuzdan" class="nav-btn active" data-action="switch-tab" data-tab="cuzdan">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
       <span>Cüzdan</span>
     </button>
     <button type="button" id="nav-defter" class="nav-btn" data-action="switch-tab" data-tab="defter">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
       <span>Defter</span>
     </button>
     <button type="button" id="nav-plan" class="nav-btn" data-action="switch-tab" data-tab="plan">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
       <span>Hedef Kağıdı</span>
     </button>
-    <button type="button" id="nav-smart-action" class="nav-circle-fab" data-action="smart-primary-action" aria-label="Harcama Ekle">
-      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+    <button type="button" id="nav-smart-action" class="nav-btn" data-action="smart-primary-action" aria-label="İşlemler">
+      <span id="nav-plus-circle" class="nav-plus-circle">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      </span>
+      <span>İşlemler</span>
     </button>
   </nav>
 
@@ -2195,7 +2184,7 @@
       <div class="sheet-divider"></div>
       <button type="button" class="btn-secondary" data-action="open-connection-settings">⚙️ Google E-Tablo Bağlantı Ayarları</button>
       <div style="text-align:center;margin-top:14px;font-size:11.5px;font-weight:700;color:var(--text-subtle);letter-spacing:0.02em;">
-        v8.1.0-stable · Garanti BBVA Mobil Hedef Kağıdı Uyumlu · PWA v81
+        v8.2.0-stable · Garanti BBVA Mobil Tam Eşleşme · PWA v82
       </div>
     </div>
   </div>
@@ -2514,6 +2503,36 @@
         return fallbackPart || 'Diğer İşlemler';
       }
 
+      function parseTxDateBlock(tx) {
+        const monthsShort = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+        const now = new Date();
+        const raw = String(tx.dateText || '').trim();
+        const low = raw.toLocaleLowerCase('tr-TR');
+        const timeMatch = raw.match(/(\d{1,2}:\d{2})/);
+        const timeStr = timeMatch ? timeMatch[1] : '';
+
+        if (low.startsWith('bugün')) {
+          const dayStr = String(now.getDate()).padStart(2, '0');
+          const monStr = monthsShort[now.getMonth()] || 'Ara';
+          return { day: dayStr, sub: timeStr ? `${monStr} · ${timeStr}` : monStr };
+        }
+        if (low.startsWith('dün')) {
+          const yest = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+          const dayStr = String(yest.getDate()).padStart(2, '0');
+          const monStr = monthsShort[yest.getMonth()] || 'Ara';
+          return { day: dayStr, sub: timeStr ? `${monStr} · ${timeStr}` : monStr };
+        }
+
+        const m = raw.match(/^(\d{1,2})\s+([A-Za-zÇĞİÖŞÜçğıöşü]{3})/);
+        if (m) {
+          const dayStr = m[1].padStart(2, '0');
+          const monStr = m[2];
+          return { day: dayStr, sub: timeStr ? `${monStr} · ${timeStr}` : monStr };
+        }
+
+        return { day: '--', sub: timeStr || raw || 'Tarih' };
+      }
+
       const currentWeekCode = getCurrentWeekCode();
       const savedPeriod = localStorage.getItem(STORAGE_KEYS.PERIOD);
       const savedBankCash = parseFloat(localStorage.getItem(STORAGE_KEYS.BANK_CASH));
@@ -2563,7 +2582,7 @@
       function applyTheme() {
         const isDark = state.theme === 'dark';
         const mode = isDark ? 'dark' : 'light';
-        const bgColor = isDark ? '#070B12' : '#EEF2F6';
+        const bgColor = isDark ? '#0B0D10' : '#F2F4F7';
         document.documentElement.setAttribute('data-theme', mode);
         document.body.setAttribute('data-theme', mode);
         document.body.classList.toggle('dark-theme', isDark);
@@ -2572,7 +2591,7 @@
         });
         const subEl = document.getElementById('menu-theme-sub');
         const btnEl = document.getElementById('menu-theme-toggle-btn');
-        if (subEl) subEl.textContent = isDark ? 'Garanti BBVA Gece Laciverti aktif' : 'Garanti BBVA Aydınlık Mod aktif';
+        if (subEl) subEl.textContent = isDark ? 'Saf Siyah & Antrasit (Karanlık) aktif' : 'Açık Gri & Beyaz (Aydınlık) aktif';
         if (btnEl) btnEl.textContent = isDark ? '☀️ Aydınlık' : '🌙 Karanlık';
       }
 
@@ -2589,13 +2608,13 @@
 
       function resolveCatStyle(catName) {
         const low = normalizeTrLower(catName);
-        if (low.includes('market') || low.includes('yemek')) return { iconKey: 'market', colorHex: '#1973B8', shortName: 'Market & Yemek' };
-        if (low.includes('diğer') || low.includes('diger')) return { iconKey: 'other', colorHex: '#1973B8', shortName: 'Diğer Harcamalar' };
-        if (low.includes('online')) return { iconKey: 'online', colorHex: '#1973B8', shortName: 'Online Alışveriş' };
-        if (low.includes('kozmetik')) return { iconKey: 'cosmetic', colorHex: '#1973B8', shortName: 'Kozmetik & Bakım' };
-        if (low.includes('fırın') || low.includes('ulaşım')) return { iconKey: 'transit', colorHex: '#1973B8', shortName: 'Fırın, Ulaşım & Sağlık' };
-        if (low.includes('volkan') || low.includes('kişisel')) return { iconKey: 'other', colorHex: '#1973B8', shortName: 'Volkan Harçlık' };
-        return { iconKey: 'other', colorHex: '#1973B8', shortName: normalizeCategoryDisplayName(catName) };
+        if (low.includes('market') || low.includes('yemek')) return { iconKey: 'market', colorHex: '#0284C7', shortName: 'Market & Yemek' };
+        if (low.includes('diğer') || low.includes('diger')) return { iconKey: 'other', colorHex: '#0284C7', shortName: 'Diğer Harcamalar' };
+        if (low.includes('online')) return { iconKey: 'online', colorHex: '#0284C7', shortName: 'Online Alışveriş' };
+        if (low.includes('kozmetik')) return { iconKey: 'cosmetic', colorHex: '#0284C7', shortName: 'Kozmetik & Bakım' };
+        if (low.includes('fırın') || low.includes('ulaşım')) return { iconKey: 'transit', colorHex: '#0284C7', shortName: 'Fırın, Ulaşım & Sağlık' };
+        if (low.includes('volkan') || low.includes('kişisel')) return { iconKey: 'other', colorHex: '#0284C7', shortName: 'Volkan Harçlık' };
+        return { iconKey: 'other', colorHex: '#0284C7', shortName: normalizeCategoryDisplayName(catName) };
       }
 
       function normalizeTrLower(val) {
@@ -2846,7 +2865,7 @@
           statusText = `${weekNumText} · Harcama hızı planın %${pace.diffPct} üzerinde`;
         }
 
-        const barBlue = state.theme === 'dark' ? '#2D8CFF' : '#1973B8';
+        const barBlue = state.theme === 'dark' ? '#38BDF8' : '#0284C7';
         const barRed = state.theme === 'dark' ? '#FF5A5F' : '#EF4444';
 
         const catCardsHtml = state.categories.map(cat => {
@@ -3024,15 +3043,19 @@
             <section class="tx-list-card">
               ${group.items.map(tx => {
                 const isFixed = tx.source === 'Sabit Ödeme' || tx.category === 'Sabit Giderler';
-                const st = isFixed ? { iconKey: 'fixed' } : resolveCatStyle(tx.category);
+                const catLabel = isFixed ? 'Sabit Giderler' : normalizeCategoryDisplayName(tx.category);
+                const dateBlk = parseTxDateBlock(tx);
                 const isToday = isTodayTransaction(tx);
                 return `
                   <button type="button" class="tx-row ${isToday ? 'is-today-tx' : 'is-past-day-tx'}" data-action="open-edit-tx" data-tx-id="${tx.id}">
                     <div class="statement-left">
-                      <span class="mini-badge">${getMonoCategorySvg(st.iconKey)}</span>
+                      <div class="tx-date-col">
+                        <span class="tx-date-day">${dateBlk.day}</span>
+                        <span class="tx-date-sub">${dateBlk.sub}</span>
+                      </div>
                       <div class="min-w-0">
                         <p class="tx-merchant">${toTitleCaseTr(tx.merchant)}</p>
-                        <p class="tx-meta">${tx.week.replace('W','')}. Hafta · ${tx.dateText} · ${tx.source}</p>
+                        <p class="tx-meta">${catLabel} · ${tx.source}</p>
                       </div>
                     </div>
                     <div class="tx-right">
@@ -3395,6 +3418,7 @@
 
       function render() {
         const main = document.getElementById('main-content');
+        if (!main) return;
         if (state.tab === 'defter') main.innerHTML = renderDefter();
         else if (state.tab === 'plan') main.innerHTML = renderPlan();
         else main.innerHTML = renderCuzdan();
@@ -3405,13 +3429,14 @@
         });
 
         const fabBtn = document.getElementById('nav-smart-action');
-        if (fabBtn) {
+        const plusCircle = document.getElementById('nav-plus-circle');
+        if (fabBtn && plusCircle) {
           if (state.tab === 'plan') {
-            fabBtn.setAttribute('aria-label', 'Borç veya Sabit Ödeme Yap');
-            fabBtn.innerHTML = `<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2.5"/><line x1="2" y1="10" x2="22" y2="10"/><path d="m9 15 2 2 4-4"/></svg>`;
+            fabBtn.setAttribute('aria-label', 'İşlemler · Borç veya Sabit Ödeme Yap');
+            plusCircle.innerHTML = `<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2.5"/><line x1="2" y1="10" x2="22" y2="10"/><path d="m9 15 2 2 4-4"/></svg>`;
           } else {
-            fabBtn.setAttribute('aria-label', 'Yeni Harcama Ekle');
-            fabBtn.innerHTML = `<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>`;
+            fabBtn.setAttribute('aria-label', 'İşlemler · Yeni Harcama Ekle');
+            plusCircle.innerHTML = `<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>`;
           }
         }
       }
@@ -4020,3 +4045,4 @@
   </script>
 </body>
 </html>
+```
