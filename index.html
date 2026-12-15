@@ -14,206 +14,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <title>Aile Bütçesi · Mobil Kokpit</title>
   <style>
-
-      /* ===== GARANTI BBVA MOBIL BOTTOM SHEET MODALLAR ===== */
-.modal-backdrop,
-.modal-overlay,
-#add-modal,
-#debt-pay-modal,
-#system-menu-modal,
-#edit-payment-modal,
-#tx-detail-modal,
-#sheet-settings-modal {
-display: none;
-position: fixed;
-inset: 0;
-z-index: 1200;
-background: rgba(4, 8, 16, 0.72);
-backdrop-filter: blur(4px);
--webkit-backdrop-filter: blur(4px);
-align-items: flex-end;
-justify-content: center;
-padding: 0;
-margin: 0;
-}
-.modal-backdrop.active,
-.modal-backdrop.open,
-.modal-backdrop.show,
-.modal-overlay.active,
-.modal-overlay.open,
-.modal-overlay.show,
-#add-modal.active,
-#add-modal.open,
-#add-modal.show,
-#debt-pay-modal.active,
-#debt-pay-modal.open,
-#debt-pay-modal.show,
-#system-menu-modal.active,
-#system-menu-modal.open,
-#system-menu-modal.show,
-#edit-payment-modal.active,
-#edit-payment-modal.open,
-#tx-detail-modal.active,
-#tx-detail-modal.open,
-#sheet-settings-modal.active,
-#sheet-settings-modal.open {
-display: flex !important;
-}
-/* Modal Alt Çekmece (Bottom Sheet) Gövdesi */
-#add-modal > div,
-#debt-pay-modal > div,
-#system-menu-modal > div,
-#edit-payment-modal > div,
-#tx-detail-modal > div,
-#sheet-settings-modal > div,
-.bottom-sheet,
-.modal-card,
-.sheet-card {
-width: 100%;
-max-width: 520px;
-max-height: 88dvh;
-overflow-y: auto;
-background: var(--bg-card);
-color: var(--text-primary);
-border-radius: 22px 22px 0 0;
-border-top: 1px solid var(--border-card);
-padding: 16px 18px calc(22px + env(safe-area-inset-bottom));
-box-shadow: 0 -10px 32px rgba(0, 0, 0, 0.32);
-}
-/* Modal Başlık ve Kapat Butonu */
-.modal-header,
-.sheet-header {
-display: flex;
-align-items: center;
-justify-content: space-between;
-margin-bottom: 14px;
-}
-.modal-title {
-font-size: 16px;
-font-weight: 700;
-color: var(--text-primary);
-}
-.modal-close,
-.close-btn {
-width: 32px;
-height: 32px;
-border-radius: 50%;
-background: var(--bg-close);
-border: 1px solid var(--border-card);
-color: var(--text-muted);
-display: inline-flex;
-align-items: center;
-justify-content: center;
-font-size: 15px;
-cursor: pointer;
-}
-/* Form Etiketleri, Input ve Select Kutuları */
-#add-modal label,
-#debt-pay-modal label,
-#edit-payment-modal label,
-#sheet-settings-modal label,
-.form-label {
-display: block;
-font-size: 12px;
-font-weight: 600;
-color: var(--text-muted);
-margin-bottom: 5px;
-}
-#add-modal input,
-#add-modal select,
-#debt-pay-modal input,
-#debt-pay-modal select,
-#edit-payment-modal input,
-#sheet-settings-modal input {
-width: 100%;
-height: 44px;
-padding: 0 14px;
-border-radius: 12px;
-background: var(--bg-input);
-border: 1px solid var(--border-input);
-color: var(--text-primary);
-font-size: 14px;
-font-family: inherit;
-margin-bottom: 12px;
-outline: none;
-}
-#add-modal input:focus,
-#add-modal select:focus,
-#debt-pay-modal input:focus,
-#debt-pay-modal select:focus {
-border-color: var(--brand-blue);
-box-shadow: 0 0 0 3px var(--brand-blue-soft);
-}
-/* Modal İçi Kategori Seçim Kartları & Devasa SVG Koruması */
-#add-modal .cat-select-grid,
-#add-modal .cat-grid,
-#tx-detail-modal .cat-grid {
-display: grid;
-grid-template-columns: repeat(3, minmax(0, 1fr));
-gap: 8px;
-margin-bottom: 14px;
-}
-#add-modal button[data-cat],
-#tx-detail-modal button[data-cat],
-.cat-select-btn,
-.cat-option-btn {
-appearance: none;
--webkit-appearance: none;
-background: var(--bg-subtle);
-border: 1px solid var(--border-card);
-border-radius: 12px;
-padding: 10px 6px;
-display: flex;
-flex-direction: column;
-align-items: center;
-justify-content: center;
-gap: 6px;
-color: var(--text-secondary);
-font-size: 11px;
-font-weight: 600;
-line-height: 1.25;
-text-align: center;
-cursor: pointer;
-}
-#add-modal button[data-cat].selected,
-#add-modal button[data-cat].active,
-#tx-detail-modal button[data-cat].selected,
-#tx-detail-modal button[data-cat].active,
-.cat-select-btn.selected,
-.cat-select-btn.active {
-border-color: var(--brand-blue);
-background: var(--brand-blue-soft);
-color: var(--brand-blue-text);
-}
-/* Modal İçi Tüm SVG İkon Boyut Koruması */
-#add-modal svg,
-#debt-pay-modal svg,
-#system-menu-modal svg,
-#edit-payment-modal svg,
-#tx-detail-modal svg,
-#sheet-settings-modal svg {
-width: 18px !important;
-height: 18px !important;
-max-width: 20px !important;
-max-height: 20px !important;
-flex-shrink: 0;
-}
-/* Ana Kaydet / Ödeme Yap Butonu */
-#add-modal button[type="submit"],
-#debt-pay-modal button[type="submit"],
-.btn-submit,
-.btn-primary-submit {
-width: 100%;
-height: 46px;
-border-radius: 999px;
-background: var(--accent);
-color: #FFFFFF;
-font-weight: 700;
-font-size: 14px;
-border: none;
-margin-top: 8px;
-cursor: pointer;
-}
     *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
@@ -1434,7 +1234,6 @@ cursor: pointer;
       background: var(--nav-bg);
       border-top: 1px solid var(--border-card);
       display: flex;
-      flex-direction: row;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
@@ -1444,85 +1243,6 @@ cursor: pointer;
       padding-bottom: calc(10px + env(safe-area-inset-bottom));
       z-index: 100;
     }
-
-    .bottom-nav button {
-      background: transparent;
-      border: none;
-      color: var(--text-subtle);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      flex: 1;
-      min-width: 0;
-      padding: 4px 2px;
-      cursor: pointer;
-      font-family: inherit;
-    }
-
-    .bottom-nav button.active {
-      color: var(--nav-active-color);
-    }
-
-    .bottom-nav button svg {
-      width: 20px;
-      height: 20px;
-      min-width: 20px;
-      max-width: 20px;
-      max-height: 20px;
-      stroke-width: 1.75;
-      flex-shrink: 0;
-      display: block;
-    }
-
-    .bottom-nav button span {
-      font-size: 11px;
-      font-weight: 600;
-      line-height: 1.15;
-      white-space: nowrap;
-    }
-
-    .bottom-nav button.nav-circle-fab {
-      width: 42px;
-      height: 42px;
-      min-width: 42px;
-      max-width: 42px;
-      max-height: 42px;
-      flex: 0 0 42px;
-      padding: 0;
-      border-radius: 50%;
-      background: #008744;
-      color: #FFFFFF;
-      border: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      box-shadow: 0 3px 10px rgba(0, 135, 68, 0.28);
-    }
-
-    body.dark-theme .bottom-nav button.nav-circle-fab,
-    [data-theme="dark"] .bottom-nav button.nav-circle-fab {
-      background: #00A859;
-      box-shadow: 0 4px 12px rgba(0, 168, 89, 0.32);
-    }
-
-    .bottom-nav button.nav-circle-fab svg {
-      width: 20px;
-      height: 20px;
-      min-width: 20px;
-      max-width: 20px;
-      max-height: 20px;
-      stroke: #FFFFFF;
-      fill: none;
-      stroke-width: 2.2;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      flex-shrink: 0;
-      display: block;
-    }
-
     .btn-primary {
       width: 100%;
       background: var(--brand-blue);
@@ -2301,11 +2021,11 @@ cursor: pointer;
           const topOver = overCategories[0];
           statusTone = 'danger';
           statusSvg = `<svg viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>`;
-          statusText = `${topOver.name} limiti ${Math.round(topOver.overAmount).toLocaleString('tr-TR')} TL aşıldı · ${weekNumText}`;
+          statusText = `⚠️ ${topOver.name} limiti ${Math.round(topOver.overAmount).toLocaleString('tr-TR')} TL aşıldı · ${weekNumText}`;
         } else if (pace.actualPct > 100) {
           statusTone = 'danger';
           statusSvg = `<svg viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>`;
-          statusText = `${state.week.replace('W','')}. Hafta tavanı ${Math.abs(Math.round(pace.remaining)).toLocaleString('tr-TR')} TL aşıldı · ${weekNumText}`;
+          statusText = `⚠️ ${state.week.replace('W','')}. Hafta tavanı ${Math.abs(Math.round(pace.remaining)).toLocaleString('tr-TR')} TL aşıldı · ${weekNumText}`;
         } else if (pace.diffPct > 8) {
           statusTone = 'warn';
           statusSvg = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`;
