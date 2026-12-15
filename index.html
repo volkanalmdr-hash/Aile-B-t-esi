@@ -2853,6 +2853,8 @@
     (function () {
       'use strict';
 
+      const START_HISTORY_LEN = window.history.length;
+
       const STORAGE_KEYS = {
         URL: 'ab_api_url_v2',
         SECRET: 'ab_api_secret_v2',
@@ -3247,8 +3249,10 @@
 
       function ensureAppRootHistoryGuard() {
         try {
-          if (!history.state || !history.state.appRoot) {
-            history.pushState({ appRoot: true }, '');
+          if (history.state && history.state.appGuard) {
+            history.replaceState({ appGuard: true, tab: state.tab }, '');
+          } else {
+            history.pushState({ appGuard: true, tab: state.tab }, '');
           }
         } catch (_) {}
       }
@@ -3360,7 +3364,7 @@
         try {
           localStorage.setItem(STORAGE_KEYS.TAB, 'cuzdan');
           if (window.location.hash) {
-            history.replaceState(null, '', window.location.pathname + window.location.search);
+            history.replaceState(history.state, '', window.location.pathname + window.location.search);
           }
         } catch (_) {}
         render({ animateTab: true, animateGauges: true });
@@ -4472,7 +4476,11 @@
         if (!modal.classList.contains('hidden')) return;
         modal.classList.remove('hidden');
         try {
-          history.pushState({ appRoot: true, modal: true, activeModal: modalId }, '');
+          if (history.state && history.state.appGuard) {
+            history.replaceState({ appGuard: true, tab: state.tab, activeModal: modalId }, '');
+          } else {
+            history.pushState({ appGuard: true, tab: state.tab, activeModal: modalId }, '');
+          }
         } catch (_) {}
       }
 
@@ -4488,7 +4496,7 @@
         if (!fromPopState) {
           try {
             if (history.state && history.state.activeModal === modalId) {
-              history.back();
+              history.replaceState({ appGuard: true, tab: state.tab }, '');
             }
           } catch (_) {}
         }
@@ -4540,26 +4548,12 @@
 
       function performRealAppExit() {
         closeModalById('exit-confirm-modal', true, true);
-        try {
-          sessionStorage.removeItem('app_unlocked');
-        } catch (_) {}
+        sessionStorage.removeItem('app_unlocked');
         state.pinUnlocked = false;
 
-        try {
-          window.close();
-        } catch (_) {}
-
-        try {
-          if (history.length > 2) {
-            history.go(-2);
-          } else {
-            history.back();
-          }
-        } catch (_) {
-          try {
-            history.back();
-          } catch (__) {}
-        }
+        const stepsBack = window.history.length - START_HISTORY_LEN + 1;
+        window.history.go(-stepsBack);
+        window.close();
       }
 
       window.addEventListener('popstate', () => {
@@ -4643,13 +4637,7 @@
           state.tab = nextTab;
           localStorage.setItem(STORAGE_KEYS.TAB, state.tab);
           if (state.tab === 'defter') state.defterFilter = currentWeekCode;
-          if (nextTab !== 'cuzdan' && prevTab === 'cuzdan') {
-            try {
-              if (!history.state || history.state.tab !== nextTab) {
-                history.pushState({ tab: nextTab }, '');
-              }
-            } catch (_) {}
-          }
+          ensureAppRootHistoryGuard();
           render({ animateTab: tabChanged, animateGauges: tabChanged });
           resetAllScrollPositions();
           requestAnimationFrame(resetAllScrollPositions);
