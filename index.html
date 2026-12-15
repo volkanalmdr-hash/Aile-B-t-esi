@@ -2517,7 +2517,7 @@
   </div>
 
   <!-- 6 Haneli PIN Kilit Ekranı (#pin-lock-screen) -->
-  <section id="pin-lock-screen" class="pin-lock-screen" aria-label="6 Haneli PIN Kilit Ekranı">
+  <section id="pin-lock-screen" class="pin-lock-screen hidden" aria-label="6 Haneli PIN Kilit Ekranı">
     <div class="pin-lock-inner">
       <div class="pin-top-bar">
         <button type="button" id="pin-cancel-change-btn" class="pin-cancel-change-btn hidden" data-action="cancel-pin-change">İptal</button>
@@ -2776,6 +2776,26 @@
         PIN_HASH: 'ab_pin_code_hash_v1'
       };
 
+      const SESSION_UNLOCK_KEY = 'app_unlocked';
+
+      function isSessionUnlocked() {
+        try {
+          return sessionStorage.getItem(SESSION_UNLOCK_KEY) === '1';
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function setSessionUnlocked(unlocked) {
+        try {
+          if (unlocked) {
+            sessionStorage.setItem(SESSION_UNLOCK_KEY, '1');
+          } else {
+            sessionStorage.removeItem(SESSION_UNLOCK_KEY);
+          }
+        } catch (_) {}
+      }
+
       const PERIOD_FIXED_ITEMS = {
         'Kas 2026': [
           { id: 'f1', name: 'Kredi & Kart Taksitleri', due: 'Dönem İçi', amount: 27990.00 },
@@ -2991,6 +3011,8 @@
         initialPaidFixed = JSON.parse(localStorage.getItem(STORAGE_KEYS.PAID_FIXED) || '{}') || {};
       } catch (_) {}
 
+      const initialSessionUnlocked = isSessionUnlocked();
+
       const state = {
         apiUrl: localStorage.getItem(STORAGE_KEYS.URL) || '',
         apiSecret: localStorage.getItem(STORAGE_KEYS.SECRET) || '',
@@ -3018,7 +3040,7 @@
         isLive: false,
         lastSyncedAt: 'Örnek Mod',
         liveFixedPayments: null,
-        pinUnlocked: false,
+        pinUnlocked: initialSessionUnlocked,
         pinMode: 'unlock', // 'unlock' | 'setup_first' | 'setup_confirm' | 'change_first' | 'change_confirm'
         pinBuffer: '',
         pinDraft: '',
@@ -3142,6 +3164,7 @@
       }
 
       function completePinUnlock(toastMsg) {
+        setSessionUnlocked(true);
         state.pinUnlocked = true;
         state.pinBuffer = '';
         state.pinDraft = '';
@@ -4437,6 +4460,7 @@
         }
         if (act === 'confirm-exit-app') {
           closeModalById('exit-confirm-modal', true);
+          setSessionUnlocked(false);
           state.pinUnlocked = false;
           state.pinMode = hasSavedPin() ? 'unlock' : 'setup_first';
           state.pinBuffer = '';
@@ -4917,24 +4941,39 @@
         }
       } catch (_) {}
 
+      function initializeSessionPinGate() {
+        if (isSessionUnlocked()) {
+          state.pinUnlocked = true;
+          state.pinMode = 'unlock';
+          state.pinBuffer = '';
+          state.pinDraft = '';
+          state.pinErrorMsg = '';
+          state.pinShaking = false;
+          renderPinLockScreen();
+          ensureAppRootHistoryGuard();
+        } else {
+          state.pinUnlocked = false;
+          state.pinMode = hasSavedPin() ? 'unlock' : 'setup_first';
+          state.pinBuffer = '';
+          state.pinDraft = '';
+          state.pinErrorMsg = '';
+          state.pinShaking = false;
+          renderPinLockScreen();
+        }
+      }
+
       applyTheme();
       setupPullToRefresh();
       enforceDefaultCuzdanOnLaunch();
-      state.pinUnlocked = false;
-      state.pinMode = hasSavedPin() ? 'unlock' : 'setup_first';
-      state.pinBuffer = '';
-      state.pinDraft = '';
-      state.pinErrorMsg = '';
-      state.pinShaking = false;
-      renderPinLockScreen();
+      initializeSessionPinGate();
 
       document.addEventListener('DOMContentLoaded', () => {
         enforceDefaultCuzdanOnLaunch();
-        renderPinLockScreen();
+        initializeSessionPinGate();
       });
       window.addEventListener('load', () => {
         enforceDefaultCuzdanOnLaunch();
-        renderPinLockScreen();
+        initializeSessionPinGate();
       });
 
       if (state.apiUrl && state.apiSecret) {
