@@ -1167,7 +1167,7 @@
       box-shadow: 0 3px 10px rgba(4, 120, 87, 0.3);
     }
 
-    /* Modallar & Bottom Sheet Çekmeceler */
+    /* Modallar & Bottom Sheet Çekmeceler (Uygulama Kabuğu En Dış Ölçüsüyle Birebir Eşit) */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -1520,6 +1520,10 @@
       <div class="sheet-divider"></div>
 
       <button type="button" class="btn-secondary" data-action="open-connection-settings">⚙️ Google E-Tablo Bağlantı Ayarları</button>
+
+      <div style="text-align:center;margin-top:14px;font-size:11.5px;font-weight:700;color:var(--text-subtle);letter-spacing:0.02em;">
+        v7.0.0-stable · Build: 2026.12.15 · PWA v70
+      </div>
     </div>
   </div>
 
@@ -2460,7 +2464,7 @@
           dot.classList.remove('live');
           sub.textContent = 'Bağlantı tanımlı değil (Örnek Mod)';
         }
-        document.getElementById('menu-modal').classList.remove('hidden');
+        openModalById('menu-modal');
       }
 
       function render() {
@@ -2600,63 +2604,54 @@
         }
       }
 
-      function openDebtPayModal() {
-        const modal = document.getElementById('debt-pay-modal');
-        if (!modal) return;
+      function openModalById(modalId) {
+        const modal = document.getElementById(modalId);
+        if (!modal || !modal.classList.contains('hidden')) return;
         modal.classList.remove('hidden');
         try {
-          if (!history.state || !history.state.debtPayModalOpen) {
-            history.pushState({ debtPayModalOpen: true }, '');
+          if (!history.state || history.state.activeModal !== modalId) {
+            history.pushState({ activeModal: modalId }, '');
           }
         } catch (_) {}
+      }
+
+      function closeModalById(modalId, fromPopState) {
+        const modal = document.getElementById(modalId);
+        if (!modal || modal.classList.contains('hidden')) return;
+        modal.classList.add('hidden');
+        if (!fromPopState) {
+          try {
+            if (history.state && history.state.activeModal === modalId) {
+              history.back();
+            }
+          } catch (_) {}
+        }
+      }
+
+      function openDebtPayModal() {
+        openModalById('debt-pay-modal');
       }
 
       function closeDebtPayModal(fromPopState) {
-        const modal = document.getElementById('debt-pay-modal');
-        if (!modal || modal.classList.contains('hidden')) return;
-        modal.classList.add('hidden');
-        if (!fromPopState) {
-          try {
-            if (history.state && history.state.debtPayModalOpen) {
-              history.back();
-            }
-          } catch (_) {}
-        }
+        closeModalById('debt-pay-modal', fromPopState);
       }
 
       function openAddExpenseModal() {
-        const modal = document.getElementById('add-modal');
-        if (!modal) return;
-        modal.classList.remove('hidden');
-        try {
-          if (!history.state || !history.state.addModalOpen) {
-            history.pushState({ addModalOpen: true }, '');
-          }
-        } catch (_) {}
+        openModalById('add-modal');
       }
 
       function closeAddExpenseModal(fromPopState) {
-        const modal = document.getElementById('add-modal');
-        if (!modal || modal.classList.contains('hidden')) return;
-        modal.classList.add('hidden');
-        if (!fromPopState) {
-          try {
-            if (history.state && history.state.addModalOpen) {
-              history.back();
-            }
-          } catch (_) {}
-        }
+        closeModalById('add-modal', fromPopState);
       }
 
       window.addEventListener('popstate', () => {
-        const debtModal = document.getElementById('debt-pay-modal');
-        if (debtModal && !debtModal.classList.contains('hidden')) {
-          closeDebtPayModal(true);
-        }
-        const addModal = document.getElementById('add-modal');
-        if (addModal && !addModal.classList.contains('hidden')) {
-          closeAddExpenseModal(true);
-        }
+        const allModals = ['menu-modal', 'add-modal', 'debt-pay-modal', 'edit-fixed-modal', 'edit-modal', 'settings-modal'];
+        allModals.forEach((id) => {
+          const el = document.getElementById(id);
+          if (el && !el.classList.contains('hidden')) {
+            closeModalById(id, true);
+          }
+        });
       });
 
       document.addEventListener('click', async (e) => {
@@ -2778,7 +2773,7 @@
           const delBtn = document.getElementById('edit-fixed-delete-btn');
           delBtn.textContent = '🗑️ Bu Ödemeyi Sil';
           delBtn.classList.remove('btn-danger-solid');
-          document.getElementById('edit-fixed-modal').classList.remove('hidden');
+          openModalById('edit-fixed-modal');
         } else if (act === 'save-edited-fixed-payment') {
           const tx = state.transactions.find(t => t.id === state.editingFixedTxId);
           if (!tx) return;
@@ -2788,7 +2783,7 @@
             showToast('Geçerli borç adı ve tutar girin.');
             return;
           }
-          document.getElementById('edit-fixed-modal').classList.add('hidden');
+          closeModalById('edit-fixed-modal', false);
 
           if (!state.apiUrl || !state.apiSecret) {
             tx.merchant = newMerch;
@@ -2822,7 +2817,7 @@
             delBtn.classList.add('btn-danger-solid');
             return;
           }
-          document.getElementById('edit-fixed-modal').classList.add('hidden');
+          closeModalById('edit-fixed-modal', false);
           if (!state.apiUrl || !state.apiSecret) {
             state.transactions = state.transactions.filter(t => t.id !== tx.id);
             render();
@@ -2846,12 +2841,12 @@
           const currentVal = Number(state.bankCash) || 0;
           showToast(`Bankadaki Gerçek Para: ${currentVal.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TL`);
         } else if (act === 'open-connection-settings') {
-          document.getElementById('menu-modal').classList.add('hidden');
+          closeModalById('menu-modal', false);
           document.getElementById('settings-url').value = state.apiUrl;
           document.getElementById('settings-secret').value = state.apiSecret;
-          document.getElementById('settings-modal').classList.remove('hidden');
+          setTimeout(() => openModalById('settings-modal'), 40);
         } else if (act === 'sync-now') {
-          document.getElementById('menu-modal').classList.add('hidden');
+          closeModalById('menu-modal', false);
           await syncLiveData(false);
         } else if (act === 'open-add-modal' || act === 'open-add-for-cat') {
           if (act === 'open-add-for-cat') state.selectedAddCat = btn.dataset.cat;
@@ -2931,7 +2926,7 @@
           delBtn.textContent = '🗑️ Bu Harcamayı Sil';
           delBtn.classList.remove('btn-danger-solid');
           renderEditCatGrid();
-          document.getElementById('edit-modal').classList.remove('hidden');
+          openModalById('edit-modal');
         } else if (act === 'pick-edit-cat') {
           state.selectedEditCat = btn.dataset.cat;
           renderEditCatGrid();
@@ -2939,7 +2934,7 @@
           const tx = state.transactions.find(t => t.id === state.editingTxId);
           if (!tx || !state.selectedEditCat) return;
           const learnRule = document.getElementById('edit-modal-learn').checked;
-          document.getElementById('edit-modal').classList.add('hidden');
+          closeModalById('edit-modal', false);
           if (!state.apiUrl || !state.apiSecret) {
             tx.category = state.selectedEditCat;
             render();
@@ -2967,7 +2962,7 @@
             delBtn.classList.add('btn-danger-solid');
             return;
           }
-          document.getElementById('edit-modal').classList.add('hidden');
+          closeModalById('edit-modal', false);
           if (!state.apiUrl || !state.apiSecret) {
             state.transactions = state.transactions.filter(t => t.id !== tx.id);
             render();
@@ -3012,7 +3007,7 @@
           state.apiSecret = secVal;
           localStorage.setItem(STORAGE_KEYS.URL, urlVal);
           localStorage.setItem(STORAGE_KEYS.SECRET, secVal);
-          document.getElementById('settings-modal').classList.add('hidden');
+          closeModalById('settings-modal', false);
           await syncLiveData(false);
         } else if (act === 'forget-settings') {
           state.apiUrl = '';
@@ -3022,25 +3017,13 @@
           localStorage.removeItem(STORAGE_KEYS.URL);
           localStorage.removeItem(STORAGE_KEYS.SECRET);
           localStorage.removeItem(STORAGE_KEYS.SNAPSHOT_CACHE);
-          document.getElementById('settings-modal').classList.add('hidden');
+          closeModalById('settings-modal', false);
           render();
           showToast('Bağlantı bilgileri temizlendi');
         } else if (act === 'close-modal') {
-          if (btn.dataset.modal === 'debt-pay-modal') {
-            closeDebtPayModal(false);
-          } else if (btn.dataset.modal === 'add-modal') {
-            closeAddExpenseModal(false);
-          } else {
-            document.getElementById(btn.dataset.modal).classList.add('hidden');
-          }
+          closeModalById(btn.dataset.modal, false);
         } else if (act === 'close-modal-backdrop' && e.target === btn) {
-          if (btn.id === 'debt-pay-modal') {
-            closeDebtPayModal(false);
-          } else if (btn.id === 'add-modal') {
-            closeAddExpenseModal(false);
-          } else {
-            btn.classList.add('hidden');
-          }
+          closeModalById(btn.id, false);
         }
       });
 
@@ -3048,7 +3031,7 @@
         state.period = e.target.value;
         localStorage.setItem(STORAGE_KEYS.PERIOD, state.period);
         state.week = (state.period === getDefaultPeriodKey()) ? currentWeekCode : 'W1';
-        document.getElementById('menu-modal').classList.add('hidden');
+        closeModalById('menu-modal', false);
         render();
         const pObj = PERIOD_PLANS[state.period];
         showToast(`${pObj ? pObj.title : state.period} dönemine geçildi`);
