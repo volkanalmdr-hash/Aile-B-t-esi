@@ -1,23 +1,25 @@
 {
 "name": "Aile Bütçesi · Mobil Kokpit",
 "short_name": "Aile Bütçesi",
-"description": "Kişisel ve Aile Bütçesi Finansal Kokpit Uygulaması",
+"description": "Kişisel Finansal Özgürlük ve Haftalık Esnek Bütçe Kokpiti",
 "start_url": "./index.html",
 "scope": "./",
 "display": "standalone",
 "orientation": "portrait",
-"theme_color": "#070B12",
 "background_color": "#070B12",
+"theme_color": "#070B12",
 "icons": [
 {
-"src": "./icon-192.png",
+"src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23072146'/%3E%3Ctext x='256' y='325' font-size='240' text-anchor='middle' fill='white'%3E%F0%9F%92%B0%3C/text%3E%3C/svg%3E",
 "sizes": "192x192",
-"type": "image/png"
+"type": "image/svg+xml",
+"purpose": "any maskable"
 },
 {
-"src": "./icon-512.png",
+"src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23072146'/%3E%3Ctext x='256' y='325' font-size='240' text-anchor='middle' fill='white'%3E%F0%9F%92%B0%3C/text%3E%3C/svg%3E",
 "sizes": "512x512",
-"type": "image/png"
+"type": "image/svg+xml",
+"purpose": "any maskable"
 }
 ]
 }
