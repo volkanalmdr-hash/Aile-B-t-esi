@@ -234,7 +234,7 @@
       margin: 0 auto;
       min-height: 100dvh;
       background-color: var(--bg-shell);
-      padding: calc(14px + env(safe-area-inset-top)) 14px calc(114px + env(safe-area-inset-bottom));
+      padding: calc(14px + env(safe-area-inset-top)) 14px calc(78px + env(safe-area-inset-bottom));
       position: relative;
       touch-action: pan-y;
     }
@@ -1183,7 +1183,7 @@
     }
 
     .defter-list-wrap {
-      padding-bottom: 120px;
+      padding-bottom: 0;
     }
 
     .tx-day-group {
@@ -1373,7 +1373,7 @@
 
     /* Hedef Kağıdı Sekmesi — 3 Modüler Bankacılık Kartı */
     .plan-view-wrap {
-      padding-bottom: 120px;
+      padding-bottom: 0;
     }
 
     .section-title-icon {
@@ -3469,22 +3469,49 @@
         if (!app || !indicator) return;
         let startY = 0;
         let pulling = false;
+        let isRefreshing = false;
+
+        function getTopScrollOffset() {
+          const docTop = document.documentElement ? document.documentElement.scrollTop : 0;
+          const bodyTop = document.body ? document.body.scrollTop : 0;
+          const appTop = app.scrollTop || 0;
+          return Math.max(window.scrollY || 0, docTop, bodyTop, appTop);
+        }
+
+        function resetIndicator() {
+          indicator.style.height = '0px';
+          indicator.classList.remove('is-visible', 'is-spinning');
+        }
 
         app.addEventListener('touchstart', (e) => {
-          if (window.scrollY <= 0 && e.touches.length === 1) {
-            startY = e.touches[0].clientY;
-            pulling = true;
+          if (isRefreshing || e.touches.length !== 1) {
+            pulling = false;
+            return;
           }
+          // Sayfa kesinlikle en üstte değilse çek-yenile mekanizmasını hiç başlatma
+          if (getTopScrollOffset() > 2) {
+            pulling = false;
+            return;
+          }
+          startY = e.touches[0].clientY;
+          pulling = true;
         }, { passive: true });
 
         app.addEventListener('touchmove', (e) => {
-          if (!pulling) return;
-          const diff = e.touches[0].clientY - startY;
-          if (diff > 15 && window.scrollY <= 0) {
-            const h = Math.min(48, Math.round(diff * 0.45));
+          if (!pulling || isRefreshing) return;
+          if (getTopScrollOffset() > 2) {
+            pulling = false;
+            resetIndicator();
+            return;
+          }
+          const deltaY = e.touches[0].clientY - startY;
+          if (deltaY > 18) {
+            const h = Math.min(48, Math.round(deltaY * 0.42));
             indicator.style.height = h + 'px';
             indicator.classList.add('is-visible');
-            text.textContent = diff > 85 ? 'Yenilemek için bırakın' : 'Yenilemek için aşağı çekin';
+            text.textContent = deltaY >= 95 ? 'Yenilemek için bırakın' : 'Yenilemek için aşağı çekin';
+          } else {
+            resetIndicator();
           }
         }, { passive: true });
 
@@ -3492,15 +3519,26 @@
           if (!pulling) return;
           pulling = false;
           const endY = e.changedTouches[0] ? e.changedTouches[0].clientY : startY;
-          const diff = endY - startY;
-          if (diff > 85 && window.scrollY <= 0) {
-            indicator.classList.add('is-spinning');
+          const deltaY = endY - startY;
+          if (!isRefreshing && deltaY >= 95 && getTopScrollOffset() <= 2) {
+            isRefreshing = true;
+            indicator.style.height = '42px';
+            indicator.classList.add('is-visible', 'is-spinning');
             text.textContent = 'Güncelleniyor...';
-            await syncLiveData(false);
-            indicator.classList.remove('is-spinning');
+            try {
+              await syncLiveData(false);
+            } finally {
+              isRefreshing = false;
+              resetIndicator();
+            }
+          } else {
+            resetIndicator();
           }
-          indicator.style.height = '0px';
-          indicator.classList.remove('is-visible');
+        }, { passive: true });
+
+        app.addEventListener('touchcancel', () => {
+          pulling = false;
+          if (!isRefreshing) resetIndicator();
         }, { passive: true });
       }
 
