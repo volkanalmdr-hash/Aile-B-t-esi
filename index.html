@@ -21,6 +21,11 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
     html {
       font-size: 15px;
       -webkit-text-size-adjust: 100%;
@@ -134,17 +139,36 @@
 
     .hidden { display: none !important; }
     .min-w-0 { min-width: 0; }
-    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .num { font-variant-numeric: tabular-nums; }
+    .truncate {
+      white-space: normal;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      line-height: 1.35;
+    }
+    .num {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
 
-    /* Finansal Kuruş Hiyerarşisi: %55 boyut, yarı saydam ve üst hizalı */
+    /* Finansal Kuruş Hiyerarşisi: Akışkan clamp() ölçeği ve üst hiza */
     .tl-dec {
-      font-size: 0.55em;
+      font-size: clamp(14px, 4vw, 18px);
       font-weight: 700;
       opacity: 0.78;
       vertical-align: super;
       letter-spacing: 0;
       margin-left: 1px;
+    }
+
+    /* Sağ Üst Banka Bakiyesi Rozeti ve Kategori Kartları İçin Kurumsal İkincil TL Birimi */
+    .tl-unit-sub {
+      font-size: 11px;
+      font-weight: 600;
+      opacity: 0.7;
+      margin-left: 2px;
+      letter-spacing: 0;
+      vertical-align: baseline;
     }
 
     .text-rose { color: #FF5A5F !important; }
@@ -238,7 +262,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 8px;
       margin-bottom: 10px;
     }
 
@@ -250,7 +274,7 @@
     }
 
     .hero-account-tag {
-      font-size: 10.5px;
+      font-size: clamp(10px, 2.8vw, 11.5px);
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
@@ -259,13 +283,13 @@
     }
 
     .hero-kicker {
-      font-size: clamp(13px, 3.5vw, 14.5px);
+      font-size: clamp(13px, 3.6vw, 15px);
       font-weight: 800;
       color: var(--hero-title-color);
       letter-spacing: -0.015em;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      white-space: normal;
+      word-break: break-word;
+      line-height: 1.3;
     }
 
     .hero-top-actions {
@@ -343,16 +367,17 @@
     }
 
     .hero-amount {
-      font-size: clamp(38px, 9.6vw, 42px);
+      font-size: clamp(28px, 8.5vw, 40px);
       font-weight: 800;
-      line-height: 1.04;
+      line-height: 1.06;
       letter-spacing: -0.03em;
       white-space: nowrap;
+      flex-shrink: 0;
       color: var(--hero-title-color);
     }
 
     .hero-amount .tl-dec {
-      font-size: 18px;
+      font-size: clamp(14px, 4vw, 18px);
       font-weight: 700;
       vertical-align: super;
       opacity: 0.82;
@@ -410,10 +435,10 @@
       margin-bottom: 10px;
     }
 
-    /* Günlük Limit & Bugün Harcanan İç Bilgi Kutuları (#182234 dolgu, border: none) */
+    /* Günlük Limit & Bugün Harcanan İç Bilgi Kutuları */
     .hero-dual-strip {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
       margin-bottom: 0;
     }
@@ -422,7 +447,7 @@
       background: var(--hero-inner-bg);
       border: none;
       border-radius: 13px;
-      padding: 9px 11px;
+      padding: 9px 10px;
       min-width: 0;
     }
 
@@ -432,7 +457,7 @@
 
     .dual-pill-label {
       display: block;
-      font-size: 11px;
+      font-size: clamp(10.5px, 3vw, 12px);
       font-weight: 600;
       color: var(--hero-inner-label);
       margin-bottom: 2px;
@@ -440,12 +465,13 @@
 
     .dual-pill-val {
       display: block;
-      font-size: clamp(19px, 5.2vw, 22px);
+      font-size: clamp(18px, 5.2vw, 24px);
       font-weight: 800;
       line-height: 1.15;
       letter-spacing: -0.015em;
       color: var(--hero-limit-val);
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .dual-pill-val.is-spent { color: #FF6B6B; }
@@ -456,17 +482,16 @@
 
     .dual-pill-sub {
       display: block;
-      font-size: 11px;
+      font-size: clamp(10.5px, 2.9vw, 11.5px);
       font-weight: 600;
       color: var(--text-subtle);
       margin-top: 3px;
-      line-height: 1.25;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      line-height: 1.3;
+      white-space: normal;
+      word-break: break-word;
     }
 
-    /* Haftalık & Aylık Esnek Limit İlerleme Çubuğu (BBVA Elektrik Mavisi) */
+    /* Haftalık & Aylık Esnek Limit İlerleme Çubuğu */
     .pace-strip {
       background: var(--hero-inner-bg);
       border: none;
@@ -477,14 +502,17 @@
 
     .pace-strip-top {
       display: flex;
+      flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
-      font-size: 12px;
+      gap: 4px;
+      font-size: clamp(11px, 3.1vw, 12.5px);
       font-weight: 600;
       color: var(--hero-inner-label);
       margin-bottom: 6px;
     }
 
-    .pace-strip-tag { color: var(--accent); font-weight: 700; }
+    .pace-strip-tag { color: var(--accent); font-weight: 700; white-space: nowrap; flex-shrink: 0; }
     .pace-strip-tag.over { color: #FBBF24; }
 
     .pace-track {
@@ -516,9 +544,11 @@
 
     .monthly-limit-row {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      font-size: 11px;
+      gap: 4px;
+      font-size: clamp(10.5px, 3vw, 12px);
       font-weight: 600;
       color: var(--hero-inner-label);
       margin-top: 8px;
@@ -539,10 +569,10 @@
       transition: width 0.3s ease;
     }
 
-    /* Hafta Seçim Hapları (W1–W4) */
+    /* Hafta Seçim Hapları (1. Hafta – 4. Hafta) */
     .week-pills {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 6px;
     }
 
@@ -551,52 +581,55 @@
       border: 1px solid var(--border-card);
       color: var(--text-secondary);
       border-radius: 12px;
-      padding: 6px 4px;
+      padding: 8px 4px;
       min-height: 42px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 1px;
+      gap: 2px;
       cursor: pointer;
+      min-width: 0;
     }
 
     .week-pill .wp-title {
-      font-size: 12.5px;
+      font-size: clamp(10px, 2.8vw, 12px);
       font-weight: 800;
       line-height: 1.2;
+      white-space: nowrap;
     }
 
     .week-pill .wp-dates {
-      font-size: 11px;
+      font-size: clamp(10px, 2.8vw, 12px);
       font-weight: 600;
-      opacity: 0.82;
+      opacity: 0.85;
       line-height: 1.15;
+      white-space: nowrap;
     }
 
     .week-pill.active {
       background: var(--progress-blue);
       color: #FFFFFF;
       border-color: var(--progress-blue);
-      box-shadow: 0 3px 10px rgba(45, 140, 255, 0.25);
+      box-shadow: 0 3px 10px rgba(25, 115, 184, 0.25);
     }
 
     .week-pill.active .wp-dates {
       opacity: 0.92;
-      color: #FFFFFF;
     }
 
-    /* Hero Altındaki Kurumsal Durum Şeridi */
+    /* 1. Akıllı Uyarı Şeridi CSS'i */
     .smart-status-strip {
       display: flex;
       align-items: center;
-      gap: 9px;
-      padding: 10px 13px;
-      border-radius: 16px;
-      font-size: 12.5px;
-      line-height: 1.4;
-      font-weight: 700;
-      margin-bottom: 11px;
+      gap: 8px;
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 12px;
+      line-height: 1.38;
+      font-weight: 500;
+      margin: 10px 0;
       background: var(--bg-card);
       border: 1px solid var(--border-card);
       color: var(--text-secondary);
@@ -609,10 +642,12 @@
       color: #92400E;
     }
 
-    .smart-status-strip.tone-danger {
-      background: #FFF1F2;
-      border-color: #FECDD3;
-      color: #BE123C;
+    .smart-status-strip.tone-danger,
+    .smart-status-strip.tone-cat-over {
+      background: rgba(239, 68, 68, 0.08);
+      border: 1px solid rgba(239, 68, 68, 0.25);
+      color: #B91C1C;
+      box-shadow: none;
     }
 
     body.dark-theme .smart-status-strip.tone-warn {
@@ -621,13 +656,13 @@
       color: #FDE68A;
     }
 
-    body.dark-theme .smart-status-strip.tone-danger {
-      background: rgba(244, 63, 94, 0.15);
-      border-color: rgba(244, 63, 94, 0.38);
-      color: #FDA4AF;
+    body.dark-theme .smart-status-strip.tone-danger,
+    body.dark-theme .smart-status-strip.tone-cat-over {
+      background: rgba(239, 68, 68, 0.08);
+      border: 1px solid rgba(239, 68, 68, 0.25);
+      color: #FCA5A5;
     }
 
-    /* Kategori Kartları (16px border-radius, #E6EBF1 border) */
     .section-header {
       display: flex;
       align-items: center;
@@ -637,7 +672,7 @@
     }
 
     .section-kicker {
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.03em;
@@ -650,10 +685,12 @@
       margin-top: 2px;
     }
 
+    /* 2. Kategori Listesi Kapsayıcısı & Tek Ekrana Sığan Kompakt Kategori Kartları */
     .card-stack {
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 8px;
+      width: 100%;
     }
 
     .spendee-card {
@@ -667,99 +704,165 @@
     .cat-card-shell {
       padding: 0;
       overflow: hidden;
-      transition: border-color 0.2s ease;
+      border: none;
+      background: transparent;
+      box-shadow: none;
+      border-radius: 14px;
     }
 
     .cat-card-trigger {
+      appearance: none;
+      -webkit-appearance: none;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+      padding: 10px 14px;
       width: 100%;
-      background: transparent;
-      border: none;
-      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
       text-align: left;
+      box-shadow: 0 1px 4px rgba(7, 33, 70, 0.04);
       cursor: pointer;
-      display: block;
       color: inherit;
       font-family: inherit;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
     }
 
-    .cat-compact-row {
+    body.dark-theme .cat-card-trigger,
+    [data-theme="dark"] .cat-card-trigger {
+      background: #121926;
+      border-color: rgba(148, 179, 214, 0.12);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+    }
+
+    .cat-card-shell.is-expanded .cat-card-trigger {
+      border-color: var(--progress-blue);
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+
+    /* Sol İkon Kutusu & İçindeki SVG (Kritik Boyut Sabitlemesi) */
+    .cat-mono-badge {
+      width: 36px;
+      height: 36px;
+      min-width: 36px;
+      border-radius: 10px;
+      background: #EEF4FA;
+      color: #004481;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 9px;
-    }
-
-    .cat-card-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-      flex: 1;
-    }
-
-    .cat-badge {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 18px;
-      color: #FFFFFF;
       flex-shrink: 0;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    body.dark-theme .cat-mono-badge,
+    [data-theme="dark"] .cat-mono-badge {
+      background: #182438;
+      color: #64B5F6;
+    }
+
+    .cat-mono-badge.is-over {
+      background: rgba(239, 68, 68, 0.1);
+      color: #DC2626;
+    }
+
+    body.dark-theme .cat-mono-badge.is-over,
+    [data-theme="dark"] .cat-mono-badge.is-over {
+      background: rgba(239, 68, 68, 0.16);
+      color: #F87171;
+    }
+
+    .cat-mono-badge svg {
+      width: 18px !important;
+      height: 18px !important;
+      min-width: 18px;
+      min-height: 18px;
+      max-width: 18px;
+      max-height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.75;
+      display: block;
+    }
+
+    /* Orta Blok (Kategori Adı + İnce Progress Bar) */
+    .cat-mid-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
 
     .cat-name {
-      font-size: 14.5px;
-      font-weight: 700;
+      font-size: 13.5px;
+      font-weight: 600;
       color: var(--text-primary);
-      line-height: 1.32;
+      line-height: 1.25;
       letter-spacing: -0.015em;
-      white-space: normal;
-      word-break: break-word;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
+    /* Sağ Blok (Kalan Tutar & Harcanan/Limit) */
     .cat-compact-right {
-      text-align: right;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
       flex-shrink: 0;
+      gap: 2px;
+      text-align: right;
     }
 
     .cat-rem-big {
       display: block;
-      font-size: clamp(16.5px, 4.4vw, 18px);
+      font-size: 15px;
       font-weight: 800;
       color: var(--cat-pos-val);
-      line-height: 1.18;
+      line-height: 1.2;
       letter-spacing: -0.015em;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .cat-ratio-sub {
       display: block;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 600;
       color: var(--text-muted);
-      margin-top: 2px;
+      line-height: 1.2;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .progress-track {
-      height: 6px;
-      background: var(--bg-track);
-      border-radius: 9999px;
+      height: 4px;
+      width: 100%;
+      background: #E8F1FA;
+      border-radius: 999px;
       overflow: hidden;
+    }
+
+    body.dark-theme .progress-track,
+    [data-theme="dark"] .progress-track {
+      background: var(--bg-track);
     }
 
     .progress-fill {
       height: 100%;
-      border-radius: 9999px;
+      border-radius: 999px;
       transition: width 0.3s ease;
     }
 
     .cat-drawer {
       background: var(--bg-subtle);
+      border: 1px solid var(--progress-blue);
       border-top: 1px solid var(--border-card);
+      border-bottom-left-radius: 14px;
+      border-bottom-right-radius: 14px;
       padding: 6px 14px 12px;
     }
 
@@ -804,9 +907,11 @@
     }
 
     .summary-head-title {
-      font-size: 14px;
+      font-size: clamp(13px, 3.6vw, 15px);
       font-weight: 800;
       color: var(--brand-navy);
+      white-space: normal;
+      line-height: 1.3;
     }
 
     .summary-period-badge {
@@ -973,7 +1078,7 @@
     .mini-badge {
       width: 36px;
       height: 36px;
-      border-radius: 12px;
+      border-radius: 11px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -983,16 +1088,21 @@
     }
 
     .tx-merchant {
-      font-size: 14px;
+      font-size: clamp(13px, 3.6vw, 14.5px);
       font-weight: 700;
       color: var(--text-primary);
-      line-height: 1.25;
+      line-height: 1.35;
+      white-space: normal;
+      word-break: break-word;
     }
 
     .tx-meta {
-      font-size: 11.5px;
+      font-size: clamp(10.5px, 2.9vw, 11.5px);
       color: var(--text-subtle);
       margin-top: 2px;
+      line-height: 1.3;
+      white-space: normal;
+      word-break: break-word;
     }
 
     .tx-right {
@@ -1001,14 +1111,16 @@
       gap: 6px;
       text-align: right;
       flex-shrink: 0;
+      margin-left: 8px;
     }
 
     .tx-amount {
-      font-size: 15px;
+      font-size: clamp(14px, 3.9vw, 15.5px);
       font-weight: 800;
       color: #FF5A5F;
       letter-spacing: -0.015em;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     body.dark-theme .tx-amount { color: #FF6B6B; }
@@ -1368,7 +1480,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 4px;
-      padding: 7px 10px calc(9px + env(safe-area-inset-bottom));
+      padding-block: 7px calc(9px + env(safe-area-inset-bottom));
+      padding-inline: 10px;
       z-index: 40;
     }
 
@@ -1379,14 +1492,20 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 3px;
-      font-size: 11.5px;
+      gap: 2px;
+      font-size: clamp(10.5px, 2.9vw, 11.5px);
       font-weight: 700;
       color: var(--text-subtle);
       cursor: pointer;
       min-height: 48px;
-      flex: 1;
+      min-width: 0;
+      padding-inline: 2px;
+      flex: 1 1 0%;
       border-radius: 12px;
+    }
+
+    .nav-btn span {
+      white-space: nowrap;
     }
 
     .nav-btn.active {
@@ -1394,38 +1513,22 @@
       font-weight: 800;
     }
 
-    .nav-btn svg { width: 21px; height: 21px; }
+    .nav-btn svg { width: 20px; height: 20px; flex-shrink: 0; }
 
     /* Sağda Bağlama Duyarlı Garanti Zümrüt Yeşili (#00A859 / #008744) Hap Buton */
     .nav-add-btn {
-      flex: 1.35;
+      flex: 1.25 0 auto;
       flex-direction: row;
       background: var(--accent);
       color: #FFFFFF !important;
       border-radius: 9999px;
       min-height: 44px;
-      padding: 0 14px;
-      gap: 6px;
+      padding-inline: 12px;
+      gap: 5px;
       box-shadow: 0 4px 14px rgba(0, 168, 89, 0.28);
-      font-size: 13px;
+      font-size: clamp(11.5px, 3.2vw, 13px);
       font-weight: 800;
       white-space: nowrap;
-    }
-
-    .nav-add-btn:active {
-      background: var(--accent-hover);
-      transform: scale(0.98);
-    }
-
-    .nav-add-btn .add-circle {
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: transparent;
-      color: #FFFFFF;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
       flex-shrink: 0;
     }
 
@@ -1712,12 +1815,8 @@
         height: 16px;
       }
 
-      .cat-card-trigger { padding: 11px 12px; }
-      .cat-badge { width: 35px; height: 35px; font-size: 16px; }
-      .cat-name { font-size: 14px; }
-      .week-pill .wp-title { font-size: 12px; }
-      .week-pill .wp-dates { font-size: 10.5px; }
-      .nav-add-btn { padding: 0 10px; font-size: 12px; }
+      .cat-card-trigger { padding: 10px 12px; }
+      .nav-add-btn { padding-inline: 10px; }
     }
   </style>
 </head>
@@ -2138,6 +2237,34 @@
         return `${prefix || ''}${formatted}<span class="tl-dec"> TL</span>`;
       }
 
+      /* Sağ üst rozet ve kompakt kategori kartları için ikincil TL birim formatı */
+      function formatCompactTLHtml(val, prefix) {
+        const num = Number(val) || 0;
+        const formatted = Math.round(num).toLocaleString('tr-TR');
+        return `${prefix || ''}${formatted}<span class="tl-unit-sub">TL</span>`;
+      }
+
+      /* Garanti BBVA Mobil tarzında monokrom ince çizgisel (stroke-width: 1.75) SVG ikonlar */
+      function getCategoryLineSvg(catName) {
+        const low = String(catName || '').toLowerCase();
+        if (low.includes('market') || low.includes('yemek')) {
+          return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 4h2.6l2.1 10.4a1.6 1.6 0 0 0 1.6 1.3h8.8a1.6 1.6 0 0 0 1.5-1.2L20.8 7H6.1"/></svg>`;
+        }
+        if (low.includes('online')) {
+          return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>`;
+        }
+        if (low.includes('kozmetik') || low.includes('bakım')) {
+          return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.4L18.2 9l-4.4 1.8L12 15.2l-1.8-4.4L5.8 9l4.4-1.8L12 3Z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z"/></svg>`;
+        }
+        if (low.includes('fırın') || low.includes('ulaşım') || low.includes('sağlık')) {
+          return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="13" rx="3"/><path d="M4 11h16"/><path d="M8 17v2.5"/><path d="M16 17v2.5"/><circle cx="8.5" cy="14" r="1"/><circle cx="15.5" cy="14" r="1"/></svg>`;
+        }
+        if (low.includes('diğer') || low.includes('diger')) {
+          return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8.5 12 3.5 3 8.5v7l9 5 9-5v-7Z"/><path d="M3.3 8.7 12 13.5l8.7-4.8"/><path d="M12 13.5V20.5"/></svg>`;
+        }
+        return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3 10.5h18"/></svg>`;
+      }
+
       function toTitleCaseTr(str) {
         return String(str || '')
           .split(/\s+/)
@@ -2312,47 +2439,65 @@
         const monthlyPct = monthlyCeiling > 0 ? Math.min(100, Math.round((monthlySpent / monthlyCeiling) * 100)) : 0;
         const pace = computePace(state.week, totalSpent, totalLimit);
 
-        let statusTone = 'normal';
-        let statusIcon = '🎯';
-        let statusText = pace.weekStatus === 'future'
-          ? `${state.week.replace('W','')}. Hafta henüz başlamadı · Günlük ortalama ${Math.round(pace.todayAllowance).toLocaleString('tr-TR')} TL planlandı`
-          : (pace.weekStatus === 'past'
-            ? `${state.week.replace('W','')}. Hafta tamamlandı · Dönem özeti görüntüleniyor`
-            : `${state.week.replace('W','')}. Hafta bitimine ${pace.daysLeftAfterToday} gün kaldı · Harcama hızı planla tam uyumlu`);
-        if (pace.actualPct > 100) {
-          statusTone = 'danger';
-          statusIcon = '🚨';
-          statusText = `${state.week.replace('W','')}. Hafta tavanı ${Math.abs(Math.round(pace.remaining)).toLocaleString('tr-TR')} TL aşıldı`;
-        } else if (pace.diffPct > 8) {
-          statusTone = 'warn';
-          statusIcon = '⚡';
-          statusText = `${state.week.replace('W','')}. Hafta bitimine ${pace.daysLeftAfterToday} gün kaldı · Harcama hızı planın %${pace.diffPct} üzerinde`;
-        }
-
-        const catCardsHtml = state.categories.map(cat => {
+        /* Kategorilerin haftalık durumunu önceden hesapla (Dinamik Uyarı Şeridi Önceliklendirmesi için) */
+        const categoryMetrics = state.categories.map(cat => {
           const catTxs = weekTxs.filter(t => t.category.toLowerCase() === cat.name.toLowerCase());
           const spent = catTxs.reduce((s, t) => s + t.amount, 0);
           const rem = cat.weeklyLimit - spent;
           const pct = cat.weeklyLimit > 0 ? Math.min(100, Math.round((spent / cat.weeklyLimit) * 100)) : 0;
+          return { cat, catTxs, spent, rem, pct, isOver: rem < 0 };
+        });
+
+        const exceededCats = categoryMetrics
+          .filter(m => m.isOver)
+          .sort((a, b) => a.rem - b.rem);
+
+        const weekNumberText = `${state.week.replace('W', '')}. Hafta`;
+        const remainingDaysPhrase = pace.weekStatus === 'future'
+          ? `${weekNumberText} henüz başlamadı`
+          : (pace.weekStatus === 'past'
+            ? `${weekNumberText} tamamlandı`
+            : `${weekNumberText} bitimine ${pace.daysLeftAfterToday} gün kaldı`);
+
+        let statusTone = 'normal';
+        let statusIcon = '✓';
+        let statusText = `${remainingDaysPhrase} · Tüm kategoriler limit dahilinde`;
+
+        if (exceededCats.length > 0) {
+          const topOver = exceededCats[0];
+          const overAmtText = Math.abs(Math.round(topOver.rem)).toLocaleString('tr-TR');
+          const catTitle = topOver.cat.shortName || topOver.cat.name;
+          statusTone = 'cat-over';
+          statusIcon = '⚠️';
+          statusText = exceededCats.length === 1
+            ? `${catTitle} limiti ${overAmtText} TL aşıldı · ${remainingDaysPhrase}`
+            : `${catTitle} limiti ${overAmtText} TL aşıldı (+${exceededCats.length - 1} kategori) · ${remainingDaysPhrase}`;
+        } else if (pace.actualPct > 100) {
+          statusTone = 'danger';
+          statusIcon = '🚨';
+          statusText = `${weekNumberText} tavanı ${Math.abs(Math.round(pace.remaining)).toLocaleString('tr-TR')} TL aşıldı`;
+        } else if (pace.diffPct > 8) {
+          statusTone = 'warn';
+          statusIcon = '⚡';
+          statusText = `${remainingDaysPhrase} · Harcama hızı planın %${pace.diffPct} üzerinde`;
+        }
+
+        const catCardsHtml = categoryMetrics.map(({ cat, catTxs, spent, rem, pct, isOver }) => {
           const isExpanded = state.expandedCat === cat.name;
 
           return `
-            <div class="spendee-card cat-card-shell" style="${isExpanded ? 'border-color:' + cat.colorHex : ''}">
+            <div class="spendee-card cat-card-shell ${isExpanded ? 'is-expanded' : ''}">
               <button type="button" class="cat-card-trigger" data-action="toggle-cat" data-cat="${cat.name}">
-                <div class="cat-compact-row">
-                  <div class="cat-card-left">
-                    <span class="cat-badge" style="background:${cat.colorHex}">${cat.emoji}</span>
-                    <div class="min-w-0">
-                      <p class="cat-name">${cat.shortName || cat.name}</p>
-                    </div>
-                  </div>
-                  <div class="cat-compact-right">
-                    <span class="cat-rem-big num ${rem < 0 ? 'text-rose' : ''}">${formatTLHtml(rem, false)}</span>
-                    <span class="cat-ratio-sub num">${Math.round(spent).toLocaleString('tr-TR')} / ${cat.weeklyLimit.toLocaleString('tr-TR')} TL ${isExpanded ? '▴' : '›'}</span>
+                <span class="cat-mono-badge ${isOver ? 'is-over' : ''}">${getCategoryLineSvg(cat.name)}</span>
+                <div class="cat-mid-col">
+                  <p class="cat-name">${cat.shortName || cat.name}</p>
+                  <div class="progress-track">
+                    <div class="progress-fill" style="width:${pct}%;background:${isOver ? '#EF4444' : '#1973B8'}"></div>
                   </div>
                 </div>
-                <div class="progress-track">
-                  <div class="progress-fill" style="width:${pct}%;background:${spent > cat.weeklyLimit ? '#FF5A5F' : 'var(--progress-blue)'}"></div>
+                <div class="cat-compact-right">
+                  <span class="cat-rem-big num ${isOver ? 'text-rose' : ''}">${formatCompactTLHtml(rem)}</span>
+                  <span class="cat-ratio-sub num">${Math.round(spent).toLocaleString('tr-TR')} / ${cat.weeklyLimit.toLocaleString('tr-TR')} TL ${isExpanded ? '▴' : '›'}</span>
                 </div>
               </button>
               ${isExpanded ? `
@@ -2387,7 +2532,7 @@
               <div class="hero-top-actions">
                 <button type="button" class="hero-wallet-badge" data-action="open-bank-cash" title="Bankadaki Gerçek Para (Cüzdan!E6)" aria-label="Bankadaki Gerçek Para">
                   ${walletBadgeSvg()}
-                  <span class="num" style="font-size:12.5px;font-weight:800;color:var(--wallet-pill-color);white-space:nowrap;">${formatTLHtml(state.bankCash, false)}</span>
+                  <span class="num" style="font-size:13px;font-weight:800;color:var(--wallet-pill-color);white-space:nowrap;">${formatCompactTLHtml(state.bankCash)}</span>
                 </button>
                 <button type="button" class="hero-more-btn" data-action="open-menu" aria-label="Dönem ve Sistem Menüsü">
                   ${moreSvg()}
