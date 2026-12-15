@@ -79,7 +79,7 @@
       --cat-icon-fg: #0284C7;
       --cat-pos-val: #111827;
       --progress-blue: #0284C7;
-      --nav-plus-bg: #111827;
+      --nav-plus-bg: #008744;
       --nav-plus-fg: #FFFFFF;
     }
 
@@ -1464,6 +1464,146 @@
       white-space: nowrap;
     }
 
+    /* Garanti BBVA Mobil "Durumum" Çift Halka Grafik (Donut Chart) Modülü */
+    .donut-duo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-card);
+    }
+
+    .donut-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+    }
+
+    .donut-svg-box {
+      position: relative;
+      width: 136px;
+      height: 136px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .donut-svg-box svg {
+      width: 136px;
+      height: 136px;
+      transform: rotate(-90deg);
+      display: block;
+    }
+
+    .donut-track-ring {
+      fill: none;
+      stroke: var(--bg-track);
+      stroke-width: 12;
+    }
+
+    .donut-progress-ring {
+      fill: none;
+      stroke-width: 12;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .donut-center-copy {
+      position: absolute;
+      inset: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .donut-center-val {
+      font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+      font-size: clamp(12.5px, 3.5vw, 14px);
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .donut-center-val .tl-unit {
+      font-size: 9.5px;
+      margin-left: 2px;
+    }
+
+    .donut-center-lbl {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 3px;
+      line-height: 1.15;
+    }
+
+    .donut-net-strip {
+      margin-top: 10px;
+      background: var(--hero-wallet-bg);
+      border: 1px solid var(--hero-wallet-border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      text-align: center;
+    }
+
+    .donut-net-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .donut-net-val {
+      font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--hero-wallet-fg);
+    }
+
+    /* Sabit Ödemeler Segmented Hap Filtresi (Tümü / Bekleyen / Ödenen) */
+    .fixed-seg-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-card);
+      border-radius: 11px;
+      padding: 3px;
+      margin-top: 9px;
+    }
+
+    .fixed-seg-btn {
+      appearance: none;
+      -webkit-appearance: none;
+      background: transparent;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+      transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .fixed-seg-btn.is-active {
+      background: var(--week-pill-active-bg);
+      color: var(--week-pill-active-fg);
+      box-shadow: 0 2px 6px rgba(0, 135, 68, 0.22);
+    }
+
     .plan-trio-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2183,9 +2323,6 @@
       </div>
       <div class="sheet-divider"></div>
       <button type="button" class="btn-secondary" data-action="open-connection-settings">⚙️ Google E-Tablo Bağlantı Ayarları</button>
-      <div style="text-align:center;margin-top:14px;font-size:11.5px;font-weight:700;color:var(--text-subtle);letter-spacing:0.02em;">
-        v8.2.0-stable · Garanti BBVA Mobil Tam Eşleşme · PWA v82
-      </div>
     </div>
   </div>
 
@@ -2555,6 +2692,7 @@
         expandedCat: null,
         heroDetailsOpen: false,
         fixedListOpen: true,
+        fixedFilter: 'ALL',
         paidFixedMap: initialPaidFixed,
         bankCash: !isNaN(savedBankCash) ? savedBankCash : 37926.00,
         selectedDebtId: null,
@@ -3142,6 +3280,16 @@
         const currentDebt = Math.max(0, Number(pObj.closingDebt) || 0);
         const debtFreePct = currentDebt === 0 ? 100 : Math.min(99, Math.max(2, Math.round(((initialDebt - currentDebt) / initialDebt) * 100)));
 
+        const incomeAmt = Math.max(0, Number(pObj.income) || 0);
+        const totalExpAmt = Math.max(0, Number(pObj.totalExpense || (pObj.fixedExpenses + (pObj.flexCeiling || 43000))) || 0);
+        const netDiffAmt = Number(pObj.netDiff) || 0;
+        const expRatio = incomeAmt > 0 ? Math.min(1, Math.max(0.04, totalExpAmt / incomeAmt)) : 0;
+        const ringR = 54;
+        const ringCirc = 2 * Math.PI * ringR;
+        const expDashOffset = (ringCirc * (1 - expRatio)).toFixed(2);
+        const greenRingColor = state.theme === 'dark' ? '#00A859' : '#008744';
+        const coralRingColor = state.theme === 'dark' ? '#FB7185' : '#F97316';
+
         const isActiveDefaultPeriod = state.period === getDefaultPeriodKey();
         const useLiveSheetFixed = isActiveDefaultPeriod && state.liveFixedPayments && Array.isArray(state.liveFixedPayments.items) && state.liveFixedPayments.items.length > 0;
 
@@ -3181,6 +3329,17 @@
         const remainingFixedTotal = Math.max(0, totalChecklistSum - paidFixedTotal);
         const activeCountItems = fixedItems.filter(it => it.amount > 0);
         const paidCount = activeCountItems.filter((it) => getPaidAmountForItem(it) >= it.amount - 0.01).length;
+        const pendingCount = activeCountItems.filter((it) => getPaidAmountForItem(it) < it.amount - 0.01).length;
+
+        const filteredFixedItems = fixedItems.filter((it) => {
+          const alreadyPaid = getPaidAmountForItem(it);
+          const remItem = Math.max(0, Math.round((it.amount - alreadyPaid) * 100) / 100);
+          const isZeroPlan = it.amount <= 0 && alreadyPaid <= 0;
+          const isPaid = !isZeroPlan && remItem <= 0.01;
+          if (state.fixedFilter === 'PENDING') return !isZeroPlan && !isPaid;
+          if (state.fixedFilter === 'PAID') return isPaid;
+          return true;
+        });
 
         const periodOrder = Object.keys(PERIOD_PLANS);
         const curIdx = periodOrder.indexOf(state.period);
@@ -3260,74 +3419,82 @@
                 <span>Hedef Kapanış: ${Math.round(currentDebt).toLocaleString('tr-TR')} TL</span>
               </div>
 
-              <div class="plan-trio-grid">
-                <div class="plan-trio-cell">
-                  <span class="plan-trio-label">Aylık Gelir</span>
-                  <span class="plan-trio-val num">${formatMoney(pObj.income, { decimals: false })}</span>
-                  <span class="plan-trio-sub">5 · 18 · 20</span>
+              <div class="donut-duo-grid">
+                <div class="donut-unit">
+                  <div class="donut-svg-box">
+                    <svg viewBox="0 0 136 136" aria-hidden="true">
+                      <circle class="donut-track-ring" cx="68" cy="68" r="${ringR}"></circle>
+                      <circle class="donut-progress-ring" cx="68" cy="68" r="${ringR}" stroke="${greenRingColor}" stroke-dasharray="${ringCirc.toFixed(2)}" stroke-dashoffset="0"></circle>
+                    </svg>
+                    <div class="donut-center-copy">
+                      <span class="donut-center-val num">${formatMoney(incomeAmt, { decimals: true })}</span>
+                      <span class="donut-center-lbl">Toplam Gelir</span>
+                    </div>
+                  </div>
                 </div>
-                <div class="plan-trio-cell">
-                  <span class="plan-trio-label">Toplam Gider</span>
-                  <span class="plan-trio-val num text-rose">${formatMoney(pObj.totalExpense || (pObj.fixedExpenses + (pObj.flexCeiling || 43000)), { decimals: false })}</span>
-                  <span class="plan-trio-sub">Sabit + Esnek</span>
+                <div class="donut-unit">
+                  <div class="donut-svg-box">
+                    <svg viewBox="0 0 136 136" aria-hidden="true">
+                      <circle class="donut-track-ring" cx="68" cy="68" r="${ringR}"></circle>
+                      <circle class="donut-progress-ring" cx="68" cy="68" r="${ringR}" stroke="${coralRingColor}" stroke-dasharray="${ringCirc.toFixed(2)}" stroke-dashoffset="${expDashOffset}"></circle>
+                    </svg>
+                    <div class="donut-center-copy">
+                      <span class="donut-center-val num">${formatMoney(totalExpAmt, { decimals: true })}</span>
+                      <span class="donut-center-lbl">Toplam Gider</span>
+                    </div>
+                  </div>
                 </div>
-                <div class="plan-trio-cell">
-                  <span class="plan-trio-label">${currentDebt === 0 ? 'Birikim Farkı' : 'Borca Giden'}</span>
-                  <span class="plan-trio-val num text-emerald">${formatMoney(pObj.netDiff, { decimals: false, prefix: '+' })}</span>
-                  <span class="plan-trio-sub">${currentDebt === 0 ? 'Fona Aktarım' : 'Net Fazla'}</span>
-                </div>
+              </div>
+
+              <div class="donut-net-strip">
+                <span class="donut-net-label">${currentDebt === 0 ? 'Birikim Fonuna Aktarılan Net Fazla:' : 'Borca Giden Net Fazla:'}</span>
+                <span class="donut-net-val num">${formatMoney(netDiffAmt, { decimals: true, prefix: netDiffAmt > 0 ? '+' : '' })}</span>
               </div>
             </div>
 
-            <section class="milestone-card">
-              <div class="section-header" style="margin-bottom:2px;">
-                <div style="display:flex;align-items:center;gap:6px;min-width:0;">
-                  <span class="section-title-icon">${milestoneFlagOutlineSvg()}</span>
-                  <h2 class="section-kicker" style="color:var(--text-primary)">Özgürlük Kilometre Taşları</h2>
-                </div>
-                <span class="page-sub" style="margin:0;">Mart – Nisan 2027</span>
-              </div>
-              <div class="milestone-list">${milestoneItemsHtml}</div>
-            </section>
-
             <section class="fixed-tracker-card">
-              <button type="button" class="fixed-tracker-head" data-action="toggle-fixed-list">
-                <div class="min-w-0" style="flex:1;">
-                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-                    <div style="display:flex;align-items:center;gap:6px;min-width:0;">
-                      <span class="section-title-icon">${bankBuildingOutlineSvg()}</span>
-                      <h2 class="section-kicker" style="color:var(--text-primary)">Sabit Ödemeler (${paidCount}/${fixedItems.length})</h2>
+              <div style="padding:13px 14px 10px;">
+                <button type="button" class="fixed-tracker-head" style="padding:0;" data-action="toggle-fixed-list">
+                  <div class="min-w-0" style="flex:1;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                      <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+                        <span class="section-title-icon">${bankBuildingOutlineSvg()}</span>
+                        <h2 class="section-kicker" style="color:var(--text-primary)">Sabit Ödemeler (${paidCount}/${fixedItems.length})</h2>
+                      </div>
+                      <span class="num" style="font-size:15px;font-weight:800;color:var(--text-primary);">${formatMoney(pObj.fixedExpenses, { decimals: true })}</span>
                     </div>
-                    <span class="num" style="font-size:15px;font-weight:800;color:var(--text-primary);">${formatMoney(pObj.fixedExpenses, { decimals: true })}</span>
+                    <div class="fixed-tracker-pills">
+                      <span class="ft-pill paid num">Ödenen: ${Math.round(totalPaidAll).toLocaleString('tr-TR')} TL</span>
+                      <span class="ft-pill pending num">Kalan: ${Math.round(remainingFixedTotal).toLocaleString('tr-TR')} TL</span>
+                    </div>
                   </div>
-                  <div class="fixed-tracker-pills">
-                    <span class="ft-pill paid num">Ödenen: ${Math.round(totalPaidAll).toLocaleString('tr-TR')} TL</span>
-                    <span class="ft-pill pending num">Kalan: ${Math.round(remainingFixedTotal).toLocaleString('tr-TR')} TL</span>
-                  </div>
+                  <span class="fixed-chevron-circle ${state.fixedListOpen ? 'is-open' : ''}">${chevronDownSvg()}</span>
+                </button>
+
+                <div class="fixed-seg-bar" role="tablist" aria-label="Sabit ödemeler filtresi">
+                  <button type="button" class="fixed-seg-btn ${state.fixedFilter === 'ALL' ? 'is-active' : ''}" data-action="filter-fixed" data-filter="ALL">Tümü (${fixedItems.length})</button>
+                  <button type="button" class="fixed-seg-btn ${state.fixedFilter === 'PENDING' ? 'is-active' : ''}" data-action="filter-fixed" data-filter="PENDING">Bekleyen (${pendingCount})</button>
+                  <button type="button" class="fixed-seg-btn ${state.fixedFilter === 'PAID' ? 'is-active' : ''}" data-action="filter-fixed" data-filter="PAID">Ödenen (${paidCount})</button>
                 </div>
-                <span class="fixed-chevron-circle ${state.fixedListOpen ? 'is-open' : ''}">${chevronDownSvg()}</span>
-              </button>
+              </div>
+
               ${state.fixedListOpen ? `
                 <div class="fixed-checklist-body">
-                  ${fixedItems.map((it) => {
+                  ${filteredFixedItems.length > 0 ? filteredFixedItems.map((it) => {
                     const alreadyPaid = getPaidAmountForItem(it);
                     const remItem = Math.max(0, Math.round((it.amount - alreadyPaid) * 100) / 100);
                     const isZeroPlan = it.amount <= 0 && alreadyPaid <= 0;
                     const isPaid = !isZeroPlan && remItem <= 0.01;
                     const isPartial = !isZeroPlan && !isPaid && alreadyPaid > 0;
 
-                    const dueLow = normalizeTrLower(it.due);
-                    const isRedundantDue = !it.due || dueLow === 'tam ödendi' || dueLow === 'ödeme yok' || dueLow === 'bekliyor' || dueLow === 'kısmi ödeme';
-                    const cleanedDue = isRedundantDue ? '' : it.due;
-                    const subInfoParts = [];
-                    if (cleanedDue) subInfoParts.push(cleanedDue);
-                    if (isPartial) subInfoParts.push(`Ödenen: ${alreadyPaid.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TL`);
-                    const subInfoLine = subInfoParts.join(' · ');
+                    const subInfoLine = isPartial
+                      ? `Kısmi Ödeme · Ödenen: ${alreadyPaid.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TL`
+                      : '';
 
                     return `
                       <div class="fixed-pay-row ${isPaid ? 'is-paid' : ''}" data-action="open-debt-pay-for" data-fixed-id="${it.id}" style="cursor:pointer;">
                         <div class="min-w-0" style="flex:1;">
-                          <p class="tx-merchant">${it.name}${isPartial ? `<span class="fixed-sub-badge">Kısmi Ödeme</span>` : ''}</p>
+                          <p class="tx-merchant">${it.name}</p>
                           ${subInfoLine ? `<p class="tx-meta">${subInfoLine}</p>` : ''}
                         </div>
                         <div style="text-align:right;flex-shrink:0;">
@@ -3340,9 +3507,20 @@
                         </div>
                       </div>
                     `;
-                  }).join('')}
+                  }).join('') : `<p class="cat-drawer-empty">Bu filtrede gösterilecek ödeme kalemi bulunmuyor.</p>`}
                 </div>
               ` : ''}
+            </section>
+
+            <section class="milestone-card">
+              <div class="section-header" style="margin-bottom:2px;">
+                <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+                  <span class="section-title-icon">${milestoneFlagOutlineSvg()}</span>
+                  <h2 class="section-kicker" style="color:var(--text-primary)">Özgürlük Kilometre Taşları</h2>
+                </div>
+                <span class="page-sub" style="margin:0;">Mart – Nisan 2027</span>
+              </div>
+              <div class="milestone-list">${milestoneItemsHtml}</div>
             </section>
 
             ${fixedTxs.length > 0 ? `
@@ -3674,6 +3852,10 @@
           render();
         } else if (act === 'toggle-fixed-list') {
           state.fixedListOpen = !state.fixedListOpen;
+          render();
+        } else if (act === 'filter-fixed') {
+          state.fixedFilter = btn.dataset.filter || 'ALL';
+          state.fixedListOpen = true;
           render();
         } else if (act === 'smart-primary-action') {
           if (state.tab === 'plan') {
@@ -4082,4 +4264,4 @@
     })();
   </script>
 </body>
-</html>
+</html
