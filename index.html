@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#072146" />
+  <meta name="theme-color" content="#EEF2F6" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#070B12" media="(prefers-color-scheme: dark)" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Aile Bütçesi" />
@@ -1423,6 +1424,7 @@
       left: 0;
       right: 0;
       margin: 0 auto;
+      margin-bottom: 0;
       width: 100%;
       max-width: 520px;
       background: var(--nav-bg);
@@ -1431,7 +1433,10 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      padding: 6px 12px calc(8px + env(safe-area-inset-bottom));
+      padding-top: 6px;
+      padding-left: 12px;
+      padding-right: 12px;
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
       z-index: 40;
     }
 
@@ -2180,11 +2185,13 @@
       function applyTheme() {
         const isDark = state.theme === 'dark';
         const mode = isDark ? 'dark' : 'light';
+        const bgColor = isDark ? '#070B12' : '#EEF2F6';
         document.documentElement.setAttribute('data-theme', mode);
         document.body.setAttribute('data-theme', mode);
         document.body.classList.toggle('dark-theme', isDark);
-        const metaTheme = document.querySelector('meta[name="theme-color"]');
-        if (metaTheme) metaTheme.setAttribute('content', isDark ? '#070B12' : '#EEF2F6');
+        document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+          meta.setAttribute('content', bgColor);
+        });
         const subEl = document.getElementById('menu-theme-sub');
         const btnEl = document.getElementById('menu-theme-toggle-btn');
         if (subEl) subEl.textContent = isDark ? 'Garanti BBVA Gece Laciverti aktif' : 'Garanti BBVA Aydınlık Mod aktif';
