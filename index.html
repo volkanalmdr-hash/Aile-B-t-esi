@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="tr" data-theme="light">
 <head>
@@ -2351,242 +2350,6 @@
       cursor: pointer;
     }
 
-    /* Bölüm 1: 6 Haneli PIN Kilit Ekranı (#pin-lock-screen) */
-    .pin-lock-screen {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      background-color: var(--bg-app);
-      color: var(--text-primary);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: calc(16px + env(safe-area-inset-top)) 20px calc(22px + env(safe-area-inset-bottom));
-      touch-action: manipulation;
-      user-select: none;
-      transition: opacity 0.22s ease, visibility 0.22s ease, background-color 0.2s ease, color 0.2s ease;
-    }
-
-    .pin-lock-screen.is-hiding {
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .pin-lock-inner {
-      width: 100%;
-      max-width: 390px;
-      height: 100%;
-      max-height: 760px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-    }
-
-    .pin-top-bar {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      min-height: 36px;
-    }
-
-    .pin-cancel-change-btn {
-      appearance: none;
-      -webkit-appearance: none;
-      background: var(--bg-card);
-      border: 1px solid var(--border-card);
-      color: var(--text-muted);
-      border-radius: 9999px;
-      padding: 7px 13px;
-      font-size: 12px;
-      font-weight: 700;
-      font-family: inherit;
-      cursor: pointer;
-    }
-
-    .pin-cancel-change-btn:active {
-      opacity: 0.75;
-    }
-
-    .pin-header-block {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 8px;
-    }
-
-    .pin-brand-badge {
-      width: 58px;
-      height: 58px;
-      border-radius: 18px;
-      background: var(--accent-soft);
-      border: 1px solid var(--accent-border);
-      color: var(--accent);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: var(--shadow-card);
-      margin-bottom: 2px;
-    }
-
-    .pin-brand-badge svg {
-      width: 28px;
-      height: 28px;
-      stroke: currentColor;
-      fill: none;
-      stroke-width: 2;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-
-    .pin-app-title {
-      font-family: "Plus Jakarta Sans", "Inter", sans-serif;
-      font-size: clamp(18px, 5vw, 21px);
-      font-weight: 800;
-      color: var(--text-primary);
-      letter-spacing: -0.02em;
-      line-height: 1.2;
-    }
-
-    .pin-status-desc {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-muted);
-      min-height: 20px;
-      line-height: 1.35;
-    }
-
-    .pin-status-desc.is-error {
-      color: #EF4444;
-      font-weight: 700;
-    }
-
-    body.dark-theme .pin-status-desc.is-error,
-    [data-theme="dark"] .pin-status-desc.is-error {
-      color: #FF6B6B;
-    }
-
-    .pin-dots-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 15px;
-      margin: 6px 0 2px;
-    }
-
-    .pin-dot {
-      width: 15px;
-      height: 15px;
-      border-radius: 50%;
-      background: transparent;
-      border: 2px solid var(--border-input);
-      transition: transform 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
-    }
-
-    .pin-dot.is-filled {
-      background: var(--accent);
-      border-color: var(--accent);
-      transform: scale(1.1);
-    }
-
-    .pin-dot.is-error {
-      background: #EF4444;
-      border-color: #EF4444;
-    }
-
-    body.dark-theme .pin-dot.is-error,
-    [data-theme="dark"] .pin-dot.is-error {
-      background: #FF6B6B;
-      border-color: #FF6B6B;
-    }
-
-    @keyframes pinShake {
-      0%, 100% { transform: translateX(0); }
-      18% { transform: translateX(-10px); }
-      36% { transform: translateX(10px); }
-      54% { transform: translateX(-7px); }
-      72% { transform: translateX(7px); }
-      90% { transform: translateX(-3px); }
-    }
-
-    .pin-dots-row.is-shaking {
-      animation: pinShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97);
-    }
-
-    .pin-numpad {
-      width: 100%;
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px 14px;
-      padding-bottom: 6px;
-    }
-
-    .pin-key-btn {
-      appearance: none;
-      -webkit-appearance: none;
-      height: 62px;
-      border-radius: 18px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-card);
-      color: var(--text-primary);
-      font-family: "Plus Jakarta Sans", "Inter", sans-serif;
-      font-size: 24px;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      box-shadow: var(--shadow-card);
-      transition: transform 0.09s ease, background-color 0.14s ease, border-color 0.14s ease;
-    }
-
-    .pin-key-btn:active {
-      transform: scale(0.95);
-      background: var(--accent-soft);
-      border-color: var(--accent-border);
-      color: var(--accent);
-    }
-
-    .pin-key-spacer {
-      height: 62px;
-      pointer-events: none;
-    }
-
-    .pin-key-backspace {
-      font-size: 20px;
-      color: var(--text-muted);
-    }
-
-    .pin-key-backspace svg {
-      width: 24px;
-      height: 24px;
-      stroke: currentColor;
-      fill: none;
-      stroke-width: 2;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-
-    /* Bölüm 2: Uygulama Çıkış Onay Penceresi (#exit-confirm-modal) */
-    .exit-confirm-actions {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      margin-top: 14px;
-    }
-
-    .exit-confirm-actions .btn-secondary,
-    .exit-confirm-actions .btn-danger-outline {
-      margin-top: 0;
-      padding: 13px 12px;
-      font-size: 14px;
-      font-weight: 800;
-    }
-
     @media (max-width: 380px) {
       .hero-card { padding: 14px 12px 13px; }
       .hero-wallet-badge { padding: 0 8px; height: 30px; }
@@ -2604,55 +2367,6 @@
     </div>
     <main id="main-content"></main>
   </div>
-
-  <!-- 6 Haneli PIN Kilit Ekranı (#pin-lock-screen) -->
-  <section id="pin-lock-screen" class="pin-lock-screen hidden" aria-label="6 Haneli PIN Kilit Ekranı">
-    <div class="pin-lock-inner">
-      <div class="pin-top-bar">
-        <button type="button" id="pin-cancel-change-btn" class="pin-cancel-change-btn hidden" data-action="cancel-pin-change">İptal</button>
-      </div>
-
-      <div class="pin-header-block">
-        <span class="pin-brand-badge" aria-hidden="true">
-          <svg viewBox="0 0 24 24">
-            <rect x="3" y="11" width="18" height="11" rx="2.5"/>
-            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-          </svg>
-        </span>
-        <h1 class="pin-app-title">Aile Bütçesi · Mobil Kokpit</h1>
-        <p id="pin-status-desc" class="pin-status-desc">Devam etmek için 6 haneli şifrenizi girin</p>
-
-        <div id="pin-dots-row" class="pin-dots-row" aria-hidden="true">
-          <span class="pin-dot" data-dot-idx="0"></span>
-          <span class="pin-dot" data-dot-idx="1"></span>
-          <span class="pin-dot" data-dot-idx="2"></span>
-          <span class="pin-dot" data-dot-idx="3"></span>
-          <span class="pin-dot" data-dot-idx="4"></span>
-          <span class="pin-dot" data-dot-idx="5"></span>
-        </div>
-      </div>
-
-      <div id="pin-numpad" class="pin-numpad" role="group" aria-label="Rakam Tuş Takımı">
-        <button type="button" class="pin-key-btn" data-action="pin-digit" data-digit="1">1</button>
-        <button type="button" class="pin-key-btn" data-action="pin-digit" data-digit="2">2</button>
-        <button type="button" class="pin-key-btn" data-action="pin-digit" data-digit="3">3</button>
-        <button type="button" class="pin-key-btn" data-action="pin-digit" data-digit="4">4</button>
-        <button type="button" class="pin-key-btn" data-action="pin-digit" data-digit="5">5</button>
-        <button type="button" class="pin-key-btn" data-action="pin-digit" data-digit="6">6</button>
-        <button type="button" class="pin-key-btn" data-action="pin-digit" data-digit="7">7</button>
-        <button type="button" class="pin-key-btn" data-action="pin-digit" data-digit="8">8</button>
-        <button type="button" class="pin-key-btn" data-action="pin-digit" data-digit="9">9</button>
-        <span class="pin-key-spacer" aria-hidden="true"></span>
-        <button type="button" class="pin-key-btn" data-action="pin-digit" data-digit="0">0</button>
-        <button type="button" class="pin-key-btn pin-key-backspace" data-action="pin-backspace" aria-label="Son rakamı sil">
-          <svg viewBox="0 0 24 24">
-            <path d="M21 5H9l-7 7 7 7h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Z"/>
-            <path d="m17 9-6 6M11 9l6 6"/>
-          </svg>
-        </button>
-      </div>
-    </div>
-  </section>
 
   <!-- Alt Navigasyon Çubuğu (4 Eşit Sütunlu Simetrik Garanti BBVA Mobil Barı) -->
   <nav class="bottom-nav">
@@ -2706,7 +2420,6 @@
         <button type="button" data-action="sync-now" class="theme-toggle-btn">↻ Yenile</button>
       </div>
       <div class="sheet-divider"></div>
-      <button type="button" class="btn-secondary" data-action="start-change-pin" style="margin-bottom:8px;">🔐 Giriş Şifresini Değiştir</button>
       <button type="button" class="btn-secondary" data-action="open-connection-settings">⚙️ Google E-Tablo Bağlantı Ayarları</button>
     </div>
   </div>
@@ -2829,21 +2542,6 @@
     </div>
   </div>
 
-  <!-- Uygulamadan Çıkış Onay Penceresi (#exit-confirm-modal) -->
-  <div id="exit-confirm-modal" class="modal-backdrop hidden" data-action="close-modal-backdrop" data-modal="exit-confirm-modal" style="z-index:200;">
-    <div class="modal-sheet">
-      <div class="sheet-handle"></div>
-      <div class="modal-header" style="margin-bottom:8px;">
-        <h3 class="modal-title">Uygulamadan çıkmak istediğinize emin misiniz?</h3>
-      </div>
-      <p class="page-sub" style="line-height:1.45;">Çıkış yaptığınızda bir sonraki açılışta 6 haneli PIN şifreniz istenecektir.</p>
-      <div class="exit-confirm-actions">
-        <button type="button" class="btn-secondary" data-action="cancel-exit-app">Vazgeç</button>
-        <button type="button" class="btn-danger-outline btn-danger-solid" data-action="confirm-exit-app">Çıkış Yap</button>
-      </div>
-    </div>
-  </div>
-
   <div id="toast-box" class="toast-box hidden">
     <span id="toast-text"></span>
     <button type="button" id="toast-undo-btn" class="toast-undo-btn hidden" data-action="undo-last">Geri Al</button>
@@ -2853,8 +2551,6 @@
     (function () {
       'use strict';
 
-      const START_HISTORY_LEN = window.history.length;
-
       const STORAGE_KEYS = {
         URL: 'ab_api_url_v2',
         SECRET: 'ab_api_secret_v2',
@@ -2863,29 +2559,8 @@
         SNAPSHOT_CACHE: 'ab_snapshot_cache_v2',
         PAID_FIXED: 'ab_paid_fixed_items_v1',
         BANK_CASH: 'ab_real_bank_cash_v1',
-        THEME: 'ab_color_theme_v1',
-        PIN_HASH: 'ab_pin_code_hash_v1'
+        THEME: 'ab_color_theme_v1'
       };
-
-      const SESSION_UNLOCK_KEY = 'app_unlocked';
-
-      function isSessionUnlocked() {
-        try {
-          return sessionStorage.getItem(SESSION_UNLOCK_KEY) === '1';
-        } catch (_) {
-          return false;
-        }
-      }
-
-      function setSessionUnlocked(unlocked) {
-        try {
-          if (unlocked) {
-            sessionStorage.setItem(SESSION_UNLOCK_KEY, '1');
-          } else {
-            sessionStorage.removeItem(SESSION_UNLOCK_KEY);
-          }
-        } catch (_) {}
-      }
 
       const PERIOD_FIXED_ITEMS = {
         'Kas 2026': [
@@ -3102,8 +2777,6 @@
         initialPaidFixed = JSON.parse(localStorage.getItem(STORAGE_KEYS.PAID_FIXED) || '{}') || {};
       } catch (_) {}
 
-      const initialSessionUnlocked = isSessionUnlocked();
-
       const state = {
         apiUrl: localStorage.getItem(STORAGE_KEYS.URL) || '',
         apiSecret: localStorage.getItem(STORAGE_KEYS.SECRET) || '',
@@ -3131,12 +2804,6 @@
         isLive: false,
         lastSyncedAt: 'Örnek Mod',
         liveFixedPayments: null,
-        pinUnlocked: initialSessionUnlocked,
-        pinMode: 'unlock',
-        pinBuffer: '',
-        pinDraft: '',
-        pinErrorMsg: '',
-        pinShaking: false,
         animateGauges: true,
         categories: DEFAULT_CATEGORIES.slice(),
         transactions: [
@@ -3162,200 +2829,6 @@
             el.scrollTop = 0;
           });
         } catch (_) {}
-      }
-
-      function computePinHash(pinStr) {
-        let h1 = 0x811c9dc5;
-        let h2 = 0x01000193;
-        const salted = 'aile_butcesi_pin_v1::' + String(pinStr || '');
-        for (let i = 0; i < salted.length; i++) {
-          const code = salted.charCodeAt(i);
-          h1 ^= code;
-          h1 = Math.imul(h1, 0x01000193);
-          h2 ^= (code + i);
-          h2 = Math.imul(h2, 0x85ebca6b);
-        }
-        return (h1 >>> 0).toString(16).padStart(8, '0') + '-' + (h2 >>> 0).toString(16).padStart(8, '0');
-      }
-
-      function hasSavedPin() {
-        try {
-          const saved = localStorage.getItem(STORAGE_KEYS.PIN_HASH);
-          return typeof saved === 'string' && saved.trim().length > 0;
-        } catch (_) {
-          return false;
-        }
-      }
-
-      function getDefaultPinPromptText() {
-        if (state.pinErrorMsg) return state.pinErrorMsg;
-        if (state.pinMode === 'setup_first') return '6 haneli yeni bir şifre belirleyin';
-        if (state.pinMode === 'setup_confirm') return 'Yeni şifrenizi tekrar girin';
-        if (state.pinMode === 'change_first') return 'Yeni 6 haneli şifrenizi belirleyin';
-        if (state.pinMode === 'change_confirm') return 'Yeni şifrenizi tekrar doğrulayın';
-        return 'Devam etmek için 6 haneli şifrenizi girin';
-      }
-
-      function renderPinLockScreen() {
-        const screenEl = document.getElementById('pin-lock-screen');
-        const descEl = document.getElementById('pin-status-desc');
-        const dotsRowEl = document.getElementById('pin-dots-row');
-        const cancelBtn = document.getElementById('pin-cancel-change-btn');
-        if (!screenEl || !descEl || !dotsRowEl) return;
-
-        if (state.pinUnlocked) {
-          screenEl.classList.add('hidden');
-          screenEl.classList.remove('is-hiding');
-          return;
-        }
-
-        screenEl.classList.remove('hidden', 'is-hiding');
-
-        if (cancelBtn) {
-          const allowCancel = state.pinMode === 'change_first' || state.pinMode === 'change_confirm';
-          cancelBtn.classList.toggle('hidden', !allowCancel);
-        }
-
-        descEl.textContent = getDefaultPinPromptText();
-        descEl.classList.toggle('is-error', Boolean(state.pinErrorMsg));
-
-        const len = state.pinBuffer.length;
-        const dots = dotsRowEl.querySelectorAll('.pin-dot');
-        dots.forEach((dot, idx) => {
-          dot.classList.toggle('is-filled', !state.pinErrorMsg && idx < len);
-          dot.classList.toggle('is-error', Boolean(state.pinErrorMsg));
-        });
-
-        dotsRowEl.classList.toggle('is-shaking', Boolean(state.pinShaking));
-      }
-
-      function triggerPinError(message) {
-        state.pinErrorMsg = message;
-        state.pinShaking = true;
-        renderPinLockScreen();
-
-        clearTimeout(window.__pinShakeTimer);
-        window.__pinShakeTimer = setTimeout(() => {
-          state.pinShaking = false;
-          state.pinBuffer = '';
-          renderPinLockScreen();
-          clearTimeout(window.__pinErrClearTimer);
-          window.__pinErrClearTimer = setTimeout(() => {
-            state.pinErrorMsg = '';
-            renderPinLockScreen();
-          }, 1400);
-        }, 430);
-      }
-
-      function ensureAppRootHistoryGuard() {
-        try {
-          if (history.state && history.state.appGuard) {
-            history.replaceState({ appGuard: true, tab: state.tab }, '');
-          } else {
-            history.pushState({ appGuard: true, tab: state.tab }, '');
-          }
-        } catch (_) {}
-      }
-
-      function completePinUnlock(toastMsg) {
-        setSessionUnlocked(true);
-        state.pinUnlocked = true;
-        state.pinBuffer = '';
-        state.pinDraft = '';
-        state.pinErrorMsg = '';
-        state.pinShaking = false;
-        state.pinMode = 'unlock';
-        renderPinLockScreen();
-        enforceDefaultCuzdanOnLaunch();
-        ensureAppRootHistoryGuard();
-        if (toastMsg) {
-          showToast(toastMsg);
-        }
-      }
-
-      function processCompleteSixDigitPin(pinValue) {
-        if (state.pinMode === 'unlock') {
-          const expectedHash = localStorage.getItem(STORAGE_KEYS.PIN_HASH) || '';
-          if (computePinHash(pinValue) === expectedHash) {
-            completePinUnlock('');
-          } else {
-            triggerPinError('Hatalı şifre, tekrar deneyin');
-          }
-          return;
-        }
-
-        if (state.pinMode === 'setup_first' || state.pinMode === 'change_first') {
-          state.pinDraft = pinValue;
-          state.pinBuffer = '';
-          state.pinErrorMsg = '';
-          state.pinMode = state.pinMode === 'setup_first' ? 'setup_confirm' : 'change_confirm';
-          renderPinLockScreen();
-          return;
-        }
-
-        if (state.pinMode === 'setup_confirm' || state.pinMode === 'change_confirm') {
-          if (pinValue === state.pinDraft) {
-            try {
-              localStorage.setItem(STORAGE_KEYS.PIN_HASH, computePinHash(pinValue));
-            } catch (_) {}
-            const isChange = state.pinMode === 'change_confirm';
-            completePinUnlock(isChange ? '✓ Giriş şifreniz güncellendi' : '✓ 6 haneli şifreniz kaydedildi');
-          } else {
-            state.pinDraft = '';
-            state.pinMode = state.pinMode === 'setup_confirm' ? 'setup_first' : 'change_first';
-            triggerPinError('Şifreler uyuşmadı, baştan deneyin');
-          }
-        }
-      }
-
-      function handlePinDigitInput(digit) {
-        if (state.pinUnlocked || state.pinShaking) return;
-        const cleanDigit = String(digit || '').replace(/\D/g, '').slice(0, 1);
-        if (!cleanDigit) return;
-        if (state.pinBuffer.length >= 6) return;
-
-        state.pinErrorMsg = '';
-        state.pinBuffer += cleanDigit;
-        renderPinLockScreen();
-
-        if (state.pinBuffer.length === 6) {
-          const submitted = state.pinBuffer;
-          setTimeout(() => {
-            if (!state.pinUnlocked && state.pinBuffer === submitted && submitted.length === 6) {
-              processCompleteSixDigitPin(submitted);
-            }
-          }, 110);
-        }
-      }
-
-      function handlePinBackspaceInput() {
-        if (state.pinUnlocked || state.pinShaking) return;
-        if (state.pinBuffer.length === 0) return;
-        state.pinErrorMsg = '';
-        state.pinBuffer = state.pinBuffer.slice(0, -1);
-        renderPinLockScreen();
-      }
-
-      function openPinLockForChange() {
-        closeModalById('menu-modal', true);
-        state.pinUnlocked = false;
-        state.pinMode = 'change_first';
-        state.pinBuffer = '';
-        state.pinDraft = '';
-        state.pinErrorMsg = '';
-        state.pinShaking = false;
-        renderPinLockScreen();
-      }
-
-      function cancelPinChange() {
-        state.pinBuffer = '';
-        state.pinDraft = '';
-        state.pinErrorMsg = '';
-        state.pinShaking = false;
-        state.pinMode = 'unlock';
-        state.pinUnlocked = true;
-        renderPinLockScreen();
-        ensureAppRootHistoryGuard();
       }
 
       function enforceDefaultCuzdanOnLaunch() {
@@ -4476,10 +3949,8 @@
         if (!modal.classList.contains('hidden')) return;
         modal.classList.remove('hidden');
         try {
-          if (history.state && history.state.appGuard) {
-            history.replaceState({ appGuard: true, tab: state.tab, activeModal: modalId }, '');
-          } else {
-            history.pushState({ appGuard: true, tab: state.tab, activeModal: modalId }, '');
+          if (!history.state || history.state.activeModal !== modalId) {
+            history.pushState({ activeModal: modalId }, '');
           }
         } catch (_) {}
       }
@@ -4496,7 +3967,7 @@
         if (!fromPopState) {
           try {
             if (history.state && history.state.activeModal === modalId) {
-              history.replaceState({ appGuard: true, tab: state.tab }, '');
+              history.back();
             }
           } catch (_) {}
         }
@@ -4546,88 +4017,20 @@
         closeModalById('add-modal', fromPopState);
       }
 
-      function performRealAppExit() {
-        closeModalById('exit-confirm-modal', true, true);
-        sessionStorage.removeItem('app_unlocked');
-        state.pinUnlocked = false;
-
-        const stepsBack = window.history.length - START_HISTORY_LEN + 1;
-        window.history.go(-stepsBack);
-        window.close();
-      }
-
       window.addEventListener('popstate', () => {
-        if (!state.pinUnlocked) {
-          ensureAppRootHistoryGuard();
-          return;
-        }
-
-        const exitModal = document.getElementById('exit-confirm-modal');
-        if (exitModal && !exitModal.classList.contains('hidden')) {
-          closeModalById('exit-confirm-modal', true);
-          ensureAppRootHistoryGuard();
-          return;
-        }
-
-        const otherModals = ['menu-modal', 'add-modal', 'debt-pay-modal', 'edit-fixed-modal', 'edit-modal', 'settings-modal'];
-        let closedAnyModal = false;
-        otherModals.forEach((id) => {
+        const allModals = ['menu-modal', 'add-modal', 'debt-pay-modal', 'edit-fixed-modal', 'edit-modal', 'settings-modal'];
+        allModals.forEach((id) => {
           const el = document.getElementById(id);
           if (el && !el.classList.contains('hidden')) {
             closeModalById(id, true);
-            closedAnyModal = true;
           }
         });
-
-        if (closedAnyModal) {
-          ensureAppRootHistoryGuard();
-          return;
-        }
-
-        if (state.tab !== 'cuzdan') {
-          resetAllScrollPositions();
-          state.tab = 'cuzdan';
-          localStorage.setItem(STORAGE_KEYS.TAB, 'cuzdan');
-          render({ animateTab: true, animateGauges: true });
-          resetAllScrollPositions();
-          requestAnimationFrame(resetAllScrollPositions);
-          ensureAppRootHistoryGuard();
-          return;
-        }
-
-        openModalById('exit-confirm-modal');
       });
 
       document.addEventListener('click', async (e) => {
         const btn = e.target.closest('[data-action]');
         if (!btn) return;
         const act = btn.dataset.action;
-
-        if (act === 'pin-digit') {
-          handlePinDigitInput(btn.dataset.digit);
-          return;
-        }
-        if (act === 'pin-backspace') {
-          handlePinBackspaceInput();
-          return;
-        }
-        if (act === 'cancel-pin-change') {
-          cancelPinChange();
-          return;
-        }
-        if (act === 'start-change-pin') {
-          openPinLockForChange();
-          return;
-        }
-        if (act === 'cancel-exit-app') {
-          closeModalById('exit-confirm-modal', true);
-          ensureAppRootHistoryGuard();
-          return;
-        }
-        if (act === 'confirm-exit-app') {
-          performRealAppExit();
-          return;
-        }
 
         if (act === 'switch-tab') {
           const nextTab = btn.dataset.tab || 'cuzdan';
@@ -4637,7 +4040,6 @@
           state.tab = nextTab;
           localStorage.setItem(STORAGE_KEYS.TAB, state.tab);
           if (state.tab === 'defter') state.defterFilter = currentWeekCode;
-          ensureAppRootHistoryGuard();
           render({ animateTab: tabChanged, animateGauges: tabChanged });
           resetAllScrollPositions();
           requestAnimationFrame(resetAllScrollPositions);
@@ -5090,40 +4492,12 @@
         }
       } catch (_) {}
 
-      function initializeSessionPinGate() {
-        if (isSessionUnlocked()) {
-          state.pinUnlocked = true;
-          state.pinMode = 'unlock';
-          state.pinBuffer = '';
-          state.pinDraft = '';
-          state.pinErrorMsg = '';
-          state.pinShaking = false;
-          renderPinLockScreen();
-          ensureAppRootHistoryGuard();
-        } else {
-          state.pinUnlocked = false;
-          state.pinMode = hasSavedPin() ? 'unlock' : 'setup_first';
-          state.pinBuffer = '';
-          state.pinDraft = '';
-          state.pinErrorMsg = '';
-          state.pinShaking = false;
-          renderPinLockScreen();
-        }
-      }
-
       applyTheme();
       setupPullToRefresh();
       enforceDefaultCuzdanOnLaunch();
-      initializeSessionPinGate();
 
-      document.addEventListener('DOMContentLoaded', () => {
-        enforceDefaultCuzdanOnLaunch();
-        initializeSessionPinGate();
-      });
-      window.addEventListener('load', () => {
-        enforceDefaultCuzdanOnLaunch();
-        initializeSessionPinGate();
-      });
+      document.addEventListener('DOMContentLoaded', enforceDefaultCuzdanOnLaunch);
+      window.addEventListener('load', enforceDefaultCuzdanOnLaunch);
 
       if (state.apiUrl && state.apiSecret) {
         syncLiveData(true);
