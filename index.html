@@ -1543,9 +1543,32 @@
       background: var(--bg-card);
       border: 1px solid var(--border-card);
       border-radius: 16px;
-      padding: 14px;
+      padding: 15px 14px;
       margin-bottom: 11px;
       box-shadow: var(--shadow-card);
+    }
+
+    .goal-kicker-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--hero-subtext);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .goal-main-title {
+      font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+      font-size: clamp(19px, 5.4vw, 23px);
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.025em;
+      line-height: 1.18;
+      margin-bottom: 10px;
     }
 
     .goal-banner-top,
@@ -1562,21 +1585,23 @@
     .goal-banner-top {
       margin-bottom: 8px;
       flex-wrap: nowrap;
-      gap: 6px;
+      gap: 8px;
     }
     .goal-banner-foot { margin-top: 8px; margin-bottom: 12px; }
 
     .goal-pct-badge {
       display: inline-flex;
       align-items: center;
-      font-size: 11px;
+      height: 34px;
+      font-size: 12px;
       font-weight: 800;
       background: var(--hero-wallet-bg);
       border: 1px solid var(--hero-wallet-border);
       color: var(--hero-wallet-fg);
-      padding: 3px 8px;
+      padding: 0 11px;
       border-radius: 9999px;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     /* Garanti BBVA Mobil "Durumum" Çift Halka Grafik (Donut Chart) Modülü */
@@ -3135,10 +3160,6 @@
         return `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`;
       }
 
-      function targetOutlineSvg() {
-        return `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>`;
-      }
-
       function bankBuildingOutlineSvg() {
         return `<svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M10 10v8M14 10v8M19 10v8"/><path d="M3 18h18"/></svg>`;
       }
@@ -3598,17 +3619,17 @@
           <div class="plan-view-wrap">
             <div class="goal-banner">
               <div class="goal-banner-top">
-                <div style="display:flex;align-items:center;gap:6px;min-width:0;flex:1;">
-                  <span class="section-title-icon">${targetOutlineSvg()}</span>
-                  <span style="font-size:clamp(12.5px, 3.5vw, 14.5px);font-weight:700;color:var(--text-primary);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Mayıs 2027 Borçsuz Hedefi</span>
+                <div class="hero-title-stack">
+                  <span class="goal-kicker-label">HEDEF KAĞIDI · MAYIS 2027</span>
                 </div>
-                <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                <div class="hero-top-actions">
                   <span class="goal-pct-badge">%${debtFreePct} Tamamlandı</span>
-                  <button type="button" class="more-btn-light" style="width:30px;height:30px;" data-action="open-menu" aria-label="Dönem ve Sistem Menüsü">
+                  <button type="button" class="hero-more-btn" data-action="open-menu" aria-label="Dönem ve Sistem Menüsü">
                     ${moreSvg()}
                   </button>
                 </div>
               </div>
+              <h1 class="goal-main-title">Mayıs 2027 Borçsuz Hedefi</h1>
               <div class="progress-track">
                 <div class="progress-fill" data-target-width="${debtFreePct}%" style="width:${deferGauges ? 0 : debtFreePct}%;background:var(--brand-blue)"></div>
               </div>
