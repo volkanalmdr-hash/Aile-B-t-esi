@@ -28,7 +28,7 @@
       height: 0;
     }
 
-    /* 1. Aydınlık Mod — Gerçek Garanti BBVA Mobil Açık Tuval Token'ları */
+    /* 1. Aydınlık Mod — Gerçek Garanti BBVA Mobil Kurumsal Açık Tuval Token'ları */
     :root,
     [data-theme="light"] {
       --bg-app: #F2F4F7;
@@ -39,23 +39,23 @@
       --bg-subtle: #F5F7FA;
       --bg-track: #E6EBF1;
       --bg-input: #F8FAFC;
-      --bg-close: #ECEFF4;
+      --bg-close: #E6EBF1;
       --border-card: #E2E8F0;
       --border-input: #CBD5E1;
       --text-primary: #072146;
       --text-secondary: #1E3A5F;
       --text-muted: #5A6877;
       --text-subtle: #64748B;
-      --brand-navy: #0066B3;
+      --brand-navy: #072146;
       --brand-blue: #0066B3;
-      --brand-blue-soft: #E6F2FA;
-      --brand-blue-border: #BAE0F7;
+      --brand-blue-soft: #EBF5FF;
+      --brand-blue-border: #BFDBFE;
       --brand-blue-text: #0066B3;
       --accent: #008744;
       --accent-hover: #006E37;
       --accent-soft: #E6F6EE;
       --accent-border: #B7E4CC;
-      --nav-bg: rgba(255, 255, 255, 0.97);
+      --nav-bg: rgba(255, 255, 255, 0.98);
       --nav-active-color: #008744;
       --nav-inactive-color: #64748B;
       --shadow-card: 0 2px 10px rgba(7, 33, 70, 0.045);
@@ -65,13 +65,13 @@
       --hero-text: #072146;
       --hero-subtext: #5A6877;
       --hero-label-blue: #0066B3;
-      --hero-chevron-bg: #E6F2FA;
+      --hero-chevron-bg: #EBF5FF;
       --hero-chevron-fg: #0066B3;
       --hero-pill-bg: #F5F7FA;
       --hero-pill-border: #E6EBF1;
       --hero-val-pos: #072146;
       --hero-val-zero: #64748B;
-      --hero-val-neg: #E11D48;
+      --hero-val-neg: #DC2626;
       --hero-wallet-bg: #E6F6EE;
       --hero-wallet-border: #B7E4CC;
       --hero-wallet-fg: #008744;
@@ -82,10 +82,11 @@
       --week-pill-fg: #1E3A5F;
       --week-pill-active-bg: #008744;
       --week-pill-active-fg: #FFFFFF;
-      --cat-icon-bg: #E6F2FA;
+      --cat-icon-bg: #EBF5FF;
       --cat-icon-fg: #0066B3;
       --cat-pos-val: #072146;
       --progress-blue: #0066B3;
+      --donut-expense-color: #EA580C;
       --nav-plus-bg: #008744;
       --nav-plus-fg: #FFFFFF;
     }
@@ -148,6 +149,7 @@
       --cat-icon-fg: #38BDF8;
       --cat-pos-val: #F5F7FA;
       --progress-blue: #38BDF8;
+      --donut-expense-color: #FB7185;
       --nav-plus-bg: #FFFFFF;
       --nav-plus-fg: #0B0D10;
     }
@@ -226,10 +228,10 @@
       letter-spacing: 0;
     }
 
-    .text-rose { color: #FF5A5F !important; }
+    .text-rose { color: #DC2626 !important; }
     .text-rose-light { color: #FF6B6B !important; }
     .text-emerald { color: var(--accent) !important; }
-    .text-brand { color: var(--brand-navy) !important; }
+    .text-brand { color: var(--brand-blue) !important; }
 
     body.dark-theme .text-rose,
     [data-theme="dark"] .text-rose { color: #FF6B6B !important; }
@@ -375,6 +377,8 @@
 
     /* Garanti BBVA Mobil — Hero Varlık & Esnek Bütçe Kartı */
     .hero-card {
+      position: relative;
+      overflow: hidden;
       background: var(--hero-bg);
       color: var(--hero-text);
       border: 1px solid var(--hero-border);
@@ -382,6 +386,40 @@
       padding: 15px 14px;
       box-shadow: var(--hero-shadow);
       margin-bottom: 11px;
+    }
+
+    /* Arka Plan Sessiz Senkronizasyon (SWR) Sarsıntısız 2px Üst Çizgi */
+    @keyframes heroSyncSweep {
+      0% { transform: translateX(-100%); }
+      50% { transform: translateX(65%); }
+      100% { transform: translateX(220%); }
+    }
+
+    .hero-sync-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      overflow: hidden;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.18s ease;
+      z-index: 4;
+    }
+
+    .hero-sync-bar.is-syncing {
+      opacity: 1;
+    }
+
+    .hero-sync-bar::after {
+      content: "";
+      display: block;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, #00A859, #34D399, transparent);
+      border-radius: 999px;
+      animation: heroSyncSweep 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
     }
 
     /* 3 Sekme (Cüzdan, Defter, Hedef Kağıdı) İçin Ortak Üst Başlık Satırı Standardı */
@@ -447,7 +485,7 @@
       height: 32px;
       border-radius: 9999px;
       background: var(--hero-pill-bg);
-      border: 1px solid var(--hero-border);
+      border: 1px solid var(--hero-pill-border);
       color: var(--hero-text);
       display: inline-flex;
       align-items: center;
@@ -585,7 +623,12 @@
 
     .dual-pill-val.is-zero { color: var(--hero-val-zero); }
     .dual-pill-val.is-spent { color: var(--hero-val-neg); }
-    .dual-pill-val.is-warn { color: #FBBF24; }
+    .dual-pill-val.is-warn { color: #D97706; }
+
+    body.dark-theme .dual-pill-val.is-warn,
+    [data-theme="dark"] .dual-pill-val.is-warn {
+      color: #FBBF24;
+    }
 
     .dual-pill-sub {
       display: block;
@@ -620,7 +663,12 @@
     }
 
     .pace-strip-tag { color: var(--accent); font-weight: 700; white-space: nowrap; flex-shrink: 0; }
-    .pace-strip-tag.over { color: #FBBF24; }
+    .pace-strip-tag.over { color: #D97706; }
+
+    body.dark-theme .pace-strip-tag.over,
+    [data-theme="dark"] .pace-strip-tag.over {
+      color: #FBBF24;
+    }
 
     .pace-track {
       position: relative;
@@ -638,7 +686,12 @@
     }
 
     .pace-fill.warn { background: #F59E0B; }
-    .pace-fill.over { background: #FF5A5F; }
+    .pace-fill.over { background: #DC2626; }
+
+    body.dark-theme .pace-fill.over,
+    [data-theme="dark"] .pace-fill.over {
+      background: #FF5A5F;
+    }
 
     .pace-marker {
       position: absolute;
@@ -726,11 +779,11 @@
       background: var(--week-pill-active-bg);
       color: var(--week-pill-active-fg);
       border-color: var(--week-pill-active-bg);
-      box-shadow: 0 3px 10px rgba(0, 168, 89, 0.25);
+      box-shadow: 0 3px 10px rgba(0, 135, 68, 0.22);
     }
 
     .week-pill.active .wp-dates {
-      opacity: 0.92;
+      opacity: 0.94;
       color: var(--week-pill-active-fg);
     }
 
@@ -744,7 +797,7 @@
       border-radius: 12px;
       font-size: 12px;
       line-height: 1.38;
-      font-weight: 500;
+      font-weight: 600;
       margin: 10px 0;
       background: var(--bg-card);
       border: 1px solid var(--border-card);
@@ -770,8 +823,8 @@
 
     .smart-status-strip.tone-danger,
     .smart-status-strip.tone-cat-over {
-      background: rgba(239, 68, 68, 0.08);
-      border: 1px solid rgba(239, 68, 68, 0.25);
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
       color: #B91C1C;
       box-shadow: none;
     }
@@ -895,7 +948,7 @@
     }
 
     .cat-mono-badge.is-over {
-      background: rgba(239, 68, 68, 0.1);
+      background: #FEF2F2;
       color: #DC2626;
     }
 
@@ -916,7 +969,7 @@
 
     .cat-name {
       font-size: 13.5px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--text-primary);
       line-height: 1.25;
       letter-spacing: -0.015em;
@@ -971,7 +1024,7 @@
       will-change: width;
     }
 
-    /* Cüzdan Kategori Açılır Çekmecesi — 0.16s Seri Açılma/Kapanma & Defter Standardı Satırlar */
+    /* Kategori Açılır Liste Çekmecesi — 0.16s Seri Geçiş */
     .cat-drawer-wrap {
       max-height: 0;
       opacity: 0;
@@ -993,6 +1046,7 @@
       border-bottom-left-radius: 14px;
       border-bottom-right-radius: 14px;
       padding: 0 0 10px;
+      box-shadow: var(--shadow-card);
     }
 
     .cat-drawer-list {
@@ -1000,45 +1054,28 @@
       flex-direction: column;
     }
 
-    .cat-drawer-row {
-      width: 100%;
-      background: transparent;
-      border: none;
-      border-bottom: 1px solid var(--border-card);
+    .cat-drawer .tx-row {
       padding: 10px 14px;
-      min-height: 48px;
-      display: flex;
-      align-items: center;
+      min-height: 50px;
+      border-bottom: 1px solid var(--border-card);
       justify-content: space-between;
-      gap: 10px;
-      text-align: left;
-      cursor: pointer;
-      font-family: inherit;
-      transition: transform 0.1s ease, background-color 0.15s ease;
-    }
-
-    .cat-drawer-row:active {
-      transform: scale(0.985);
-      background: var(--bg-card);
-    }
-
-    .cat-drawer-row-left {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .cat-drawer-row-right {
-      display: flex;
       align-items: center;
-      justify-content: flex-end;
-      gap: 6px;
-      text-align: right;
-      flex-shrink: 0;
+      gap: 10px;
+    }
+
+    .cat-drawer .tx-row:last-child {
+      border-bottom: 1px solid var(--border-card);
+    }
+
+    .cat-drawer .tx-right {
       margin-left: auto;
+      justify-content: flex-end;
+      text-align: right;
     }
 
     .cat-drawer-empty {
       font-size: 12px;
+      font-weight: 500;
       color: var(--text-subtle);
       padding: 12px 14px;
       border-bottom: 1px solid var(--border-card);
@@ -1052,25 +1089,20 @@
       width: 100%;
       height: 38px;
       min-height: 38px;
-      max-height: 38px;
-      background: var(--accent-soft);
-      border: 1px dashed var(--accent-border);
-      color: var(--accent);
-      border-radius: 10px;
-      padding: 0 12px;
-      font-size: 12px;
-      font-weight: 700;
-      line-height: 1;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      border-radius: 11px;
+      padding: 0 12px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
       cursor: pointer;
       font-family: inherit;
-    }
-
-    .cat-quick-add-btn:hover {
-      border-color: var(--accent);
     }
 
     .summary-box {
@@ -1149,6 +1181,8 @@
 
     /* Defter Sekmesi Üst Hero Kartı (.defter-hero-card) & Entegre Arama + 5'li Hafta Seçici */
     .defter-hero-card {
+      position: relative;
+      overflow: hidden;
       background: var(--hero-bg);
       color: var(--hero-text);
       border: 1px solid var(--hero-border);
@@ -1230,12 +1264,7 @@
 
     .defter-search-box:focus-within {
       border-color: var(--brand-blue);
-      box-shadow: 0 0 0 3px rgba(0, 102, 179, 0.14);
-    }
-
-    .defter-search-box:focus-within {
-      border-color: var(--brand-blue);
-      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+      box-shadow: 0 0 0 3px var(--brand-blue-soft);
     }
 
     .defter-search-icon {
@@ -1333,7 +1362,7 @@
       background: var(--week-pill-active-bg);
       color: var(--week-pill-active-fg);
       border-color: var(--week-pill-active-bg);
-      box-shadow: 0 3px 10px rgba(0, 168, 89, 0.25);
+      box-shadow: 0 3px 10px rgba(0, 135, 68, 0.22);
     }
 
     .wf-title {
@@ -1352,7 +1381,7 @@
     }
 
     .week-filter-chip.is-active .wf-sub {
-      opacity: 0.92;
+      opacity: 0.94;
       color: var(--week-pill-active-fg);
     }
 
@@ -1531,13 +1560,11 @@
     .tx-amount {
       font-size: clamp(14px, 3.9vw, 15.5px);
       font-weight: 800;
-      color: #FF5A5F;
+      color: var(--hero-val-neg);
       letter-spacing: -0.015em;
       white-space: nowrap;
       flex-shrink: 0;
     }
-
-    body.dark-theme .tx-amount { color: #FF6B6B; }
 
     .tx-chevron {
       font-size: 16px;
@@ -1603,6 +1630,8 @@
     }
 
     .goal-banner {
+      position: relative;
+      overflow: hidden;
       background: var(--bg-card);
       border: 1px solid var(--border-card);
       border-radius: 16px;
@@ -1860,10 +1889,10 @@
     }
 
     .milestone-item.is-next .milestone-dot {
-      background: #004481;
-      border-color: #1464A5;
+      background: var(--brand-navy);
+      border-color: var(--brand-blue);
       color: #FFFFFF;
-      box-shadow: 0 0 0 4px rgba(20, 100, 165, 0.18);
+      box-shadow: 0 0 0 4px var(--brand-blue-soft);
     }
 
     .milestone-item.is-done { opacity: 0.62; }
@@ -1878,7 +1907,7 @@
     .milestone-date {
       font-size: 12px;
       font-weight: 800;
-      color: var(--brand-navy);
+      color: var(--brand-blue);
     }
 
     .milestone-gain {
@@ -1959,11 +1988,12 @@
     }
 
     .ft-pill.pending {
-      background: #FFF1F2;
-      color: #E11D48;
+      background: #FEF2F2;
+      color: #DC2626;
     }
 
-    body.dark-theme .ft-pill.pending {
+    body.dark-theme .ft-pill.pending,
+    [data-theme="dark"] .ft-pill.pending {
       background: rgba(244, 63, 94, 0.16);
       color: #FDA4AF;
     }
@@ -2029,7 +2059,7 @@
       border-radius: 9999px;
       margin-left: 6px;
       background: var(--brand-blue-soft);
-      color: var(--brand-navy);
+      color: var(--brand-blue);
     }
 
     .fixed-history-box {
@@ -2072,7 +2102,7 @@
       width: 100%;
       margin-top: 6px;
       background: var(--hero-pill-bg);
-      border: 1px solid var(--hero-pill-border);
+      border: 1px solid var(--border-card);
       border-radius: 12px;
       padding: 12px 14px;
       display: flex;
@@ -2207,7 +2237,7 @@
       flex-shrink: 0;
     }
 
-    /* Alt Navigasyon Çubuğu — 4 Eşit Sütunlu Simetrik Bar + Tam Beyaz Yuvarlak (+) İşlemler Sekmesi */
+    /* Alt Navigasyon Çubuğu — 4 Eşit Sütunlu Simetrik Bar + Yuvarlak (+) İşlemler Sekmesi */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -2276,8 +2306,13 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 2px 8px rgba(0, 135, 68, 0.28);
       transition: transform 0.14s ease;
+    }
+
+    body.dark-theme .nav-plus-circle,
+    [data-theme="dark"] .nav-plus-circle {
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
     }
 
     .nav-btn:active .nav-plus-circle {
@@ -2329,7 +2364,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.72);
+      background: rgba(7, 33, 70, 0.52);
       backdrop-filter: blur(4px);
       display: flex;
       align-items: flex-end;
@@ -2353,7 +2388,7 @@
       padding: 20px 16px calc(24px + env(safe-area-inset-bottom));
       max-height: 92dvh;
       overflow-y: auto;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 18px 40px rgba(7, 33, 70, 0.22);
       animation: sheetSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
       will-change: transform;
     }
@@ -2760,7 +2795,7 @@
       background: var(--accent-soft);
       border-color: var(--accent);
       color: var(--accent);
-      box-shadow: 0 2px 8px rgba(0, 168, 89, 0.16);
+      box-shadow: 0 2px 8px rgba(0, 135, 68, 0.16);
     }
 
     .receipt-learn-row {
@@ -2812,8 +2847,8 @@
     .btn-receipt-delete {
       width: 100%;
       height: 42px;
-      background: rgba(239, 68, 68, 0.08);
-      color: #EF4444;
+      background: rgba(220, 38, 38, 0.08);
+      color: #DC2626;
       border: none;
       border-radius: 999px;
       font-size: 13.5px;
@@ -2823,12 +2858,18 @@
       transition: transform 0.1s ease, background-color 0.18s ease, color 0.18s ease;
     }
 
+    body.dark-theme .btn-receipt-delete,
+    [data-theme="dark"] .btn-receipt-delete {
+      background: rgba(239, 68, 68, 0.08);
+      color: #EF4444;
+    }
+
     .btn-receipt-delete:active {
       transform: scale(0.975);
     }
 
     .btn-receipt-delete.btn-danger-solid {
-      background: #EF4444 !important;
+      background: #DC2626 !important;
       color: #FFFFFF !important;
     }
 
@@ -2856,13 +2897,13 @@
       font-weight: 800;
       cursor: pointer;
       margin-top: 6px;
-      box-shadow: 0 4px 12px rgba(25, 115, 184, 0.25);
+      box-shadow: 0 4px 12px rgba(0, 102, 179, 0.25);
     }
 
     .btn-danger-outline {
       width: 100%;
       background: transparent;
-      color: #D92D20;
+      color: #DC2626;
       border: 1px solid #FECACA;
       border-radius: 14px;
       padding: 12px;
@@ -2879,9 +2920,9 @@
     }
 
     .btn-danger-solid {
-      background: #D92D20 !important;
+      background: #DC2626 !important;
       color: #FFFFFF !important;
-      border-color: #D92D20 !important;
+      border-color: #DC2626 !important;
     }
 
     .sheet-divider {
@@ -2926,7 +2967,7 @@
 
     .status-dot.live {
       background: var(--accent);
-      box-shadow: 0 0 0 3px rgba(0, 168, 89, 0.22);
+      box-shadow: 0 0 0 3px rgba(0, 135, 68, 0.22);
     }
 
     .toast-box {
@@ -2942,7 +2983,7 @@
       font-size: 12.5px;
       font-weight: 700;
       z-index: 1500;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+      box-shadow: 0 8px 24px rgba(7, 33, 70, 0.34);
       display: flex;
       align-items: center;
       gap: 10px;
@@ -2959,6 +3000,11 @@
       font-weight: 800;
       cursor: pointer;
       font-family: inherit;
+    }
+
+    body.modal-scroll-locked {
+      overflow: hidden !important;
+      overscroll-behavior: none !important;
     }
 
     @media (max-width: 415px) {
@@ -3295,6 +3341,14 @@
         THEME: 'ab_color_theme_v1'
       };
 
+      function getPeriodCacheKey(periodKey) {
+        return `${STORAGE_KEYS.SNAPSHOT_CACHE}_${periodKey || 'default'}`;
+      }
+
+      function roundCents(val) {
+        return Math.round((Number(val) || 0) * 100) / 100;
+      }
+
       const PERIOD_FIXED_ITEMS = {
         'Kas 2026': [
           { id: 'f1', name: 'Kredi & Kart Taksitleri', due: 'Dönem İçi', amount: 27990.00 },
@@ -3322,6 +3376,24 @@
         ]
       };
 
+      const PERIOD_PLANS = {
+        'Kas 2026': { label: 'Kas 2026', title: 'Kasım 2026', range: '5 Kas – 4 Ara', income: 103750, fixedExpenses: 48200.00, flexCeiling: 43000, netDiff: 4871.13, closingDebt: 120952.66, totalExpense: 98378.87 },
+        'Ara 2026': { label: 'Ara 2026', title: 'Aralık 2026', range: '5 Ara – 4 Oca', income: 103750, fixedExpenses: 51446.27, flexCeiling: 43000, netDiff: 9303.73, closingDebt: 111648.93, totalExpense: 94446.27 },
+        'Oca 2027': { label: 'Oca 2027', title: 'Ocak 2027', range: '5 Oca – 4 Şub', income: 103750, fixedExpenses: 40312.00, flexCeiling: 43000, netDiff: 15003.00, closingDebt: 97145.89, totalExpense: 88247.00 },
+        'Şub 2027': { label: 'Şub 2027', title: 'Şubat 2027', range: '5 Şub – 4 Mar', income: 134875, fixedExpenses: 47504.00, flexCeiling: 43000, netDiff: 50071.00, closingDebt: 47074.89, totalExpense: 94504.00 },
+        'Mar 2027': { label: 'Mar 2027', title: 'Mart 2027', range: '5 Mar – 4 Nis', income: 134875, fixedExpenses: 37504.00, flexCeiling: 43000, netDiff: 51721.00, closingDebt: 0.00, totalExpense: 82504.00 },
+        'Nis 2027': { label: 'Nis 2027', title: 'Nisan 2027', range: '5 Nis – 4 May', income: 134875, fixedExpenses: 33104.00, flexCeiling: 43000, netDiff: 58121.00, closingDebt: 0.00, totalExpense: 76104.00 },
+        'May 2027': { label: 'May 2027', title: 'Mayıs 2027', range: '5 May – 4 Haz', income: 134875, fixedExpenses: 28208.56, flexCeiling: 43000, netDiff: 63666.44, closingDebt: 0.00, totalExpense: 71208.56 },
+        'Haz 2027': { label: 'Haz 2027', title: 'Haziran 2027', range: '5 Haz – 4 Tem', income: 134875, fixedExpenses: 28208.56, flexCeiling: 43000, netDiff: 63666.44, closingDebt: 0.00, totalExpense: 71208.56 },
+        'Tem 2027': { label: 'Tem 2027', title: 'Temmuz 2027', range: '5 Tem – 4 Ağu', income: 134875, fixedExpenses: 28208.56, flexCeiling: 43000, netDiff: 63666.44, closingDebt: 0.00, totalExpense: 71208.56 },
+        'Ağu 2027': { label: 'Ağu 2027', title: 'Ağustos 2027', range: '5 Ağu – 4 Eyl', income: 134875, fixedExpenses: 28208.56, flexCeiling: 43000, netDiff: 63666.44, closingDebt: 0.00, totalExpense: 71208.56 },
+        'Eyl 2027': { label: 'Eyl 2027', title: 'Eylül 2027', range: '5 Eyl – 4 Eki', income: 134875, fixedExpenses: 28208.56, flexCeiling: 43000, netDiff: 63666.44, closingDebt: 0.00, totalExpense: 71208.56 },
+        'Eki 2027': { label: 'Eki 2027', title: 'Ekim 2027', range: '5 Eki – 4 Kas', income: 134875, fixedExpenses: 28208.56, flexCeiling: 43000, netDiff: 63666.44, closingDebt: 0.00, totalExpense: 71208.56 },
+        'Kas 2027': { label: 'Kas 2027', title: 'Kasım 2027', range: '5 Kas – 4 Ara', income: 134875, fixedExpenses: 28208.56, flexCeiling: 43000, netDiff: 81165.00, closingDebt: 0.00, totalExpense: 53710.00 },
+        'Ara 2027': { label: 'Ara 2027', title: 'Aralık 2027', range: '5 Ara – 4 Oca', income: 134875, fixedExpenses: 28208.56, flexCeiling: 43000, netDiff: 81165.00, closingDebt: 0.00, totalExpense: 53710.00 },
+        'Oca 2028': { label: 'Oca 2028', title: 'Ocak 2028', range: '5 Oca – 4 Şub', income: 134875, fixedExpenses: 28208.56, flexCeiling: 43000, netDiff: 81165.00, closingDebt: 0.00, totalExpense: 53710.00 }
+      };
+
       function getFixedChecklistForPeriod(periodKey) {
         if (PERIOD_FIXED_ITEMS[periodKey]) return PERIOD_FIXED_ITEMS[periodKey];
         const pObj = PERIOD_PLANS[periodKey] || PERIOD_PLANS['Ara 2026'];
@@ -3345,30 +3417,12 @@
           ];
         }
         return [
-          { id: 'f1', name: 'ING Kredi Taksiti', due: 'Taksit', amount: 17498.56 },
+          { id: 'f1', name: 'ING Kredi Taksiti', due: 'Sabit', amount: 17498.56 },
           { id: 'f2', name: 'Site Aidatı', due: 'Sabit', amount: 5210.00 },
           { id: 'f3', name: 'Faturalar (Ev & İletişim)', due: 'Sabit', amount: 5000.00 },
           { id: 'f4', name: 'Düzenli Aylık Bağış', due: 'Sabit', amount: 500.00 }
         ];
       }
-
-      const PERIOD_PLANS = {
-        'Kas 2026': { label: 'Kas 2026', title: 'Kasım 2026', range: '5 Kas – 4 Ara', income: 103750, fixedExpenses: 48200.00, flexCeiling: 43000, netDiff: 4871.13, closingDebt: 120952.66, totalExpense: 98378.87 },
-        'Ara 2026': { label: 'Ara 2026', title: 'Aralık 2026', range: '5 Ara – 4 Oca', income: 103750, fixedExpenses: 51446.27, flexCeiling: 43000, netDiff: 9303.73, closingDebt: 111648.93, totalExpense: 94446.27 },
-        'Oca 2027': { label: 'Oca 2027', title: 'Ocak 2027', range: '5 Oca – 4 Şub', income: 103750, fixedExpenses: 40312.00, flexCeiling: 43000, netDiff: 15003.00, closingDebt: 97145.89, totalExpense: 88247.00 },
-        'Şub 2027': { label: 'Şub 2027', title: 'Şubat 2027', range: '5 Şub – 4 Mar', income: 134875, fixedExpenses: 47504.00, flexCeiling: 43000, netDiff: 50071.00, closingDebt: 47074.89, totalExpense: 94504.00 },
-        'Mar 2027': { label: 'Mar 2027', title: 'Mart 2027', range: '5 Mar – 4 Nis', income: 134875, fixedExpenses: 37504.00, flexCeiling: 43000, netDiff: 51721.00, closingDebt: 0.00, totalExpense: 82504.00 },
-        'Nis 2027': { label: 'Nis 2027', title: 'Nisan 2027', range: '5 Nis – 4 May', income: 134875, fixedExpenses: 33104.00, flexCeiling: 43000, netDiff: 58121.00, closingDebt: 0.00, totalExpense: 76104.00 },
-        'May 2027': { label: 'May 2027', title: 'Mayıs 2027', range: '5 May – 4 Haz', income: 134875, fixedExpenses: 28208.56, flexCeiling: 43000, netDiff: 63666.44, closingDebt: 0.00, totalExpense: 71208.56 },
-        'Haz 2027': { label: 'Haz 2027', title: 'Haziran 2027', range: '5 Haz – 4 Tem', income: 134875, fixedExpenses: 28208.56, flexCeiling: 43000, netDiff: 63666.44, closingDebt: 0.00, totalExpense: 71208.56 },
-        'Tem 2027': { label: 'Tem 2027', title: 'Temmuz 2027', range: '5 Tem – 4 Ağu', income: 134875, fixedExpenses: 28208.56, flexCeiling: 43000, netDiff: 63666.44, closingDebt: 0.00, totalExpense: 71208.56 },
-        'Ağu 2027': { label: 'Ağu 2027', title: 'Ağustos 2027', range: '5 Ağu – 4 Eyl', income: 134875, fixedExpenses: 28208.56, flexCeiling: 43000, netDiff: 63666.44, closingDebt: 0.00, totalExpense: 71208.56 },
-        'Eyl 2027': { label: 'Eyl 2027', title: 'Eylül 2027', range: '5 Eyl – 4 Eki', income: 134875, fixedExpenses: 28208.56, flexCeiling: 43000, netDiff: 63666.44, closingDebt: 0.00, totalExpense: 71208.56 },
-        'Eki 2027': { label: 'Eki 2027', title: 'Ekim 2027', range: '5 Eki – 4 Kas', income: 134875, fixedExpenses: 28208.56, flexCeiling: 43000, netDiff: 63666.44, closingDebt: 0.00, totalExpense: 71208.56 },
-        'Kas 2027': { label: 'Kas 2027', title: 'Kasım 2027', range: '5 Kas – 4 Ara', income: 134875, fixedExpenses: 28208.56, flexCeiling: 43000, netDiff: 81165.00, closingDebt: 0.00, totalExpense: 53710.00 },
-        'Ara 2027': { label: 'Ara 2027', title: 'Aralık 2027', range: '5 Ara – 4 Oca', income: 134875, fixedExpenses: 28208.56, flexCeiling: 43000, netDiff: 81165.00, closingDebt: 0.00, totalExpense: 53710.00 },
-        'Oca 2028': { label: 'Oca 2028', title: 'Ocak 2028', range: '5 Oca – 4 Şub', income: 134875, fixedExpenses: 28208.56, flexCeiling: 43000, netDiff: 81165.00, closingDebt: 0.00, totalExpense: 53710.00 }
-      };
 
       const WEEK_META = {
         W1: { label: '1. Hafta', dates: '5–11', short: '1. Hafta (5-11)' },
@@ -3378,12 +3432,87 @@
       };
 
       const DEFAULT_CATEGORIES = [
-        { id: 'c1', name: 'Market ve yemek', shortName: 'Market & Yemek', iconKey: 'market', weeklyLimit: 5250, ceiling: 21000, colorHex: '#1973B8' },
-        { id: 'c2', name: 'Online alışveriş', shortName: 'Online Alışveriş', iconKey: 'online', weeklyLimit: 1125, ceiling: 4500, colorHex: '#1973B8' },
-        { id: 'c3', name: 'Kozmetik ve kişisel bakım', shortName: 'Kozmetik & Bakım', iconKey: 'cosmetic', weeklyLimit: 625, ceiling: 2500, colorHex: '#1973B8' },
-        { id: 'c4', name: 'Fırın, ulaşım, sağlık, ufak giderler', shortName: 'Fırın, Ulaşım & Sağlık', iconKey: 'transit', weeklyLimit: 1500, ceiling: 6000, colorHex: '#1973B8' },
-        { id: 'c5', name: 'Diğer harcamalar', shortName: 'Diğer Harcamalar', iconKey: 'other', weeklyLimit: 2250, ceiling: 9000, colorHex: '#1973B8' }
+        { id: 'c1', name: 'Market ve yemek', shortName: 'Market & Yemek', iconKey: 'market', weeklyLimit: 5250, ceiling: 21000, colorHex: '#0066B3' },
+        { id: 'c2', name: 'Online alışveriş', shortName: 'Online Alışveriş', iconKey: 'online', weeklyLimit: 1125, ceiling: 4500, colorHex: '#0066B3' },
+        { id: 'c3', name: 'Kozmetik ve kişisel bakım', shortName: 'Kozmetik & Bakım', iconKey: 'cosmetic', weeklyLimit: 625, ceiling: 2500, colorHex: '#0066B3' },
+        { id: 'c4', name: 'Fırın, ulaşım, sağlık, ufak giderler', shortName: 'Fırın, Ulaşım & Sağlık', iconKey: 'transit', weeklyLimit: 1500, ceiling: 6000, colorHex: '#0066B3' },
+        { id: 'c5', name: 'Diğer harcamalar', shortName: 'Diğer Harcamalar', iconKey: 'other', weeklyLimit: 2250, ceiling: 9000, colorHex: '#0066B3' }
       ];
+
+      function normalizeTrLower(val) {
+        return String(val || '')
+          .replace(/İ/g, 'i')
+          .replace(/I/g, 'ı')
+          .toLowerCase()
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function normalizePeriodKey(rawPeriod) {
+        const raw = String(rawPeriod || '').trim();
+        if (!raw) return '';
+        if (PERIOD_PLANS[raw]) return raw;
+
+        const clean = normalizeTrLower(raw).replace(/[./_-]+/g, ' ');
+        const monthsShort = ['oca', 'şub', 'mar', 'nis', 'may', 'haz', 'tem', 'ağu', 'eyl', 'eki', 'kas', 'ara'];
+        const monthsDisplay = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+        const monthAliases = [
+          ['oca', 'ocak', 'jan', '01', '1'],
+          ['şub', 'sub', 'şubat', 'subat', 'feb', '02', '2'],
+          ['mar', 'mart', '03', '3'],
+          ['nis', 'nisan', 'apr', '04', '4'],
+          ['may', 'mayıs', 'mayis', '05', '5'],
+          ['haz', 'haziran', 'jun', '06', '6'],
+          ['tem', 'temmuz', 'jul', '07', '7'],
+          ['ağu', 'agu', 'ağustos', 'agustos', 'aug', '08', '8'],
+          ['eyl', 'eylül', 'eylul', 'sep', '09', '9'],
+          ['eki', 'ekim', 'oct', '10'],
+          ['kas', 'kasım', 'kasim', 'nov', '11'],
+          ['ara', 'aralık', 'aralik', 'dec', '12']
+        ];
+
+        const ymMatch = clean.match(/^(\d{4})\s+(\d{1,2})$/);
+        if (ymMatch) {
+          const y = ymMatch[1];
+          const mNum = parseInt(ymMatch[2], 10);
+          if (mNum >= 1 && mNum <= 12) {
+            const candidate = `${monthsDisplay[mNum - 1]} ${y}`;
+            if (PERIOD_PLANS[candidate]) return candidate;
+          }
+        }
+
+        const yearMatch = clean.match(/(20\d{2}|\b\d{2}\b)/);
+        let yearStr = '';
+        if (yearMatch) {
+          yearStr = yearMatch[1].length === 2 ? ('20' + yearMatch[1]) : yearMatch[1];
+        }
+
+        let monIdx = -1;
+        for (let i = 0; i < monthAliases.length; i++) {
+          const aliases = monthAliases[i];
+          if (aliases.some((al) => {
+            if (/^\d+$/.test(al)) return false;
+            return clean.includes(al);
+          })) {
+            monIdx = i;
+            break;
+          }
+        }
+
+        if (monIdx !== -1 && yearStr) {
+          const candidate = `${monthsDisplay[monIdx]} ${yearStr}`;
+          if (PERIOD_PLANS[candidate]) return candidate;
+        }
+
+        const directPrefix = clean.slice(0, 3);
+        const directIdx = monthsShort.indexOf(directPrefix);
+        if (directIdx !== -1 && yearStr) {
+          const candidate = `${monthsDisplay[directIdx]} ${yearStr}`;
+          if (PERIOD_PLANS[candidate]) return candidate;
+        }
+
+        return raw;
+      }
 
       function getMonoCategorySvg(iconKey) {
         if (iconKey === 'market') {
@@ -3426,12 +3555,24 @@
       }
 
       function isTodayTransaction(tx) {
-        const dt = String(tx.dateText || '').toLowerCase();
-        if (dt.includes('bugün')) return true;
+        const dt = normalizeTrLower(tx.dateText);
+        if (!dt) return false;
+        if (dt.includes('bugün') || dt.includes('bugun')) return true;
+
         const months = ['oca', 'şub', 'mar', 'nis', 'may', 'haz', 'tem', 'ağu', 'eyl', 'eki', 'kas', 'ara'];
         const now = new Date();
-        const todayPrefix = String(now.getDate()).padStart(2, '0') + ' ' + months[now.getMonth()];
-        return dt.startsWith(todayPrefix);
+        const dd = String(now.getDate()).padStart(2, '0');
+        const dNoPad = String(now.getDate());
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const mNoPad = String(now.getMonth() + 1);
+        const yyyy = String(now.getFullYear());
+        const monShort = months[now.getMonth()];
+
+        if (dt.startsWith(`${dd} ${monShort}`) || dt.startsWith(`${dNoPad} ${monShort}`)) return true;
+        if (dt.includes(`${dd}.${mm}.${yyyy}`) || dt.includes(`${dNoPad}.${mNoPad}.${yyyy}`)) return true;
+        if (dt.includes(`${dd}/${mm}/${yyyy}`) || dt.includes(`${dNoPad}/${mNoPad}/${yyyy}`)) return true;
+        if (dt.includes(`${yyyy}-${mm}-${dd}`)) return true;
+        return false;
       }
 
       function formatDefterDateGroupTitle(tx) {
@@ -3444,10 +3585,10 @@
         const yesterdayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
 
         const raw = String(tx.dateText || '').trim();
-        const low = raw.toLocaleLowerCase('tr-TR');
+        const low = normalizeTrLower(raw);
 
-        if (low.startsWith('bugün')) return 'Bugün';
-        if (low.startsWith('dün')) return 'Dün';
+        if (low.startsWith('bugün') || low.startsWith('bugun')) return 'Bugün';
+        if (low.startsWith('dün') || low.startsWith('dun')) return 'Dün';
 
         const m = low.match(/^(\d{1,2})\s+([a-zçğıöşü]{3})/);
         if (m) {
@@ -3475,16 +3616,16 @@
         const monthsShort = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
         const now = new Date();
         const raw = String(tx.dateText || '').trim();
-        const low = raw.toLocaleLowerCase('tr-TR');
+        const low = normalizeTrLower(raw);
         const timeMatch = raw.match(/(\d{1,2}:\d{2})/);
         const timeStr = timeMatch ? timeMatch[1] : '';
 
-        if (low.startsWith('bugün')) {
+        if (low.startsWith('bugün') || low.startsWith('bugun')) {
           const dayStr = String(now.getDate()).padStart(2, '0');
           const monStr = monthsShort[now.getMonth()] || 'Ara';
           return { day: dayStr, sub: timeStr ? `${monStr} · ${timeStr}` : monStr };
         }
-        if (low.startsWith('dün')) {
+        if (low.startsWith('dün') || low.startsWith('dun')) {
           const yest = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
           const dayStr = String(yest.getDate()).padStart(2, '0');
           const monStr = monthsShort[yest.getMonth()] || 'Ara';
@@ -3514,7 +3655,7 @@
         apiUrl: localStorage.getItem(STORAGE_KEYS.URL) || '',
         apiSecret: localStorage.getItem(STORAGE_KEYS.SECRET) || '',
         tab: 'cuzdan',
-        period: (savedPeriod && PERIOD_PLANS[savedPeriod]) ? savedPeriod : getDefaultPeriodKey(),
+        period: (savedPeriod && PERIOD_PLANS[normalizePeriodKey(savedPeriod)]) ? normalizePeriodKey(savedPeriod) : getDefaultPeriodKey(),
         theme: (savedTheme === 'light' || savedTheme === 'dark') ? savedTheme : 'light',
         week: currentWeekCode,
         defterFilter: currentWeekCode,
@@ -3536,8 +3677,10 @@
         lastAddedTx: null,
         lastDeletedTx: null,
         isLive: false,
+        isSyncingBg: false,
+        syncRequestSeq: 0,
         lastSyncedAt: 'Örnek Mod',
-        liveFixedPayments: null,
+        liveFixedPaymentsByPeriod: {},
         animateGauges: true,
         categories: DEFAULT_CATEGORIES.slice(),
         transactions: [
@@ -3616,15 +3759,6 @@
         return { iconKey: 'other', colorHex: '#0066B3', shortName: normalizeCategoryDisplayName(catName) };
       }
 
-      function normalizeTrLower(val) {
-        return String(val || '')
-          .replace(/İ/g, 'i')
-          .replace(/I/g, 'ı')
-          .toLowerCase()
-          .replace(/\s+/g, ' ')
-          .trim();
-      }
-
       function formatMoney(val, options) {
         const opts = Object.assign({ decimals: true, prefix: '', showUnit: true }, options || {});
         const num = Number(val) || 0;
@@ -3681,21 +3815,35 @@
         if (!state.apiUrl || !state.apiSecret) {
           throw new Error('Bağlantı URL ve güvenlik anahtarı ayarlanmamış.');
         }
-        const res = await fetch(state.apiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(Object.assign({}, data || {}, { sifre: state.apiSecret, action: action })),
-          redirect: 'follow'
-        });
-        const json = await res.json();
-        if (!json || !json.ok) {
-          throw new Error((json && json.error) || 'Sunucu isteği reddetti.');
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timeoutId = controller ? setTimeout(() => controller.abort(), 15000) : null;
+        try {
+          const res = await fetch(state.apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(Object.assign({}, data || {}, { sifre: state.apiSecret, action: action })),
+            redirect: 'follow',
+            signal: controller ? controller.signal : undefined
+          });
+          const json = await res.json();
+          if (!json || !json.ok) {
+            throw new Error((json && json.error) || 'Sunucu isteği reddetti.');
+          }
+          return json.data;
+        } catch (err) {
+          if (err && err.name === 'AbortError') {
+            throw new Error('Sunucu yanıt süresi doldu (15 sn). Bağlantınızı kontrol edin.');
+          }
+          throw err;
+        } finally {
+          if (timeoutId) clearTimeout(timeoutId);
         }
-        return json.data;
       }
 
-      function applySnapshotData(data) {
+      function applySnapshotData(data, targetPeriod) {
         if (!data || typeof data !== 'object') return;
+        const scopedPeriod = normalizePeriodKey(targetPeriod || state.period) || state.period;
+
         if (Array.isArray(data.categories) && data.categories.length > 0) {
           state.categories = data.categories.map((c, idx) => {
             const st = resolveCatStyle(c.name);
@@ -3705,43 +3853,56 @@
               shortName: st.shortName,
               iconKey: st.iconKey,
               colorHex: st.colorHex,
-              ceiling: Number(c.ceiling) || 0,
-              weeklyLimit: Number(c.weeklyLimit) || Math.round((Number(c.ceiling) || 0) / 4)
+              ceiling: roundCents(c.ceiling),
+              weeklyLimit: roundCents(c.weeklyLimit) || Math.round(roundCents(c.ceiling) / 4)
             };
           });
         }
         if (Array.isArray(data.transactions)) {
-          state.transactions = data.transactions.map((tx) => ({
-            id: String(tx.id || ''),
-            period: String(tx.period || state.period),
-            week: ['W1', 'W2', 'W3', 'W4'].includes(tx.week) ? tx.week : 'W1',
-            dateText: String(tx.dateText || ''),
-            merchant: String(tx.merchant || ''),
-            category: String(tx.category || ''),
-            amount: Number(tx.amount) || 0,
-            source: String(tx.source || '')
-          }));
+          const incomingTxs = data.transactions.map((tx) => {
+            const normTxPeriod = normalizePeriodKey(tx.period || scopedPeriod) || scopedPeriod;
+            return {
+              id: String(tx.id || ''),
+              period: normTxPeriod,
+              week: ['W1', 'W2', 'W3', 'W4'].includes(tx.week) ? tx.week : 'W1',
+              dateText: String(tx.dateText || ''),
+              merchant: String(tx.merchant || ''),
+              category: String(tx.category || ''),
+              amount: roundCents(tx.amount),
+              source: String(tx.source || '')
+            };
+          });
+
+          const incomingPeriods = new Set(incomingTxs.map((t) => t.period));
+          incomingPeriods.add(scopedPeriod);
+          const preservedOtherPeriods = state.transactions.filter((t) => !incomingPeriods.has(t.period));
+          state.transactions = incomingTxs.concat(preservedOtherPeriods);
         }
         if (data.periodPlans && typeof data.periodPlans === 'object') {
-          Object.keys(data.periodPlans).forEach((k) => {
-            if (PERIOD_PLANS[k] && data.periodPlans[k]) {
-              PERIOD_PLANS[k] = Object.assign({}, PERIOD_PLANS[k], data.periodPlans[k]);
+          Object.keys(data.periodPlans).forEach((rawKey) => {
+            const normKey = normalizePeriodKey(rawKey);
+            if (PERIOD_PLANS[normKey] && data.periodPlans[rawKey]) {
+              PERIOD_PLANS[normKey] = Object.assign({}, PERIOD_PLANS[normKey], data.periodPlans[rawKey]);
             }
           });
         }
         if (data.manualCash !== undefined && !isNaN(Number(data.manualCash)) && Number(data.manualCash) > 0) {
-          state.bankCash = Number(data.manualCash);
+          state.bankCash = roundCents(data.manualCash);
           localStorage.setItem(STORAGE_KEYS.BANK_CASH, String(state.bankCash));
         }
         if (data.fixedPayments && Array.isArray(data.fixedPayments.items) && data.fixedPayments.items.length > 0) {
-          state.liveFixedPayments = data.fixedPayments;
+          const fpPeriod = normalizePeriodKey(data.fixedPayments.period || scopedPeriod) || scopedPeriod;
+          state.liveFixedPaymentsByPeriod[fpPeriod] = data.fixedPayments;
         }
       }
 
       function computePace(weekCode, spentAmount, totalLimit) {
         const now = new Date();
         const today = now.getDate();
-        const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+        const currentMonthDays = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+        const prevMonthDays = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+        const w4StartMonthDays = today <= 4 ? prevMonthDays : currentMonthDays;
+
         const periodOrder = Object.keys(PERIOD_PLANS);
         const selectedPeriodIdx = periodOrder.indexOf(state.period);
         const currentPeriodIdx = periodOrder.indexOf(getDefaultPeriodKey());
@@ -3751,7 +3912,7 @@
 
         let totalDays = 7;
         if (weekCode === 'W4') {
-          totalDays = (daysInMonth - 25) + 4;
+          totalDays = (w4StartMonthDays - 25) + 4;
         }
 
         let weekStatus = 'active';
@@ -3776,17 +3937,17 @@
           else if (weekCode === 'W3') elapsedDays = (today >= 19 && today <= 25) ? (today - 18) : 1;
           else {
             if (today >= 26) elapsedDays = today - 25;
-            else if (today <= 4) elapsedDays = (daysInMonth - 25) + today;
+            else if (today <= 4) elapsedDays = (prevMonthDays - 25) + today;
             else elapsedDays = 1;
           }
           elapsedDays = Math.max(1, Math.min(totalDays, elapsedDays));
           remainingDays = Math.max(1, totalDays - elapsedDays + 1);
         }
 
-        const remaining = totalLimit - spentAmount;
+        const remaining = roundCents(totalLimit - spentAmount);
         const todayAllowance = weekStatus === 'past'
           ? 0
-          : Math.max(0, remaining / remainingDays);
+          : roundCents(Math.max(0, remaining / remainingDays));
         const actualPct = totalLimit > 0 ? Math.round((spentAmount / totalLimit) * 100) : 0;
         const expectedPct = Math.round((elapsedDays / totalDays) * 100);
         const diffPct = actualPct - expectedPct;
@@ -3820,25 +3981,26 @@
       function renderCuzdan() {
         const pObj = PERIOD_PLANS[state.period] || PERIOD_PLANS['Ara 2026'];
         const periodShortUpper = (pObj.label || state.period).toLocaleUpperCase('tr-TR');
-        const flexTxs = state.transactions.filter(t => t.period === state.period && t.source !== 'Sabit Ödeme' && t.category !== 'Sabit Giderler');
+        const flexTxs = state.transactions.filter(t => t.period === state.period && t.source !== 'Sabit Ödeme' && normalizeTrLower(t.category) !== 'sabit giderler');
         const weekTxs = flexTxs.filter(t => t.week === state.week);
-        const totalLimit = state.categories.reduce((s, c) => s + (Number(c.weeklyLimit) || 0), 0) || 10750;
-        const totalSpent = weekTxs.reduce((s, t) => s + t.amount, 0);
-        const todaySpent = weekTxs
+        const totalLimit = roundCents(state.categories.reduce((s, c) => s + (Number(c.weeklyLimit) || 0), 0)) || 10750;
+        const totalSpent = roundCents(weekTxs.reduce((s, t) => s + (Number(t.amount) || 0), 0));
+        const todaySpent = roundCents(weekTxs
           .filter(t => isTodayTransaction(t))
-          .reduce((s, t) => s + t.amount, 0);
-        const monthlyCeiling = Number(pObj.flexCeiling) || 43000;
-        const monthlySpent = flexTxs.reduce((s, t) => s + t.amount, 0);
-        const monthlyRemaining = monthlyCeiling - monthlySpent;
+          .reduce((s, t) => s + (Number(t.amount) || 0), 0));
+        const monthlyCeiling = roundCents(pObj.flexCeiling) || 43000;
+        const monthlySpent = roundCents(flexTxs.reduce((s, t) => s + (Number(t.amount) || 0), 0));
+        const monthlyRemaining = roundCents(monthlyCeiling - monthlySpent);
         const monthlyPct = monthlyCeiling > 0 ? Math.min(100, Math.round((monthlySpent / monthlyCeiling) * 100)) : 0;
         const pace = computePace(state.week, totalSpent, totalLimit);
 
         const overCategories = state.categories
           .map(cat => {
-            const spent = weekTxs
-              .filter(t => t.category.toLowerCase() === cat.name.toLowerCase())
-              .reduce((s, t) => s + t.amount, 0);
-            return { name: normalizeCategoryDisplayName(cat.shortName || cat.name), overAmount: spent - cat.weeklyLimit };
+            const catNorm = normalizeTrLower(cat.name);
+            const spent = roundCents(weekTxs
+              .filter(t => normalizeTrLower(t.category) === catNorm)
+              .reduce((s, t) => s + (Number(t.amount) || 0), 0));
+            return { name: normalizeCategoryDisplayName(cat.shortName || cat.name), overAmount: roundCents(spent - cat.weeklyLimit) };
           })
           .filter(item => item.overAmount > 0.009)
           .sort((a, b) => b.overAmount - a.overAmount);
@@ -3864,13 +4026,14 @@
         }
 
         const barBlue = state.theme === 'dark' ? '#38BDF8' : '#0066B3';
-        const barRed = state.theme === 'dark' ? '#FF5A5F' : '#E11D48';
+        const barRed = state.theme === 'dark' ? '#FF5A5F' : '#DC2626';
         const deferBars = Boolean(state.animateGauges);
 
         const catCardsHtml = state.categories.map(cat => {
-          const catTxs = weekTxs.filter(t => t.category.toLowerCase() === cat.name.toLowerCase());
-          const spent = catTxs.reduce((s, t) => s + t.amount, 0);
-          const rem = cat.weeklyLimit - spent;
+          const catNorm = normalizeTrLower(cat.name);
+          const catTxs = weekTxs.filter(t => normalizeTrLower(t.category) === catNorm);
+          const spent = roundCents(catTxs.reduce((s, t) => s + (Number(t.amount) || 0), 0));
+          const rem = roundCents(cat.weeklyLimit - spent);
           const isOver = rem < -0.009;
           const pct = cat.weeklyLimit > 0 ? Math.min(100, Math.round((spent / cat.weeklyLimit) * 100)) : 0;
           const isExpanded = state.expandedCat === cat.name;
@@ -3890,27 +4053,23 @@
                 </div>
                 <div class="cat-compact-right">
                   <span class="cat-rem-big num ${isOver ? 'text-rose' : ''}">${formatMoney(rem, { decimals: true })}</span>
-                  <span class="cat-ratio-sub num">${Math.round(spent).toLocaleString('tr-TR')} / ${Math.round(cat.weeklyLimit).toLocaleString('tr-TR')} TL <span class="cat-ratio-arrow">${isExpanded ? '▴' : '›'}</span></span>
+                  <span class="cat-ratio-sub num">${Math.round(spent).toLocaleString('tr-TR')} / ${Math.round(cat.weeklyLimit).toLocaleString('tr-TR')} TL ${isExpanded ? '▴' : '›'}</span>
                 </div>
               </button>
               <div class="cat-drawer-wrap ${isExpanded ? 'is-open' : ''}">
                 <div class="cat-drawer">
-                  ${catTxs.length > 0 ? `
-                    <div class="cat-drawer-list">
-                      ${catTxs.map((tx, idx) => `
-                        <button type="button" class="cat-drawer-row ${idx === 0 ? 'is-latest-tx' : 'is-older-tx'}" data-action="open-edit-tx" data-tx-id="${tx.id}">
-                          <div class="cat-drawer-row-left">
-                            <p class="tx-merchant">${toTitleCaseTr(tx.merchant)}</p>
-                            <p class="tx-meta">${tx.dateText} · ${tx.source}</p>
-                          </div>
-                          <div class="cat-drawer-row-right">
-                            <p class="tx-amount num">${formatMoney(tx.amount, { decimals: true, prefix: '-' })}</p>
-                            <span class="tx-chevron">›</span>
-                          </div>
-                        </button>
-                      `).join('')}
-                    </div>
-                  ` : `<p class="cat-drawer-empty">Bu kategoride henüz haftalık harcama bulunmuyor.</p>`}
+                  ${catTxs.length > 0 ? `<div class="cat-drawer-list">${catTxs.map((tx, idx) => `
+                    <button type="button" class="tx-row ${idx === 0 ? 'is-latest-tx' : 'is-older-tx'}" data-action="open-edit-tx" data-tx-id="${tx.id}">
+                      <div class="min-w-0" style="flex:1;">
+                        <p class="tx-merchant">${toTitleCaseTr(tx.merchant)}</p>
+                        <p class="tx-meta">${tx.dateText} · ${tx.source}</p>
+                      </div>
+                      <div class="tx-right">
+                        <p class="tx-amount num">${formatMoney(tx.amount, { decimals: true, prefix: '-' })}</p>
+                        <span class="tx-chevron">›</span>
+                      </div>
+                    </button>
+                  `).join('')}</div>` : `<p class="cat-drawer-empty">Bu kategoride henüz haftalık harcama bulunmuyor.</p>`}
                   <div class="cat-quick-add-wrap">
                     <button type="button" class="cat-quick-add-btn" data-action="open-add-for-cat" data-cat="${cat.name}">
                       <span>+ ${displayTitle} kategorisine harcama ekle</span>
@@ -3924,6 +4083,7 @@
 
         return `
           <section class="hero-card">
+            <div class="hero-sync-bar ${state.isSyncingBg ? 'is-syncing' : ''}" aria-hidden="true"></div>
             <div class="hero-card-header-row">
               <div class="hero-title-stack">
                 <span class="hero-kicker">ESNEK HESAP · ${periodShortUpper}</span>
@@ -4019,12 +4179,12 @@
           ? weekScoped.filter(t => normalizeTrLower(t.category) === normalizeTrLower(activeCat))
           : weekScoped;
 
-        const q = state.search.trim().toLowerCase();
+        const q = normalizeTrLower(state.search);
         const list = q
-          ? catScoped.filter(t => t.merchant.toLowerCase().includes(q) || t.category.toLowerCase().includes(q))
+          ? catScoped.filter(t => normalizeTrLower(t.merchant).includes(q) || normalizeTrLower(t.category).includes(q))
           : catScoped;
 
-        const filteredTotal = list.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+        const filteredTotal = roundCents(list.reduce((s, t) => s + (Number(t.amount) || 0), 0));
         const hasSearchText = state.search.trim().length > 0;
         const activeCatDisplay = activeCat ? normalizeCategoryDisplayName(activeCat) : '';
         const summaryTitle = activeCatDisplay
@@ -4047,7 +4207,7 @@
             <div class="tx-day-header">${group.title}</div>
             <section class="tx-list-card">
               ${group.items.map(tx => {
-                const isFixed = tx.source === 'Sabit Ödeme' || tx.category === 'Sabit Giderler';
+                const isFixed = tx.source === 'Sabit Ödeme' || normalizeTrLower(tx.category) === 'sabit giderler';
                 const catLabel = isFixed ? 'Sabit Giderler' : normalizeCategoryDisplayName(tx.category);
                 const dateBlk = parseTxDateBlock(tx);
                 const isToday = isTodayTransaction(tx);
@@ -4076,6 +4236,7 @@
 
         return `
           <section class="defter-hero-card">
+            <div class="hero-sync-bar ${state.isSyncingBg ? 'is-syncing' : ''}" aria-hidden="true"></div>
             <div class="hero-card-header-row">
               <div class="hero-title-stack">
                 <span class="hero-kicker">HAREKETLER · ${periodShortUpper}</span>
@@ -4151,12 +4312,12 @@
       function renderPlan() {
         const pObj = PERIOD_PLANS[state.period] || PERIOD_PLANS['Ara 2026'];
         const initialDebt = 120952.66;
-        const currentDebt = Math.max(0, Number(pObj.closingDebt) || 0);
+        const currentDebt = Math.max(0, roundCents(pObj.closingDebt));
         const debtFreePct = currentDebt === 0 ? 100 : Math.min(99, Math.max(2, Math.round(((initialDebt - currentDebt) / initialDebt) * 100)));
 
-        const incomeAmt = Math.max(0, Number(pObj.income) || 0);
-        const totalExpAmt = Math.max(0, Number(pObj.totalExpense || (pObj.fixedExpenses + (pObj.flexCeiling || 43000))) || 0);
-        const netDiffAmt = Number(pObj.netDiff) || 0;
+        const incomeAmt = Math.max(0, roundCents(pObj.income));
+        const totalExpAmt = Math.max(0, roundCents(pObj.totalExpense || (pObj.fixedExpenses + (pObj.flexCeiling || 43000))));
+        const netDiffAmt = roundCents(pObj.netDiff);
         const expRatio = incomeAmt > 0 ? Math.min(1, Math.max(0.04, totalExpAmt / incomeAmt)) : 0;
         const ringR = 54;
         const ringCirc = 2 * Math.PI * ringR;
@@ -4166,50 +4327,50 @@
         const coralRingColor = state.theme === 'dark' ? '#FB7185' : '#EA580C';
         const deferGauges = Boolean(state.animateGauges);
 
-        const isActiveDefaultPeriod = state.period === getDefaultPeriodKey();
-        const useLiveSheetFixed = isActiveDefaultPeriod && state.liveFixedPayments && Array.isArray(state.liveFixedPayments.items) && state.liveFixedPayments.items.length > 0;
+        const periodFixedLive = state.liveFixedPaymentsByPeriod[state.period];
+        const useLiveSheetFixed = periodFixedLive && Array.isArray(periodFixedLive.items) && periodFixedLive.items.length > 0;
 
         const fixedItems = useLiveSheetFixed
-          ? state.liveFixedPayments.items.map((it, i) => ({
+          ? periodFixedLive.items.map((it, i) => ({
               id: it.id || ('sf-' + i),
               name: it.name,
               due: it.status || '',
-              amount: Number(it.planned) || 0,
-              sheetPaid: Number(it.paid) || 0
+              amount: roundCents(it.planned),
+              sheetPaid: roundCents(it.paid)
             }))
           : getFixedChecklistForPeriod(state.period);
 
         const periodTxs = state.transactions.filter(t => t.period === state.period);
-        const fixedTxs = periodTxs.filter(t => t.source === 'Sabit Ödeme' || t.category === 'Sabit Giderler');
+        const fixedTxs = periodTxs.filter(t => t.source === 'Sabit Ödeme' || normalizeTrLower(t.category) === 'sabit giderler');
 
         function getPaidAmountForItem(it) {
           if (typeof it.sheetPaid === 'number' && it.sheetPaid > 0) {
-            return it.sheetPaid;
+            return roundCents(it.sheetPaid);
           }
           const upName = it.name.toLocaleUpperCase('tr-TR');
           const prefix = upName.slice(0, 12);
-          const matchedSum = fixedTxs
+          const matchedSum = roundCents(fixedTxs
             .filter(t => t.merchant.includes(prefix))
-            .reduce((s, t) => s + (Number(t.amount) || 0), 0);
+            .reduce((s, t) => s + (Number(t.amount) || 0), 0));
           if (matchedSum > 0) return matchedSum;
           const periodPaidObj = state.paidFixedMap[state.period] || {};
-          return periodPaidObj[it.id] ? it.amount : 0;
+          return periodPaidObj[it.id] ? roundCents(it.amount) : 0;
         }
 
-        const paidFixedTotal = fixedItems.reduce((s, it) => s + Math.min(it.amount, getPaidAmountForItem(it)), 0);
-        const extraDebtPaid = useLiveSheetFixed ? 0 : fixedTxs
+        const paidFixedTotal = roundCents(fixedItems.reduce((s, it) => s + Math.min(it.amount, getPaidAmountForItem(it)), 0));
+        const extraDebtPaid = useLiveSheetFixed ? 0 : roundCents(fixedTxs
           .filter(t => !fixedItems.some(it => t.merchant.includes(it.name.toLocaleUpperCase('tr-TR').slice(0, 12))))
-          .reduce((s, t) => s + (Number(t.amount) || 0), 0);
-        const totalPaidAll = paidFixedTotal + extraDebtPaid;
-        const totalChecklistSum = fixedItems.reduce((s, it) => s + it.amount, 0);
-        const remainingFixedTotal = Math.max(0, totalChecklistSum - paidFixedTotal);
+          .reduce((s, t) => s + (Number(t.amount) || 0), 0));
+        const totalPaidAll = roundCents(paidFixedTotal + extraDebtPaid);
+        const totalChecklistSum = roundCents(fixedItems.reduce((s, it) => s + it.amount, 0));
+        const remainingFixedTotal = roundCents(Math.max(0, totalChecklistSum - paidFixedTotal));
         const activeCountItems = fixedItems.filter(it => it.amount > 0);
         const paidCount = activeCountItems.filter((it) => getPaidAmountForItem(it) >= it.amount - 0.01).length;
         const pendingCount = activeCountItems.filter((it) => getPaidAmountForItem(it) < it.amount - 0.01).length;
 
         const filteredFixedItems = fixedItems.filter((it) => {
           const alreadyPaid = getPaidAmountForItem(it);
-          const remItem = Math.max(0, Math.round((it.amount - alreadyPaid) * 100) / 100);
+          const remItem = Math.max(0, roundCents(it.amount - alreadyPaid));
           const isZeroPlan = it.amount <= 0 && alreadyPaid <= 0;
           const isPaid = !isZeroPlan && remItem <= 0.01;
           if (state.fixedFilter === 'PENDING') return !isZeroPlan && !isPaid;
@@ -4275,6 +4436,7 @@
         return `
           <div class="plan-view-wrap">
             <div class="goal-banner">
+              <div class="hero-sync-bar ${state.isSyncingBg ? 'is-syncing' : ''}" aria-hidden="true"></div>
               <div class="hero-card-header-row">
                 <div class="hero-title-stack">
                   <span class="hero-kicker">HEDEF KAĞIDI · MAY 2027</span>
@@ -4358,7 +4520,7 @@
                 <div class="fixed-checklist-body">
                   ${filteredFixedItems.length > 0 ? filteredFixedItems.map((it) => {
                     const alreadyPaid = getPaidAmountForItem(it);
-                    const remItem = Math.max(0, Math.round((it.amount - alreadyPaid) * 100) / 100);
+                    const remItem = Math.max(0, roundCents(it.amount - alreadyPaid));
                     const isZeroPlan = it.amount <= 0 && alreadyPaid <= 0;
                     const isPaid = !isZeroPlan && remItem <= 0.01;
                     const isPartial = !isZeroPlan && !isPaid && alreadyPaid > 0;
@@ -4464,6 +4626,20 @@
         badgeEl.innerHTML = `${getMonoCategorySvg(st.iconKey)}<span>${label}</span>`;
       }
 
+      function isAnyOverlayOpen() {
+        const txPage = document.getElementById('tx-detail-page');
+        if (txPage && txPage.classList.contains('is-open')) return true;
+        const slidePages = ['menu-modal', 'period-picker-modal', 'add-modal', 'debt-pay-modal', 'edit-fixed-modal', 'settings-modal'];
+        return slidePages.some((id) => {
+          const el = document.getElementById(id);
+          return Boolean(el && el.classList.contains('is-open'));
+        });
+      }
+
+      function syncBodyScrollLock() {
+        document.body.classList.toggle('modal-scroll-locked', isAnyOverlayOpen());
+      }
+
       function openTxDetailPage() {
         const page = document.getElementById('tx-detail-page');
         if (!page) return;
@@ -4473,6 +4649,7 @@
         if (!page.classList.contains('is-open')) {
           requestAnimationFrame(() => {
             page.classList.add('is-open');
+            syncBodyScrollLock();
           });
           try {
             if (!history.state || history.state.activeModal !== 'tx-detail-page') {
@@ -4487,6 +4664,7 @@
         if (!page || !page.classList.contains('is-open')) return;
         page.classList.remove('is-open');
         page.setAttribute('aria-hidden', 'true');
+        syncBodyScrollLock();
         if (!fromPopState) {
           try {
             if (history.state && history.state.activeModal === 'tx-detail-page') {
@@ -4520,16 +4698,52 @@
         }).join('');
       }
 
+      function loadCachedPeriodSnapshot(periodKey) {
+        try {
+          const periodCacheRaw = localStorage.getItem(getPeriodCacheKey(periodKey));
+          if (periodCacheRaw) {
+            applySnapshotData(JSON.parse(periodCacheRaw), periodKey);
+            return true;
+          }
+          const legacyCacheRaw = localStorage.getItem(STORAGE_KEYS.SNAPSHOT_CACHE);
+          if (legacyCacheRaw) {
+            const parsedLegacy = JSON.parse(legacyCacheRaw);
+            const legacyPeriod = normalizePeriodKey(parsedLegacy && parsedLegacy.period);
+            if (!legacyPeriod || legacyPeriod === periodKey) {
+              applySnapshotData(parsedLegacy, periodKey);
+              return true;
+            }
+          }
+        } catch (_) {}
+        return false;
+      }
+
       function applyPeriodSelection(pickedPeriod) {
-        if (!pickedPeriod || !PERIOD_PLANS[pickedPeriod]) return;
-        state.period = pickedPeriod;
+        const normPeriod = normalizePeriodKey(pickedPeriod);
+        if (!normPeriod || !PERIOD_PLANS[normPeriod]) return;
+
+        state.period = normPeriod;
         localStorage.setItem(STORAGE_KEYS.PERIOD, state.period);
         state.week = (state.period === getDefaultPeriodKey()) ? currentWeekCode : 'W1';
         state.defterFilter = state.week;
         state.expandedCat = null;
+
+        const hasLocalCache = loadCachedPeriodSnapshot(state.period);
+        if (hasLocalCache && state.apiUrl && state.apiSecret) {
+          state.isLive = true;
+          state.lastSyncedAt = 'Önbellek';
+        }
+
+        // 1. Anında Yerel Çizim (0 ms)
         render({ animateGauges: true });
+
         const pObj = PERIOD_PLANS[state.period];
         showToast(`${pObj ? pObj.title : state.period} dönemine geçildi`);
+
+        // 2. Sessiz Arka Plan Senkronizasyonu (Stale-While-Revalidate)
+        if (state.apiUrl && state.apiSecret) {
+          syncLiveData(true);
+        }
       }
 
       function openMenuSheet() {
@@ -4614,24 +4828,48 @@
         }
       }
 
+      function setHeroSyncBarVisible(isVisible) {
+        state.isSyncingBg = Boolean(isVisible);
+        document.querySelectorAll('.hero-sync-bar').forEach((bar) => {
+          bar.classList.toggle('is-syncing', state.isSyncingBg);
+        });
+      }
+
       async function syncLiveData(silent) {
         if (!state.apiUrl || !state.apiSecret) return;
+        const targetPeriod = state.period;
+        const reqId = ++state.syncRequestSeq;
+        setHeroSyncBarVisible(true);
+
         try {
           if (!silent) showToast('Google E-Tablo senkronize ediliyor...');
-          const snap = await apiCall('snapshot', { period: state.period });
-          applySnapshotData(snap);
+          const snap = await apiCall('snapshot', { period: targetPeriod });
+
+          // Yarış Durumu (Race Condition) Koruması: Eski dönem yanıtını yoksay
+          if (reqId !== state.syncRequestSeq) return;
+
+          applySnapshotData(snap, targetPeriod);
           state.isLive = true;
           const now = new Date();
           state.lastSyncedAt = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
           try {
+            localStorage.setItem(getPeriodCacheKey(targetPeriod), JSON.stringify(snap));
             localStorage.setItem(STORAGE_KEYS.SNAPSHOT_CACHE, JSON.stringify(snap));
           } catch (_) {}
-          render();
+
+          if (state.period === targetPeriod) {
+            render();
+          }
           if (!silent) showToast('✓ Veriler Google E-Tablo ile güncellendi');
         } catch (err) {
+          if (reqId !== state.syncRequestSeq) return;
           state.isLive = false;
           render();
           if (!silent) showToast(err.message);
+        } finally {
+          if (reqId === state.syncRequestSeq) {
+            setHeroSyncBarVisible(false);
+          }
         }
       }
 
@@ -4657,7 +4895,7 @@
         }
 
         app.addEventListener('touchstart', (e) => {
-          if (isRefreshing || e.touches.length !== 1) {
+          if (isRefreshing || isAnyOverlayOpen() || e.touches.length !== 1) {
             pulling = false;
             return;
           }
@@ -4670,7 +4908,11 @@
         }, { passive: true });
 
         app.addEventListener('touchmove', (e) => {
-          if (!pulling || isRefreshing) return;
+          if (!pulling || isRefreshing || isAnyOverlayOpen()) {
+            pulling = false;
+            resetIndicator();
+            return;
+          }
           if (getTopScrollOffset() > 2) {
             pulling = false;
             resetIndicator();
@@ -4690,6 +4932,10 @@
         app.addEventListener('touchend', async (e) => {
           if (!pulling) return;
           pulling = false;
+          if (isAnyOverlayOpen()) {
+            resetIndicator();
+            return;
+          }
           const endY = e.changedTouches[0] ? e.changedTouches[0].clientY : startY;
           const deltaY = endY - startY;
           if (!isRefreshing && deltaY >= 95 && getTopScrollOffset() <= 2) {
@@ -4715,24 +4961,24 @@
       }
 
       function renderDebtChoiceList() {
-        const isActiveDefaultPeriod = state.period === getDefaultPeriodKey();
-        const useLiveSheetFixed = isActiveDefaultPeriod && state.liveFixedPayments && Array.isArray(state.liveFixedPayments.items) && state.liveFixedPayments.items.length > 0;
+        const periodFixedLive = state.liveFixedPaymentsByPeriod[state.period];
+        const useLiveSheetFixed = periodFixedLive && Array.isArray(periodFixedLive.items) && periodFixedLive.items.length > 0;
         const fixedItems = useLiveSheetFixed
-          ? state.liveFixedPayments.items.map((it, i) => ({
+          ? periodFixedLive.items.map((it, i) => ({
               id: it.id || ('sf-' + i),
               name: it.name,
-              amount: Number(it.planned) || 0,
-              sheetPaid: Number(it.paid) || 0
+              amount: roundCents(it.planned),
+              sheetPaid: roundCents(it.paid)
             }))
           : getFixedChecklistForPeriod(state.period);
 
-        const periodTxs = state.transactions.filter(t => t.period === state.period && (t.source === 'Sabit Ödeme' || t.category === 'Sabit Giderler'));
+        const periodTxs = state.transactions.filter(t => t.period === state.period && (t.source === 'Sabit Ödeme' || normalizeTrLower(t.category) === 'sabit giderler'));
         const allChoices = fixedItems.filter(it => it.amount > 0).map(it => {
           const prefix = it.name.toLocaleUpperCase('tr-TR').slice(0, 12);
           const paid = (typeof it.sheetPaid === 'number' && it.sheetPaid > 0)
             ? it.sheetPaid
-            : periodTxs.filter(t => t.merchant.includes(prefix)).reduce((s, t) => s + (Number(t.amount) || 0), 0);
-          const rem = Math.max(0, Math.round((it.amount - paid) * 100) / 100);
+            : roundCents(periodTxs.filter(t => t.merchant.includes(prefix)).reduce((s, t) => s + (Number(t.amount) || 0), 0));
+          const rem = Math.max(0, roundCents(it.amount - paid));
           return { id: it.id, name: it.name, rem: rem, total: it.amount };
         }).concat([
           { id: 'custom-kmh', name: 'Ek Hesap (KMH) Borç Ödemesi', rem: 0, total: 0 }
@@ -4743,7 +4989,7 @@
         container.innerHTML = allChoices.map(ch => `
           <button type="button" class="debt-choice-btn ${state.selectedDebtId === ch.id ? 'selected' : ''}" data-action="pick-debt-choice" data-debt-id="${ch.id}">
             <span class="tx-merchant" style="font-size:12.5px;">${ch.name}</span>
-            <span class="num" style="font-size:12px;font-weight:800;color:${ch.rem > 0 ? '#D92D20' : '#008744'};flex-shrink:0;">
+            <span class="num" style="font-size:12px;font-weight:800;color:${ch.rem > 0 ? '#DC2626' : '#008744'};flex-shrink:0;">
               ${ch.total > 0 ? (ch.rem > 0 ? ('Kalan: ' + ch.rem.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' TL') : '✓ Tamam') : 'Serbest Tutar'}
             </span>
           </button>
@@ -4780,6 +5026,7 @@
         if (!modal.classList.contains('is-open')) {
           requestAnimationFrame(() => {
             modal.classList.add('is-open');
+            syncBodyScrollLock();
           });
           try {
             if (!history.state || history.state.activeModal !== modalId) {
@@ -4811,6 +5058,7 @@
           modal.style.transition = 'none';
           modal.classList.remove('is-open');
           modal.setAttribute('aria-hidden', 'true');
+          syncBodyScrollLock();
           void modal.offsetWidth;
           modal.style.transition = prevTransition;
           return;
@@ -4818,6 +5066,7 @@
 
         modal.classList.remove('is-open');
         modal.setAttribute('aria-hidden', 'true');
+        syncBodyScrollLock();
       }
 
       function setSubmitButtonLoading(btn, isLoading, defaultLabel) {
@@ -4900,21 +5149,24 @@
           btn.setAttribute('aria-expanded', state.heroDetailsOpen ? 'true' : 'false');
         } else if (act === 'toggle-cat') {
           const targetCat = btn.dataset.cat;
-          const willOpen = state.expandedCat !== targetCat;
-          state.expandedCat = willOpen ? targetCat : null;
+          const wasExpanded = state.expandedCat === targetCat;
+          state.expandedCat = wasExpanded ? null : targetCat;
 
-          const allTriggers = document.querySelectorAll('.cat-card-trigger[data-cat]');
+          const allTriggers = document.querySelectorAll('.cat-card-trigger');
           if (allTriggers.length > 0) {
-            allTriggers.forEach((trig) => {
-              const shell = trig.closest('.cat-card-shell');
+            allTriggers.forEach((tr) => {
+              const isMatch = tr.dataset.cat === state.expandedCat;
+              tr.classList.toggle('is-expanded', isMatch);
+              tr.setAttribute('aria-expanded', isMatch ? 'true' : 'false');
+              const subEl = tr.querySelector('.cat-ratio-sub');
+              if (subEl) {
+                subEl.textContent = subEl.textContent.replace(/[▴›]$/, isMatch ? '▴' : '›');
+              }
+              const shell = tr.closest('.cat-card-shell');
               const drawerWrap = shell ? shell.querySelector('.cat-drawer-wrap') : null;
-              const arrowEl = trig.querySelector('.cat-ratio-arrow');
-              const isMatch = willOpen && trig.dataset.cat === targetCat;
-
-              trig.classList.toggle('is-expanded', isMatch);
-              trig.setAttribute('aria-expanded', isMatch ? 'true' : 'false');
-              if (drawerWrap) drawerWrap.classList.toggle('is-open', isMatch);
-              if (arrowEl) arrowEl.textContent = isMatch ? '▴' : '›';
+              if (drawerWrap) {
+                drawerWrap.classList.toggle('is-open', isMatch);
+              }
             });
           } else {
             render();
@@ -4976,7 +5228,7 @@
               dateText: 'Bugün · Şimdi',
               merchant: customName.toLocaleUpperCase('tr-TR'),
               category: 'Sabit Giderler',
-              amount: amt,
+              amount: roundCents(amt),
               source: 'Sabit Ödeme'
             });
             render();
@@ -4988,7 +5240,7 @@
           setSubmitButtonLoading(btn, true, originalBtnText);
           try {
             const res = await apiCall('record_fixed_payment', {
-              amount: amt,
+              amount: roundCents(amt),
               name: customName,
               mode: 'add',
               period: state.period,
@@ -4996,22 +5248,22 @@
             });
             closeDebtPayModal(false);
             if (res.fixedPayments && Array.isArray(res.fixedPayments.items)) {
-              state.liveFixedPayments = res.fixedPayments;
+              state.liveFixedPaymentsByPeriod[state.period] = res.fixedPayments;
             }
             if (res.transaction) {
               state.transactions.unshift({
                 id: res.transaction.id || ('fixed-' + Date.now()),
-                period: res.transaction.period || state.period,
+                period: normalizePeriodKey(res.transaction.period || state.period) || state.period,
                 week: res.transaction.week || currentWeekCode,
                 dateText: 'Bugün · Şimdi',
                 merchant: res.transaction.merchant || customName.toLocaleUpperCase('tr-TR'),
                 category: 'Sabit Giderler',
-                amount: Number(res.transaction.amount) || amt,
+                amount: roundCents(res.transaction.amount) || roundCents(amt),
                 source: 'Sabit Ödeme'
               });
             }
             if (res.manualCash !== undefined && Number(res.manualCash) > 0) {
-              state.bankCash = Number(res.manualCash);
+              state.bankCash = roundCents(res.manualCash);
               localStorage.setItem(STORAGE_KEYS.BANK_CASH, String(state.bankCash));
             }
             render();
@@ -5041,7 +5293,7 @@
           const tx = state.transactions.find(t => t.id === state.editingFixedTxId);
           if (!tx) return;
           const newMerch = document.getElementById('edit-fixed-merchant').value.trim().toLocaleUpperCase('tr-TR');
-          const newAmt = parseFloat(document.getElementById('edit-fixed-amount').value);
+          const newAmt = roundCents(parseFloat(document.getElementById('edit-fixed-amount').value));
           if (!newMerch || !newAmt || newAmt <= 0) {
             showToast('Geçerli borç adı ve tutar girin.');
             return;
@@ -5061,6 +5313,7 @@
               id: tx.id,
               merchant: newMerch,
               amount: newAmt,
+              week: tx.week,
               category: 'Sabit Giderler'
             });
             tx.merchant = newMerch;
@@ -5143,7 +5396,7 @@
           renderAddCatGrid();
         } else if (act === 'submit-expense') {
           if (btn.disabled) return;
-          const amt = parseFloat(document.getElementById('add-amount').value);
+          const amt = roundCents(parseFloat(document.getElementById('add-amount').value));
           const merch = document.getElementById('add-merchant').value.trim().toLocaleUpperCase('tr-TR');
           const wk = document.getElementById('add-week').value || state.week;
           if (!amt || amt <= 0 || !merch) {
@@ -5185,12 +5438,12 @@
             closeAddExpenseModal(false);
             const createdTx = {
               id: res.id,
-              period: res.period || state.period,
+              period: normalizePeriodKey(res.period || state.period) || state.period,
               week: res.week || wk,
               dateText: 'Bugün · Şimdi',
               merchant: res.merchant || merch,
               category: res.category || state.selectedAddCat,
-              amount: Number(res.amount) || amt,
+              amount: roundCents(res.amount) || amt,
               source: 'Mobil Kokpit'
             };
             state.transactions.unshift(createdTx);
@@ -5213,12 +5466,10 @@
           document.getElementById('edit-modal-sub').textContent = formatReceiptDateBadge(tx);
           document.getElementById('edit-modal-amount-hero').innerHTML = formatMoney(tx.amount, { decimals: true, prefix: '-' });
           document.getElementById('edit-tx-amount').value = String(tx.amount);
-          document.getElementById('edit-tx-merchant').value = toTitleCaseTr(tx.merchant);
-          document.getElementById('edit-tx-week').value = ['W1', 'W2', 'W3', 'W4'].includes(tx.week) ? tx.week : state.week;
+          document.getElementById('edit-tx-week').value = ['W1', 'W2', 'W3', 'W4'].includes(tx.week) ? tx.week : 'W1';
+          document.getElementById('edit-tx-merchant').value = tx.merchant;
           document.getElementById('edit-modal-learn').checked = false;
 
-          const saveBtn = document.getElementById('edit-modal-save-btn');
-          setSubmitButtonLoading(saveBtn, false, 'Değişiklikleri Kaydet');
           const delBtn = document.getElementById('edit-modal-delete-btn');
           delBtn.textContent = 'İşlemi Sil';
           delBtn.classList.remove('btn-danger-solid');
@@ -5226,12 +5477,12 @@
           renderEditCatGrid();
           openTxDetailPage();
         } else if (act === 'close-tx-detail') {
+          state.confirmDeleteTxId = null;
           closeTxDetailPage(false);
         } else if (act === 'pick-edit-cat') {
           state.selectedEditCat = btn.dataset.cat;
           renderEditCatGrid();
         } else if (act === 'save-edited-category') {
-          if (btn.disabled) return;
           const tx = state.transactions.find(t => t.id === state.editingTxId);
           if (!tx || !state.selectedEditCat) return;
 
@@ -5241,152 +5492,149 @@
           const learnRule = document.getElementById('edit-modal-learn').checked;
 
           if (!rawAmt || rawAmt <= 0 || !rawMerch) {
-            showToast('Lütfen geçerli tutar ve iş yeri girin.');
+            showToast('Lütfen geçerli tutar ve iş yeri adı girin.');
             return;
           }
 
-          const roundedAmt = Math.round(rawAmt * 100) / 100;
+          const roundedAmt = roundCents(rawAmt);
           const prevMerchant = tx.merchant;
-          const amountOrMerchantChanged = Math.abs(roundedAmt - Number(tx.amount)) > 0.001 || rawMerch !== prevMerchant;
+          const amountOrMerchantChanged = Math.abs(roundedAmt - Number(tx.amount)) > 0.001 || rawMerch !== prevMerchant || nextWeek !== tx.week;
           const categoryChanged = normalizeTrLower(state.selectedEditCat) !== normalizeTrLower(tx.category) || learnRule;
 
-          if (!state.apiUrl || !state.apiSecret) {
-            closeTxDetailPage(false);
+          closeTxDetailPage(false);
+
+          const applyLocalEdit = () => {
             tx.amount = roundedAmt;
             tx.merchant = rawMerch;
             tx.week = nextWeek;
             tx.category = state.selectedEditCat;
             if (learnRule) {
-              state.transactions.forEach(t => {
-                if (t.merchant === prevMerchant || t.merchant === rawMerch) {
-                  t.category = state.selectedEditCat;
+              const targetOld = normalizeTrLower(prevMerchant);
+              const targetNew = normalizeTrLower(rawMerch);
+              state.transactions.forEach(item => {
+                const mNorm = normalizeTrLower(item.merchant);
+                if (mNorm === targetOld || mNorm === targetNew) {
+                  item.category = state.selectedEditCat;
                 }
               });
             }
+          };
+
+          if (!state.apiUrl || !state.apiSecret) {
+            applyLocalEdit();
             render();
-            showToast('✓ İşlem güncellendi');
+            showToast('Değişiklikler güncellendi (Örnek Mod)');
             return;
           }
 
-          const originalBtnText = btn.textContent;
-          setSubmitButtonLoading(btn, true, originalBtnText);
           try {
             if (amountOrMerchantChanged) {
               await apiCall('update_expense', {
                 id: tx.id,
                 merchant: rawMerch,
                 amount: roundedAmt,
+                week: nextWeek,
                 category: state.selectedEditCat
               });
             }
             if (categoryChanged) {
               await apiCall('update_category', {
                 id: tx.id,
-                category: state.selectedEditCat,
+                merchant: rawMerch,
+                newCategory: state.selectedEditCat,
                 learnRule: learnRule
               });
             }
-
-            closeTxDetailPage(false);
-            tx.amount = roundedAmt;
-            tx.merchant = rawMerch;
-            tx.week = nextWeek;
-            tx.category = state.selectedEditCat;
-            if (learnRule) {
-              state.transactions.forEach(t => {
-                if (t.merchant === prevMerchant || t.merchant === rawMerch) {
-                  t.category = state.selectedEditCat;
-                }
-              });
-            }
+            applyLocalEdit();
             render();
-            showToast('✓ İşlem E-Tablo\'da güncellendi');
+            showToast(learnRule ? `✓ Tüm "${rawMerch}" işlemleri güncellendi!` : '✓ İşlem E-Tablo\'da güncellendi');
           } catch (err) {
             showToast(err.message);
-          } finally {
-            setSubmitButtonLoading(btn, false, originalBtnText);
           }
         } else if (act === 'request-delete-expense') {
           const tx = state.transactions.find(t => t.id === state.editingTxId);
           if (!tx) return;
           const delBtn = document.getElementById('edit-modal-delete-btn');
+
           if (state.confirmDeleteTxId !== tx.id) {
             state.confirmDeleteTxId = tx.id;
-            delBtn.textContent = 'Emin misiniz? Silmek için tekrar dokunun';
+            delBtn.textContent = '⚠️ Emin misiniz? Silmek için tekrar dokunun';
             delBtn.classList.add('btn-danger-solid');
             return;
           }
-          const deletedSnapshot = Object.assign({}, tx);
+
           closeTxDetailPage(false);
+          const deletedSnapshot = Object.assign({}, tx);
+
           if (!state.apiUrl || !state.apiSecret) {
             state.transactions = state.transactions.filter(t => t.id !== tx.id);
             state.lastDeletedTx = deletedSnapshot;
             state.lastAddedTx = null;
             render();
-            showToast(`"${toTitleCaseTr(tx.merchant)}" silindi`, true);
+            showToast(`"${deletedSnapshot.merchant}" silindi`, true);
             return;
           }
+
           try {
             await apiCall('delete_expense', { id: tx.id });
             state.transactions = state.transactions.filter(t => t.id !== tx.id);
             state.lastDeletedTx = deletedSnapshot;
             state.lastAddedTx = null;
             render();
-            showToast(`"${toTitleCaseTr(tx.merchant)}" silindi`, true);
+            showToast(`"${deletedSnapshot.merchant}" E-Tablo'dan silindi`, true);
           } catch (err) {
             showToast(err.message);
           }
         } else if (act === 'undo-last') {
-          if (state.lastDeletedTx) {
-            const toRestore = state.lastDeletedTx;
-            state.lastDeletedTx = null;
-            document.getElementById('toast-box').classList.add('hidden');
-            if (!state.apiUrl || !state.apiSecret) {
-              state.transactions.unshift(toRestore);
-              render();
-              showToast('✓ Silinen işlem geri yüklendi');
-              return;
-            }
-            try {
-              const restored = await apiCall('restore_expense', { id: toRestore.id });
-              state.transactions.unshift(Object.assign({}, toRestore, restored || {}));
-              render();
-              showToast('✓ Silinen işlem E-Tablo\'ya geri yüklendi');
-            } catch (err) {
-              showToast(err.message);
-            }
-            return;
-          }
-
-          if (!state.lastAddedTx) return;
-          const removed = state.lastAddedTx;
-          state.lastAddedTx = null;
           document.getElementById('toast-box').classList.add('hidden');
-          if (!state.apiUrl || !state.apiSecret) {
-            state.transactions = state.transactions.filter(t => t.id !== removed.id);
+          if (state.lastAddedTx) {
+            const target = state.lastAddedTx;
+            state.lastAddedTx = null;
+            if (state.apiUrl && state.apiSecret && !String(target.id).startsWith('demo-')) {
+              try {
+                await apiCall('delete_expense', { id: target.id });
+              } catch (err) {
+                showToast(err.message);
+                return;
+              }
+            }
+            state.transactions = state.transactions.filter(t => t.id !== target.id);
             render();
-            showToast('Son işlem geri alındı');
-            return;
-          }
-          try {
-            await apiCall('delete_expense', { id: removed.id });
-            state.transactions = state.transactions.filter(t => t.id !== removed.id);
+            showToast('Son eklenen işlem geri alındı');
+          } else if (state.lastDeletedTx) {
+            const restored = state.lastDeletedTx;
+            state.lastDeletedTx = null;
+            if (state.apiUrl && state.apiSecret && !String(restored.id).startsWith('demo-')) {
+              try {
+                const res = await apiCall('add_expense', {
+                  amount: restored.amount,
+                  merchant: restored.merchant,
+                  category: restored.category,
+                  period: restored.period,
+                  week: restored.week,
+                  source: restored.source || 'Geri Alındı'
+                });
+                restored.id = res.id || restored.id;
+              } catch (err) {
+                showToast(err.message);
+                return;
+              }
+            }
+            state.transactions.unshift(restored);
             render();
-            showToast('Son işlem geri alındı');
-          } catch (err) {
-            showToast(err.message);
+            showToast('Silinen işlem geri yüklendi');
           }
         } else if (act === 'save-settings') {
-          const urlVal = document.getElementById('settings-url').value.trim();
-          const secVal = document.getElementById('settings-secret').value.trim();
-          if (!urlVal || !secVal) {
-            showToast('URL ve güvenlik anahtarını girin.');
+          const url = document.getElementById('settings-url').value.trim();
+          const sec = document.getElementById('settings-secret').value.trim();
+          if (!url || !sec) {
+            showToast('URL ve güvenlik anahtarı boş bırakılamaz.');
             return;
           }
-          state.apiUrl = urlVal;
-          state.apiSecret = secVal;
-          localStorage.setItem(STORAGE_KEYS.URL, urlVal);
-          localStorage.setItem(STORAGE_KEYS.SECRET, secVal);
+          state.apiUrl = url;
+          state.apiSecret = sec;
+          localStorage.setItem(STORAGE_KEYS.URL, url);
+          localStorage.setItem(STORAGE_KEYS.SECRET, sec);
           closeModalById('settings-modal', false);
           await syncLiveData(false);
         } else if (act === 'forget-settings') {
@@ -5397,89 +5645,82 @@
           localStorage.removeItem(STORAGE_KEYS.URL);
           localStorage.removeItem(STORAGE_KEYS.SECRET);
           localStorage.removeItem(STORAGE_KEYS.SNAPSHOT_CACHE);
+          Object.keys(PERIOD_PLANS).forEach((pKey) => {
+            localStorage.removeItem(getPeriodCacheKey(pKey));
+          });
           closeModalById('settings-modal', false);
           render();
           showToast('Bağlantı bilgileri temizlendi');
         } else if (act === 'close-modal') {
           closeModalById(btn.dataset.modal, false);
-        } else if (act === 'close-modal-backdrop' && e.target === btn) {
-          closeModalById(btn.id, false);
         }
       });
 
       document.addEventListener('input', (e) => {
         if (e.target && e.target.id === 'edit-tx-amount') {
-          const liveAmt = parseFloat(e.target.value);
+          const val = parseFloat(e.target.value);
           const heroEl = document.getElementById('edit-modal-amount-hero');
-          if (heroEl) {
-            heroEl.innerHTML = formatMoney(!isNaN(liveAmt) && liveAmt > 0 ? liveAmt : 0, { decimals: true, prefix: '-' });
+          if (heroEl && !isNaN(val) && val > 0) {
+            heroEl.innerHTML = formatMoney(val, { decimals: true, prefix: '-' });
           }
           return;
         }
         if (e.target && e.target.id === 'edit-fixed-amount') {
-          const liveFixedAmt = parseFloat(e.target.value);
-          const fixedHeroEl = document.getElementById('edit-fixed-amount-hero');
-          if (fixedHeroEl) {
-            fixedHeroEl.innerHTML = formatMoney(!isNaN(liveFixedAmt) && liveFixedAmt > 0 ? liveFixedAmt : 0, { decimals: true });
+          const val = parseFloat(e.target.value);
+          const heroEl = document.getElementById('edit-fixed-amount-hero');
+          if (heroEl && !isNaN(val) && val > 0) {
+            heroEl.innerHTML = formatMoney(val, { decimals: true });
           }
           return;
         }
         if (e.target && e.target.dataset.action === 'search-input') {
-          const caretPos = e.target.selectionStart;
           state.search = e.target.value;
+          const pos = e.target.selectionStart;
           render();
           const nextInput = document.getElementById('defter-search-input');
           if (nextInput) {
             nextInput.focus();
-            if (typeof caretPos === 'number') {
-              nextInput.setSelectionRange(caretPos, caretPos);
-            }
+            nextInput.setSelectionRange(pos, pos);
           }
         }
       });
 
-      document.addEventListener('focusin', (e) => {
-        const target = e.target;
-        if (target && target.tagName === 'INPUT' && (target.closest('#add-modal') || target.closest('#debt-pay-modal'))) {
-          setTimeout(() => {
-            target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          }, 180);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          const txPage = document.getElementById('tx-detail-page');
+          if (txPage && txPage.classList.contains('is-open')) {
+            state.confirmDeleteTxId = null;
+            closeTxDetailPage(false);
+            return;
+          }
+          ['period-picker-modal', 'settings-modal', 'menu-modal', 'add-modal', 'debt-pay-modal', 'edit-fixed-modal'].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el && el.classList.contains('is-open')) {
+              closeModalById(id, false);
+            }
+          });
         }
       });
 
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
       }
 
-      if ('scrollRestoration' in history) {
-        history.scrollRestoration = 'manual';
-      }
-
-      try {
-        const cachedRaw = localStorage.getItem(STORAGE_KEYS.SNAPSHOT_CACHE);
-        if (cachedRaw && state.apiUrl && state.apiSecret) {
-          applySnapshotData(JSON.parse(cachedRaw));
+      if (state.apiUrl && state.apiSecret) {
+        if (loadCachedPeriodSnapshot(state.period)) {
           state.isLive = true;
           state.lastSyncedAt = 'Önbellek';
         }
-      } catch (_) {}
+      }
 
       applyTheme();
       enforceDefaultCuzdanOnLaunch();
       setupPullToRefresh();
 
-      window.addEventListener('pageshow', (evt) => {
-        if (evt.persisted) {
-          enforceDefaultCuzdanOnLaunch();
-        } else {
-          resetAllScrollPositions();
-        }
-      });
-
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') {
-          resetAllScrollPositions();
-        }
+      window.addEventListener('pageshow', () => {
+        enforceDefaultCuzdanOnLaunch();
       });
 
       if (state.apiUrl && state.apiSecret) {
