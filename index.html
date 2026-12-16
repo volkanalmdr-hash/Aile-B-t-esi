@@ -36,56 +36,56 @@
       --bg-shell: #F2F4F7;
       --bg-body: #F2F4F7;
       --bg-card: #FFFFFF;
-      --bg-subtle: #F7F9FB;
-      --bg-track: #E5E9F0;
-      --bg-input: #F7F9FB;
+      --bg-subtle: #F5F7FA;
+      --bg-track: #E6EBF1;
+      --bg-input: #F8FAFC;
       --bg-close: #ECEFF4;
-      --border-card: #E2E6EC;
+      --border-card: #E2E8F0;
       --border-input: #CBD5E1;
-      --text-primary: #111827;
-      --text-secondary: #1F2937;
-      --text-muted: #525B68;
-      --text-subtle: #6B7280;
-      --brand-navy: #0284C7;
-      --brand-blue: #0284C7;
-      --brand-blue-soft: #E0F2FE;
-      --brand-blue-border: #BAE6FD;
-      --brand-blue-text: #0284C7;
+      --text-primary: #072146;
+      --text-secondary: #1E3A5F;
+      --text-muted: #5A6877;
+      --text-subtle: #64748B;
+      --brand-navy: #0066B3;
+      --brand-blue: #0066B3;
+      --brand-blue-soft: #E6F2FA;
+      --brand-blue-border: #BAE0F7;
+      --brand-blue-text: #0066B3;
       --accent: #008744;
       --accent-hover: #006E37;
       --accent-soft: #E6F6EE;
       --accent-border: #B7E4CC;
       --nav-bg: rgba(255, 255, 255, 0.97);
       --nav-active-color: #008744;
-      --nav-inactive-color: #8E96A0;
-      --shadow-card: 0 2px 8px rgba(15, 23, 42, 0.04);
+      --nav-inactive-color: #64748B;
+      --shadow-card: 0 2px 10px rgba(7, 33, 70, 0.045);
       --hero-bg: #FFFFFF;
-      --hero-border: #E2E6EC;
-      --hero-shadow: 0 3px 14px rgba(15, 23, 42, 0.05);
-      --hero-text: #111827;
-      --hero-subtext: #525B68;
-      --hero-label-blue: #0284C7;
-      --hero-chevron-bg: #E0F2FE;
-      --hero-chevron-fg: #0284C7;
-      --hero-pill-bg: #F7F9FB;
-      --hero-pill-border: transparent;
-      --hero-val-pos: #111827;
-      --hero-val-zero: #6B7280;
-      --hero-val-neg: #FF5A5F;
+      --hero-border: #E2E8F0;
+      --hero-shadow: 0 2px 10px rgba(7, 33, 70, 0.045);
+      --hero-text: #072146;
+      --hero-subtext: #5A6877;
+      --hero-label-blue: #0066B3;
+      --hero-chevron-bg: #E6F2FA;
+      --hero-chevron-fg: #0066B3;
+      --hero-pill-bg: #F5F7FA;
+      --hero-pill-border: #E6EBF1;
+      --hero-val-pos: #072146;
+      --hero-val-zero: #64748B;
+      --hero-val-neg: #E11D48;
       --hero-wallet-bg: #E6F6EE;
       --hero-wallet-border: #B7E4CC;
       --hero-wallet-fg: #008744;
-      --hero-track-bg: #E5E9F0;
-      --hero-fill-color: #0284C7;
-      --week-pill-bg: #F7F9FB;
-      --week-pill-border: #E2E6EC;
-      --week-pill-fg: #1F2937;
+      --hero-track-bg: #E6EBF1;
+      --hero-fill-color: #0066B3;
+      --week-pill-bg: #F5F7FA;
+      --week-pill-border: #E6EBF1;
+      --week-pill-fg: #1E3A5F;
       --week-pill-active-bg: #008744;
       --week-pill-active-fg: #FFFFFF;
-      --cat-icon-bg: #F0F4F8;
-      --cat-icon-fg: #0284C7;
-      --cat-pos-val: #111827;
-      --progress-blue: #0284C7;
+      --cat-icon-bg: #E6F2FA;
+      --cat-icon-fg: #0066B3;
+      --cat-pos-val: #072146;
+      --progress-blue: #0066B3;
       --nav-plus-bg: #008744;
       --nav-plus-fg: #FFFFFF;
     }
@@ -554,7 +554,7 @@
 
     .dual-pill-card {
       background: var(--hero-pill-bg);
-      border: none;
+      border: 1px solid var(--hero-pill-border);
       border-radius: 13px;
       padding: 9px 10px;
       min-width: 0;
@@ -601,7 +601,7 @@
     /* Haftalık & Aylık Esnek Limit İlerleme Çubuğu */
     .pace-strip {
       background: var(--hero-pill-bg);
-      border: none;
+      border: 1px solid var(--hero-pill-border);
       border-radius: 12px;
       padding: 9px 11px;
       margin-bottom: 11px;
@@ -971,35 +971,106 @@
       will-change: width;
     }
 
+    /* Cüzdan Kategori Açılır Çekmecesi — 0.16s Seri Açılma/Kapanma & Defter Standardı Satırlar */
+    .cat-drawer-wrap {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      pointer-events: none;
+      transition: max-height 0.16s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.14s ease;
+    }
+
+    .cat-drawer-wrap.is-open {
+      max-height: 680px;
+      opacity: 1;
+      pointer-events: auto;
+    }
+
     .cat-drawer {
       background: var(--bg-subtle);
       border: 1px solid var(--progress-blue);
       border-top: 1px solid var(--border-card);
       border-bottom-left-radius: 14px;
       border-bottom-right-radius: 14px;
-      padding: 6px 14px 12px;
-      margin-bottom: 12px;
-      animation: tabViewReveal 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+      padding: 0 0 10px;
+    }
+
+    .cat-drawer-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cat-drawer-row {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border-card);
+      padding: 10px 14px;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+
+    .cat-drawer-row:active {
+      transform: scale(0.985);
+      background: var(--bg-card);
+    }
+
+    .cat-drawer-row-left {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .cat-drawer-row-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      text-align: right;
+      flex-shrink: 0;
+      margin-left: auto;
     }
 
     .cat-drawer-empty {
-      font-size: 12.5px;
+      font-size: 12px;
       color: var(--text-subtle);
-      padding: 10px 0;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-card);
+    }
+
+    .cat-quick-add-wrap {
+      padding: 10px 14px 0;
     }
 
     .cat-quick-add-btn {
       width: 100%;
-      margin-top: 8px;
+      height: 38px;
+      min-height: 38px;
+      max-height: 38px;
       background: var(--accent-soft);
-      border: 1px dashed var(--accent);
+      border: 1px dashed var(--accent-border);
       color: var(--accent);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 12.5px;
+      border-radius: 10px;
+      padding: 0 12px;
+      font-size: 12px;
       font-weight: 700;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
       cursor: pointer;
       font-family: inherit;
+    }
+
+    .cat-quick-add-btn:hover {
+      border-color: var(--accent);
     }
 
     .summary-box {
@@ -1150,11 +1221,16 @@
       align-items: center;
       height: 40px;
       background: var(--hero-pill-bg);
-      border: 1px solid var(--border-card);
+      border: 1px solid var(--hero-pill-border);
       border-radius: 12px;
       padding: 0 34px 0 36px;
       margin-bottom: 10px;
       transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .defter-search-box:focus-within {
+      border-color: var(--brand-blue);
+      box-shadow: 0 0 0 3px rgba(0, 102, 179, 0.14);
     }
 
     .defter-search-box:focus-within {
@@ -1996,7 +2072,7 @@
       width: 100%;
       margin-top: 6px;
       background: var(--hero-pill-bg);
-      border: 1px solid var(--border-card);
+      border: 1px solid var(--hero-pill-border);
       border-radius: 12px;
       padding: 12px 14px;
       display: flex;
@@ -2402,6 +2478,360 @@
       color: var(--brand-blue-text);
     }
 
+    /* Garanti BBVA Mobil Tam Sayfa Alt Ekranlar (Sağdan Sola Geçiş: translateX(100%) -> 0) */
+    .tx-detail-page,
+    .slide-page {
+      position: fixed;
+      inset: 0;
+      z-index: 1300;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+      pointer-events: none;
+    }
+
+    .tx-detail-page.is-open,
+    .slide-page.is-open {
+      transform: translateX(0);
+      pointer-events: auto;
+    }
+
+    #period-picker-modal,
+    #settings-modal {
+      z-index: 1320;
+    }
+
+    .slide-page-row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .slide-page-row-between .theme-toggle-btn {
+      flex-shrink: 0;
+    }
+
+    .tx-detail-shell {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-app);
+    }
+
+    .tx-detail-topbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+      background: var(--bg-app);
+      border-bottom: 1px solid var(--border-card);
+      flex-shrink: 0;
+    }
+
+    .tx-detail-back-btn {
+      width: 38px;
+      height: 38px;
+      min-width: 38px;
+      border-radius: 9999px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.18s ease;
+    }
+
+    .tx-detail-back-btn:active {
+      transform: scale(0.95);
+      background: var(--bg-card);
+    }
+
+    .tx-detail-back-btn svg {
+      width: 21px;
+      height: 21px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      display: block;
+    }
+
+    .tx-detail-topbar-title {
+      font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.015em;
+      line-height: 1.2;
+    }
+
+    .tx-detail-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px calc(28px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .receipt-summary-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .receipt-meta-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      max-width: 100%;
+      padding: 4px 11px;
+      border-radius: 9999px;
+      background: var(--hero-pill-bg);
+      border: 1px solid var(--hero-pill-border);
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 10px;
+    }
+
+    .receipt-hero-amount {
+      font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+      font-size: clamp(30px, 8.5vw, 38px);
+      font-weight: 800;
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      color: var(--hero-val-neg);
+      margin-bottom: 10px;
+    }
+
+    .receipt-cat-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 9999px;
+      background: var(--brand-blue-soft);
+      border: 1px solid var(--brand-blue-border);
+      color: var(--brand-blue-text);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .receipt-cat-badge svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .receipt-form-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 16px;
+      padding: 15px 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .receipt-edit-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .receipt-field-group {
+      margin-bottom: 11px;
+    }
+
+    .receipt-edit-grid .receipt-field-group {
+      margin-bottom: 0;
+    }
+
+    .receipt-input,
+    .receipt-select {
+      width: 100%;
+      height: 44px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-input);
+      border-radius: 12px;
+      padding: 0 12px;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-top: 4px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .receipt-input:focus,
+    .receipt-select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .receipt-cat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .receipt-cat-card {
+      appearance: none;
+      -webkit-appearance: none;
+      background: var(--bg-input);
+      border: 1.5px solid var(--border-card);
+      border-radius: 12px;
+      padding: 8px 6px;
+      min-height: 58px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      text-align: center;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-family: inherit;
+      min-width: 0;
+      transition: transform 0.1s ease, background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+
+    .receipt-cat-card:active {
+      transform: scale(0.975);
+    }
+
+    .receipt-cat-card svg {
+      width: 18px !important;
+      height: 18px !important;
+      min-width: 18px;
+      min-height: 18px;
+      max-width: 18px;
+      max-height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.85;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .receipt-cat-card span {
+      display: block;
+      width: 100%;
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1.2;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .receipt-cat-card.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      box-shadow: 0 2px 8px rgba(0, 168, 89, 0.16);
+    }
+
+    .receipt-learn-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .receipt-learn-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .receipt-actions-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .btn-receipt-save {
+      width: 100%;
+      height: 46px;
+      background: var(--accent);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 999px;
+      font-size: 14.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      font-family: inherit;
+      box-shadow: 0 4px 14px rgba(0, 135, 68, 0.28);
+      transition: transform 0.1s ease, background-color 0.18s ease, opacity 0.18s ease;
+    }
+
+    .btn-receipt-save:active {
+      transform: scale(0.975);
+      background: var(--accent-hover);
+    }
+
+    .btn-receipt-delete {
+      width: 100%;
+      height: 42px;
+      background: rgba(239, 68, 68, 0.08);
+      color: #EF4444;
+      border: none;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.1s ease, background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .btn-receipt-delete:active {
+      transform: scale(0.975);
+    }
+
+    .btn-receipt-delete.btn-danger-solid {
+      background: #EF4444 !important;
+      color: #FFFFFF !important;
+    }
+
     .btn-secondary {
       width: 100%;
       background: var(--bg-track);
@@ -2510,9 +2940,9 @@
       padding: 10px 16px;
       border-radius: 9999px;
       font-size: 12.5px;
-      font-weight: 600;
-      z-index: 150;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      font-weight: 700;
+      z-index: 1500;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
       display: flex;
       align-items: center;
       gap: 10px;
@@ -2520,7 +2950,7 @@
     }
 
     .toast-undo-btn {
-      background: var(--brand-blue);
+      background: var(--accent);
       color: #FFFFFF;
       border: none;
       border-radius: 9999px;
@@ -2528,17 +2958,21 @@
       font-size: 11px;
       font-weight: 800;
       cursor: pointer;
+      font-family: inherit;
     }
 
-    @media (max-width: 380px) {
-      .hero-card { padding: 14px 12px 13px; }
-      .cat-card-trigger { padding: 10px 12px; gap: 10px; }
+    @media (max-width: 415px) {
+      .hero-wallet-badge {
+        padding: 4px 8px;
+        font-size: 11px;
+      }
+      .cat-card-trigger { padding: 10px 12px; }
       .cat-mono-badge { width: 34px; height: 34px; min-width: 34px; }
       .cat-name { font-size: 13px; }
     }
   </style>
 </head>
-<body data-theme="light">
+<body>
   <div id="app" class="app-shell">
     <div id="ptr-indicator" class="ptr-indicator" aria-hidden="true">
       <span class="ptr-spinner">↻</span>
@@ -2547,18 +2981,18 @@
     <main id="main-content"></main>
   </div>
 
-  <!-- Alt Navigasyon Çubuğu (4 Eşit Sütunlu Simetrik Garanti BBVA Mobil Barı) -->
-  <nav class="bottom-nav">
+  <!-- Alt Navigasyon Çubuğu (4 Eşit Sütun) -->
+  <nav class="bottom-nav" aria-label="Alt menü">
     <button type="button" id="nav-cuzdan" class="nav-btn active" data-action="switch-tab" data-tab="cuzdan">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
       <span>Cüzdan</span>
     </button>
     <button type="button" id="nav-defter" class="nav-btn" data-action="switch-tab" data-tab="defter">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
       <span>Defter</span>
     </button>
     <button type="button" id="nav-plan" class="nav-btn" data-action="switch-tab" data-tab="plan">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
       <span>Hedef Kağıdı</span>
     </button>
     <button type="button" id="nav-smart-action" class="nav-btn" data-action="smart-primary-action" aria-label="İşlemler">
@@ -2569,172 +3003,277 @@
     </button>
   </nav>
 
-  <!-- Üç Nokta (⋮) Dönem, Görünüm & Bağlantı Menüsü Çekmecesi -->
-  <div id="menu-modal" class="modal-backdrop hidden" data-action="close-modal-backdrop" data-modal="menu-modal">
-    <div class="modal-sheet">
-      <div class="sheet-handle"></div>
-      <div class="modal-header">
-        <h3 class="modal-title">Dönem & Sistem Menüsü</h3>
-        <button type="button" class="modal-close" data-action="close-modal" data-modal="menu-modal">✕</button>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Bütçe Dönemi Seçin (15 Ay)</label>
-        <button type="button" id="menu-period-trigger" class="period-trigger-card" data-action="open-period-picker" aria-label="Bütçe Dönemi Seçin">
-          <span id="menu-period-label" class="period-trigger-text"></span>
-          <span class="period-trigger-chevron" aria-hidden="true">›</span>
+  <!-- Üç Nokta (⋮) Dönem, Görünüm & Bağlantı Menüsü Tam Sayfası -->
+  <section id="menu-modal" class="slide-page" aria-hidden="true" role="dialog" aria-labelledby="menu-page-title">
+    <div class="tx-detail-shell">
+      <header class="tx-detail-topbar">
+        <button type="button" class="tx-detail-back-btn" data-action="close-modal" data-modal="menu-modal" aria-label="Geri dön">
+          <svg viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
         </button>
-      </div>
-      <div class="theme-switch-card">
-        <div>
-          <div style="font-size:13px;font-weight:800;">Görünüm Teması</div>
-          <p id="menu-theme-sub" class="page-sub">Aydınlık tema aktif</p>
-        </div>
-        <button type="button" id="menu-theme-toggle-btn" class="theme-toggle-btn" data-action="toggle-theme">🌙 Karanlık</button>
-      </div>
-      <div class="sync-status-card">
-        <div>
-          <div style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;">
-            <span id="menu-status-dot" class="status-dot"></span>
-            <span>Google E-Tablo Köprüsü</span>
+        <h2 id="menu-page-title" class="tx-detail-topbar-title">Dönem & Sistem Ayarları</h2>
+      </header>
+      <div class="tx-detail-scroll">
+        <div class="receipt-form-card">
+          <div class="receipt-field-group" style="margin-bottom:0;">
+            <label class="form-label">Bütçe Dönemi Seçin (15 Ay)</label>
+            <button type="button" id="menu-period-trigger" class="period-trigger-card" data-action="open-period-picker" aria-label="Bütçe Dönemi Seçin">
+              <span id="menu-period-label" class="period-trigger-text"></span>
+              <span class="period-trigger-chevron" aria-hidden="true">›</span>
+            </button>
           </div>
-          <p id="menu-sync-sub" class="page-sub">Bağlantı durumu kontrol ediliyor</p>
         </div>
-        <button type="button" data-action="sync-now" class="theme-toggle-btn">↻ Yenile</button>
-      </div>
-      <div class="sheet-divider"></div>
-      <button type="button" class="btn-secondary" data-action="open-connection-settings">⚙️ Google E-Tablo Bağlantı Ayarları</button>
-    </div>
-  </div>
 
-  <!-- Özel Bütçe Dönemi Seçim Alt Çekmecesi -->
-  <div id="period-picker-modal" class="modal-backdrop hidden" data-action="close-modal-backdrop" data-modal="period-picker-modal">
-    <div class="modal-sheet period-picker-sheet">
-      <div class="sheet-handle"></div>
-      <div class="modal-header" style="margin-bottom:10px;">
-        <h3 class="modal-title">Bütçe Dönemi Seçin</h3>
-        <button type="button" class="modal-close" data-action="close-modal" data-modal="period-picker-modal">✕</button>
-      </div>
-      <div id="period-picker-list" class="period-picker-list"></div>
-    </div>
-  </div>
-
-  <!-- Minimalist Harcama Ekleme Alt Çekmecesi (add-modal) -->
-  <div id="add-modal" class="modal-backdrop hidden" data-action="close-modal-backdrop" data-modal="add-modal">
-    <div class="modal-sheet">
-      <div class="sheet-handle"></div>
-      <div class="form-group">
-        <label class="form-label" for="add-amount">Tutar (TL)</label>
-        <input id="add-amount" type="number" step="0.01" inputmode="decimal" class="form-input" placeholder="Örn: 350" />
-      </div>
-      <div class="form-group">
-        <label class="form-label" for="add-merchant">İş Yeri / Açıklama</label>
-        <input id="add-merchant" type="text" class="form-input" placeholder="Örn: ÖZYURT MARKET" />
-      </div>
-      <div class="form-group">
-        <label class="form-label" for="add-week">Hafta</label>
-        <select id="add-week" class="form-select">
-          <option value="W1">1. Hafta (5 – 11)</option>
-          <option value="W2">2. Hafta (12 – 18)</option>
-          <option value="W3">3. Hafta (19 – 25)</option>
-          <option value="W4">4. Hafta (26 – 4)</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Kategori</label>
-        <div id="add-category-grid" class="cat-option-grid"></div>
-      </div>
-      <button type="button" class="btn-primary" data-action="submit-expense">Harcamayı Kaydet</button>
-    </div>
-  </div>
-
-  <!-- Minimalist Sabit Gider & Borç Ödeme Alt Çekmecesi (debt-pay-modal) -->
-  <div id="debt-pay-modal" class="modal-backdrop hidden" data-action="close-modal-backdrop" data-modal="debt-pay-modal">
-    <div class="modal-sheet">
-      <div class="sheet-handle"></div>
-      <div class="form-group">
-        <label class="form-label">Ödenecek Borç / Sabit Kalem</label>
-        <div id="debt-choice-list" class="debt-chip-grid"></div>
-      </div>
-      <input id="debt-custom-name" type="hidden" />
-      <div class="form-group">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <label class="form-label" for="debt-pay-amount">Ödenecek Tutar (TL)</label>
-          <span id="debt-remaining-hint" class="text-brand" style="font-size:11px;font-weight:700;"></span>
+        <div class="receipt-form-card">
+          <div class="slide-page-row-between">
+            <div class="min-w-0">
+              <div style="font-size:13.5px;font-weight:800;">Görünüm Teması</div>
+              <p id="menu-theme-sub" class="page-sub">Aydınlık tema aktif</p>
+            </div>
+            <button type="button" id="menu-theme-toggle-btn" class="theme-toggle-btn" data-action="toggle-theme">🌙 Karanlık</button>
+          </div>
         </div>
-        <input id="debt-pay-amount" type="number" step="0.01" inputmode="decimal" class="form-input" placeholder="Örn: 5000" />
-      </div>
-      <button type="button" class="btn-primary" data-action="submit-debt-payment">Ödemeyi Yap ve E-Tabloya Yaz</button>
-    </div>
-  </div>
 
-  <!-- Yapılan Sabit Ödemeyi Düzenleme & Silme Penceresi -->
-  <div id="edit-fixed-modal" class="modal-backdrop hidden" data-action="close-modal-backdrop" data-modal="edit-fixed-modal">
-    <div class="modal-sheet">
-      <div class="sheet-handle"></div>
-      <div class="modal-header">
-        <div>
-          <h3 class="modal-title">Ödemeyi Düzenle veya Sil</h3>
-          <p id="edit-fixed-sub" class="page-sub"></p>
+        <div class="receipt-form-card">
+          <div class="slide-page-row-between">
+            <div class="min-w-0">
+              <div style="display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:800;">
+                <span id="menu-status-dot" class="status-dot"></span>
+                <span>Google E-Tablo Köprüsü</span>
+              </div>
+              <p id="menu-sync-sub" class="page-sub">Bağlantı durumu kontrol ediliyor</p>
+            </div>
+            <button type="button" data-action="sync-now" class="theme-toggle-btn">↻ Yenile</button>
+          </div>
         </div>
-        <button type="button" class="modal-close" data-action="close-modal" data-modal="edit-fixed-modal">✕</button>
-      </div>
-      <div class="form-group">
-        <label class="form-label" for="edit-fixed-merchant">Borç / Ödeme Adı</label>
-        <input id="edit-fixed-merchant" type="text" class="form-input" />
-      </div>
-      <div class="form-group">
-        <label class="form-label" for="edit-fixed-amount">Tutar (TL)</label>
-        <input id="edit-fixed-amount" type="number" step="0.01" inputmode="decimal" class="form-input" />
-      </div>
-      <button type="button" class="btn-primary" data-action="save-edited-fixed-payment">Değişiklikleri Kaydet</button>
-      <button type="button" id="edit-fixed-delete-btn" class="btn-danger-outline" data-action="delete-fixed-payment">🗑️ Bu Ödemeyi Sil</button>
-    </div>
-  </div>
 
-  <!-- Harcama Kategori Düzenleme & Silme Penceresi -->
-  <div id="edit-modal" class="modal-backdrop hidden" data-action="close-modal-backdrop" data-modal="edit-modal">
-    <div class="modal-sheet">
-      <div class="sheet-handle"></div>
-      <div class="modal-header">
-        <div>
-          <h3 id="edit-modal-merchant" class="modal-title">İşlem Detayı</h3>
-          <p id="edit-modal-sub" class="page-sub"></p>
+        <div class="receipt-actions-wrap">
+          <button type="button" class="btn-secondary" data-action="open-connection-settings">⚙️ Google E-Tablo Bağlantı Ayarları</button>
         </div>
-        <button type="button" class="modal-close" data-action="close-modal" data-modal="edit-modal">✕</button>
       </div>
-      <div class="form-group">
-        <label class="form-label">Kategori Seçin</label>
-        <div id="edit-category-options"></div>
-      </div>
-      <label class="page-sub" style="display:flex;align-items:center;gap:8px;margin:10px 0;">
-        <input id="edit-modal-learn" type="checkbox" />
-        <span>Bu iş yerinin tüm geçmiş işlemlerini de güncelle</span>
-      </label>
-      <button type="button" class="btn-primary" data-action="save-edited-category">Kategoriyi Kaydet</button>
-      <button type="button" id="edit-modal-delete-btn" class="btn-danger-outline" data-action="request-delete-expense">🗑️ Bu Harcamayı Sil</button>
     </div>
-  </div>
+  </section>
 
-  <!-- Google E-Tablo Bağlantı Ayarları Penceresi -->
-  <div id="settings-modal" class="modal-backdrop hidden" data-action="close-modal-backdrop" data-modal="settings-modal">
-    <div class="modal-sheet">
-      <div class="sheet-handle"></div>
-      <div class="modal-header">
-        <h3 class="modal-title">Google E-Tablo Bağlantısı</h3>
-        <button type="button" class="modal-close" data-action="close-modal" data-modal="settings-modal">✕</button>
+  <!-- Özel Bütçe Dönemi Seçim Tam Sayfası -->
+  <section id="period-picker-modal" class="slide-page" aria-hidden="true" role="dialog" aria-labelledby="period-picker-title">
+    <div class="tx-detail-shell">
+      <header class="tx-detail-topbar">
+        <button type="button" class="tx-detail-back-btn" data-action="close-modal" data-modal="period-picker-modal" aria-label="Geri dön">
+          <svg viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+        </button>
+        <h2 id="period-picker-title" class="tx-detail-topbar-title">Bütçe Dönemi Seçin</h2>
+      </header>
+      <div class="tx-detail-scroll">
+        <div class="receipt-form-card" style="padding:8px;">
+          <div id="period-picker-list" class="period-picker-list"></div>
+        </div>
       </div>
-      <div class="form-group">
-        <label class="form-label" for="settings-url">Apps Script Web App URL</label>
-        <input id="settings-url" type="url" class="form-input" placeholder="https://script.google.com/macros/s/.../exec" />
-      </div>
-      <div class="form-group">
-        <label class="form-label" for="settings-secret">Güvenlik Anahtarı (WEBHOOK_SECRET)</label>
-        <input id="settings-secret" type="password" class="form-input" placeholder="Güvenlik anahtarınızı girin" />
-      </div>
-      <button type="button" class="btn-primary" data-action="save-settings">Kaydet ve Bağlan</button>
-      <button type="button" class="btn-danger-outline" data-action="forget-settings">Bağlantı Bilgilerini Temizle</button>
     </div>
-  </div>
+  </section>
+
+  <!-- Tam Sayfa Harcama Ekleme Ekranı (add-modal) -->
+  <section id="add-modal" class="slide-page" aria-hidden="true" role="dialog" aria-labelledby="add-page-title">
+    <div class="tx-detail-shell">
+      <header class="tx-detail-topbar">
+        <button type="button" class="tx-detail-back-btn" data-action="close-modal" data-modal="add-modal" aria-label="Geri dön">
+          <svg viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+        </button>
+        <h2 id="add-page-title" class="tx-detail-topbar-title">Harcama Ekle</h2>
+      </header>
+      <div class="tx-detail-scroll">
+        <div class="receipt-form-card">
+          <div class="receipt-edit-grid">
+            <div class="receipt-field-group">
+              <label class="form-label" for="add-amount">Tutar (TL)</label>
+              <input id="add-amount" type="number" step="0.01" inputmode="decimal" class="receipt-input num" placeholder="Örn: 350" />
+            </div>
+            <div class="receipt-field-group">
+              <label class="form-label" for="add-week">Hafta</label>
+              <select id="add-week" class="receipt-select">
+                <option value="W1">1. Hafta (5 – 11)</option>
+                <option value="W2">2. Hafta (12 – 18)</option>
+                <option value="W3">3. Hafta (19 – 25)</option>
+                <option value="W4">4. Hafta (26 – 4)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="receipt-field-group">
+            <label class="form-label" for="add-merchant">İş Yeri / Açıklama</label>
+            <input id="add-merchant" type="text" class="receipt-input" placeholder="Örn: ÖZYURT MARKET" />
+          </div>
+
+          <div class="receipt-field-group" style="margin-bottom:0;">
+            <label class="form-label">Kategori</label>
+            <div id="add-category-grid" class="receipt-cat-grid"></div>
+          </div>
+        </div>
+
+        <div class="receipt-actions-wrap">
+          <button type="button" class="btn-receipt-save" data-action="submit-expense">Harcamayı Kaydet</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tam Sayfa Sabit Gider & Borç Ödeme Ekranı (debt-pay-modal) -->
+  <section id="debt-pay-modal" class="slide-page" aria-hidden="true" role="dialog" aria-labelledby="debt-pay-title">
+    <div class="tx-detail-shell">
+      <header class="tx-detail-topbar">
+        <button type="button" class="tx-detail-back-btn" data-action="close-modal" data-modal="debt-pay-modal" aria-label="Geri dön">
+          <svg viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+        </button>
+        <h2 id="debt-pay-title" class="tx-detail-topbar-title">Borç / Sabit Ödeme Yap</h2>
+      </header>
+      <div class="tx-detail-scroll">
+        <div class="receipt-form-card">
+          <div class="receipt-field-group" style="margin-bottom:0;">
+            <label class="form-label">Ödenecek Borç / Sabit Kalem</label>
+            <div id="debt-choice-list" class="debt-chip-grid"></div>
+          </div>
+          <input id="debt-custom-name" type="hidden" />
+        </div>
+
+        <div class="receipt-form-card">
+          <div class="receipt-field-group" style="margin-bottom:0;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <label class="form-label" for="debt-pay-amount">Ödenecek Tutar (TL)</label>
+              <span id="debt-remaining-hint" class="text-emerald" style="font-size:11.5px;font-weight:700;"></span>
+            </div>
+            <input id="debt-pay-amount" type="number" step="0.01" inputmode="decimal" class="receipt-input num" placeholder="Örn: 5000" />
+          </div>
+        </div>
+
+        <div class="receipt-actions-wrap">
+          <button type="button" class="btn-receipt-save" data-action="submit-debt-payment">Ödemeyi Yap ve E-Tabloya Yaz</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Yapılan Sabit Ödemeyi Düzenleme & Silme Tam Sayfası -->
+  <section id="edit-fixed-modal" class="slide-page" aria-hidden="true" role="dialog" aria-labelledby="edit-fixed-title">
+    <div class="tx-detail-shell">
+      <header class="tx-detail-topbar">
+        <button type="button" class="tx-detail-back-btn" data-action="close-modal" data-modal="edit-fixed-modal" aria-label="Geri dön">
+          <svg viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+        </button>
+        <h2 id="edit-fixed-title" class="tx-detail-topbar-title">Düzenle</h2>
+      </header>
+      <div class="tx-detail-scroll">
+        <div class="receipt-summary-card">
+          <span id="edit-fixed-sub" class="receipt-meta-pill"></span>
+          <div id="edit-fixed-amount-hero" class="receipt-hero-amount num text-brand"></div>
+          <span class="receipt-cat-badge">
+            <svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M10 10v8M14 10v8M19 10v8"/><path d="M3 18h18"/></svg>
+            <span>Sabit / Borç Ödemesi</span>
+          </span>
+        </div>
+
+        <div class="receipt-form-card">
+          <div class="receipt-field-group">
+            <label class="form-label" for="edit-fixed-merchant">Borç / Ödeme Adı</label>
+            <input id="edit-fixed-merchant" type="text" class="receipt-input" />
+          </div>
+          <div class="receipt-field-group" style="margin-bottom:0;">
+            <label class="form-label" for="edit-fixed-amount">Tutar (TL)</label>
+            <input id="edit-fixed-amount" type="number" step="0.01" inputmode="decimal" class="receipt-input num" />
+          </div>
+        </div>
+
+        <div class="receipt-actions-wrap">
+          <button type="button" class="btn-receipt-save" data-action="save-edited-fixed-payment">Değişiklikleri Kaydet</button>
+          <button type="button" id="edit-fixed-delete-btn" class="btn-receipt-delete" data-action="delete-fixed-payment">Bu Ödemeyi Sil</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Harcama Kategori Düzenleme & Silme Tam Sayfa Detay Ekranı (#tx-detail-page) -->
+  <section id="tx-detail-page" class="tx-detail-page" aria-hidden="true" role="dialog" aria-labelledby="tx-detail-title">
+    <div class="tx-detail-shell">
+      <header class="tx-detail-topbar">
+        <button type="button" class="tx-detail-back-btn" data-action="close-tx-detail" aria-label="Geri dön">
+          <svg viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+        </button>
+        <h2 id="tx-detail-title" class="tx-detail-topbar-title">İşlem Detayı</h2>
+      </header>
+
+      <div class="tx-detail-scroll">
+        <div class="receipt-summary-card">
+          <span id="edit-modal-sub" class="receipt-meta-pill"></span>
+          <div id="edit-modal-amount-hero" class="receipt-hero-amount num"></div>
+          <span id="edit-modal-cat-badge" class="receipt-cat-badge"></span>
+        </div>
+
+        <div class="receipt-form-card">
+          <div class="receipt-edit-grid">
+            <div class="receipt-field-group">
+              <label class="form-label" for="edit-tx-amount">Tutar (TL)</label>
+              <input id="edit-tx-amount" type="number" step="0.01" inputmode="decimal" class="receipt-input num" placeholder="0,00" />
+            </div>
+            <div class="receipt-field-group">
+              <label class="form-label" for="edit-tx-week">Hafta</label>
+              <select id="edit-tx-week" class="receipt-select">
+                <option value="W1">1. Hafta (5 – 11)</option>
+                <option value="W2">2. Hafta (12 – 18)</option>
+                <option value="W3">3. Hafta (19 – 25)</option>
+                <option value="W4">4. Hafta (26 – 4)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="receipt-field-group">
+            <label class="form-label" for="edit-tx-merchant">İş Yeri / Açıklama</label>
+            <input id="edit-tx-merchant" type="text" class="receipt-input" placeholder="İş yeri adı" />
+          </div>
+
+          <div class="receipt-field-group" style="margin-bottom:0;">
+            <label class="form-label">Kategori</label>
+            <div id="edit-category-options" class="receipt-cat-grid"></div>
+          </div>
+
+          <label class="receipt-learn-row">
+            <input id="edit-modal-learn" type="checkbox" />
+            <span>Bu iş yerinin tüm geçmiş işlemlerini de güncelle</span>
+          </label>
+        </div>
+
+        <div class="receipt-actions-wrap">
+          <button type="button" id="edit-modal-save-btn" class="btn-receipt-save" data-action="save-edited-category">Değişiklikleri Kaydet</button>
+          <button type="button" id="edit-modal-delete-btn" class="btn-receipt-delete" data-action="request-delete-expense">İşlemi Sil</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Google E-Tablo Bağlantı Ayarları Tam Sayfası -->
+  <section id="settings-modal" class="slide-page" aria-hidden="true" role="dialog" aria-labelledby="settings-page-title">
+    <div class="tx-detail-shell">
+      <header class="tx-detail-topbar">
+        <button type="button" class="tx-detail-back-btn" data-action="close-modal" data-modal="settings-modal" aria-label="Geri dön">
+          <svg viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+        </button>
+        <h2 id="settings-page-title" class="tx-detail-topbar-title">Google E-Tablo Bağlantısı</h2>
+      </header>
+      <div class="tx-detail-scroll">
+        <div class="receipt-form-card">
+          <div class="receipt-field-group">
+            <label class="form-label" for="settings-url">Apps Script Web App URL</label>
+            <input id="settings-url" type="url" class="receipt-input" placeholder="https://script.google.com/macros/s/.../exec" />
+          </div>
+          <div class="receipt-field-group" style="margin-bottom:0;">
+            <label class="form-label" for="settings-secret">Güvenlik Anahtarı (WEBHOOK_SECRET)</label>
+            <input id="settings-secret" type="password" class="receipt-input" placeholder="Güvenlik anahtarınızı girin" />
+          </div>
+        </div>
+
+        <div class="receipt-actions-wrap">
+          <button type="button" class="btn-receipt-save" data-action="save-settings">Kaydet ve Bağlan</button>
+          <button type="button" class="btn-receipt-delete" data-action="forget-settings">Bağlantı Bilgilerini Temizle</button>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <div id="toast-box" class="toast-box hidden">
     <span id="toast-text"></span>
@@ -2995,6 +3534,7 @@
         selectedEditCat: null,
         confirmDeleteTxId: null,
         lastAddedTx: null,
+        lastDeletedTx: null,
         isLive: false,
         lastSyncedAt: 'Örnek Mod',
         liveFixedPayments: null,
@@ -3067,13 +3607,13 @@
 
       function resolveCatStyle(catName) {
         const low = normalizeTrLower(catName);
-        if (low.includes('market') || low.includes('yemek')) return { iconKey: 'market', colorHex: '#0284C7', shortName: 'Market & Yemek' };
-        if (low.includes('diğer') || low.includes('diger')) return { iconKey: 'other', colorHex: '#0284C7', shortName: 'Diğer Harcamalar' };
-        if (low.includes('online')) return { iconKey: 'online', colorHex: '#0284C7', shortName: 'Online Alışveriş' };
-        if (low.includes('kozmetik')) return { iconKey: 'cosmetic', colorHex: '#0284C7', shortName: 'Kozmetik & Bakım' };
-        if (low.includes('fırın') || low.includes('ulaşım')) return { iconKey: 'transit', colorHex: '#0284C7', shortName: 'Fırın, Ulaşım & Sağlık' };
-        if (low.includes('volkan') || low.includes('kişisel')) return { iconKey: 'other', colorHex: '#0284C7', shortName: 'Volkan Harçlık' };
-        return { iconKey: 'other', colorHex: '#0284C7', shortName: normalizeCategoryDisplayName(catName) };
+        if (low.includes('market') || low.includes('yemek')) return { iconKey: 'market', colorHex: '#0066B3', shortName: 'Market & Yemek' };
+        if (low.includes('diğer') || low.includes('diger')) return { iconKey: 'other', colorHex: '#0066B3', shortName: 'Diğer Harcamalar' };
+        if (low.includes('online')) return { iconKey: 'online', colorHex: '#0066B3', shortName: 'Online Alışveriş' };
+        if (low.includes('kozmetik')) return { iconKey: 'cosmetic', colorHex: '#0066B3', shortName: 'Kozmetik & Bakım' };
+        if (low.includes('fırın') || low.includes('ulaşım')) return { iconKey: 'transit', colorHex: '#0066B3', shortName: 'Fırın, Ulaşım & Sağlık' };
+        if (low.includes('volkan') || low.includes('kişisel')) return { iconKey: 'other', colorHex: '#0066B3', shortName: 'Volkan Harçlık' };
+        return { iconKey: 'other', colorHex: '#0066B3', shortName: normalizeCategoryDisplayName(catName) };
       }
 
       function normalizeTrLower(val) {
@@ -3125,7 +3665,9 @@
         const txt = document.getElementById('toast-text');
         const undoBtn = document.getElementById('toast-undo-btn');
         txt.textContent = msg;
-        if (allowUndo && state.lastAddedTx && state.lastAddedTx.id) {
+        const canUndoAdd = Boolean(state.lastAddedTx && state.lastAddedTx.id);
+        const canUndoDelete = Boolean(state.lastDeletedTx && state.lastDeletedTx.id);
+        if (allowUndo && (canUndoAdd || canUndoDelete)) {
           undoBtn.classList.remove('hidden');
         } else {
           undoBtn.classList.add('hidden');
@@ -3321,8 +3863,8 @@
           statusText = `${weekNumText} · Harcama hızı planın %${pace.diffPct} üzerinde`;
         }
 
-        const barBlue = state.theme === 'dark' ? '#38BDF8' : '#0284C7';
-        const barRed = state.theme === 'dark' ? '#FF5A5F' : '#EF4444';
+        const barBlue = state.theme === 'dark' ? '#38BDF8' : '#0066B3';
+        const barRed = state.theme === 'dark' ? '#FF5A5F' : '#E11D48';
         const deferBars = Boolean(state.animateGauges);
 
         const catCardsHtml = state.categories.map(cat => {
@@ -3338,7 +3880,7 @@
 
           return `
             <div class="spendee-card cat-card-shell">
-              <button type="button" class="cat-card-trigger ${isExpanded ? 'is-expanded' : ''}" data-action="toggle-cat" data-cat="${cat.name}">
+              <button type="button" class="cat-card-trigger ${isExpanded ? 'is-expanded' : ''}" data-action="toggle-cat" data-cat="${cat.name}" aria-expanded="${isExpanded ? 'true' : 'false'}">
                 <span class="cat-mono-badge ${isOver ? 'is-over' : ''}">${getMonoCategorySvg(cat.iconKey || st.iconKey)}</span>
                 <div class="cat-mid-col">
                   <p class="cat-name">${displayTitle}</p>
@@ -3348,28 +3890,34 @@
                 </div>
                 <div class="cat-compact-right">
                   <span class="cat-rem-big num ${isOver ? 'text-rose' : ''}">${formatMoney(rem, { decimals: true })}</span>
-                  <span class="cat-ratio-sub num">${Math.round(spent).toLocaleString('tr-TR')} / ${Math.round(cat.weeklyLimit).toLocaleString('tr-TR')} TL ${isExpanded ? '▴' : '›'}</span>
+                  <span class="cat-ratio-sub num">${Math.round(spent).toLocaleString('tr-TR')} / ${Math.round(cat.weeklyLimit).toLocaleString('tr-TR')} TL <span class="cat-ratio-arrow">${isExpanded ? '▴' : '›'}</span></span>
                 </div>
               </button>
-              ${isExpanded ? `
+              <div class="cat-drawer-wrap ${isExpanded ? 'is-open' : ''}">
                 <div class="cat-drawer">
-                  ${catTxs.length > 0 ? catTxs.map((tx, idx) => `
-                    <button type="button" class="tx-row ${idx === 0 ? 'is-latest-tx' : 'is-older-tx'}" data-action="open-edit-tx" data-tx-id="${tx.id}">
-                      <div class="min-w-0">
-                        <p class="tx-merchant">${toTitleCaseTr(tx.merchant)}</p>
-                        <p class="tx-meta">${tx.dateText} · ${tx.source}</p>
-                      </div>
-                      <div class="tx-right">
-                        <p class="tx-amount num">${formatMoney(tx.amount, { decimals: true, prefix: '-' })}</p>
-                        <span class="tx-chevron">›</span>
-                      </div>
+                  ${catTxs.length > 0 ? `
+                    <div class="cat-drawer-list">
+                      ${catTxs.map((tx, idx) => `
+                        <button type="button" class="cat-drawer-row ${idx === 0 ? 'is-latest-tx' : 'is-older-tx'}" data-action="open-edit-tx" data-tx-id="${tx.id}">
+                          <div class="cat-drawer-row-left">
+                            <p class="tx-merchant">${toTitleCaseTr(tx.merchant)}</p>
+                            <p class="tx-meta">${tx.dateText} · ${tx.source}</p>
+                          </div>
+                          <div class="cat-drawer-row-right">
+                            <p class="tx-amount num">${formatMoney(tx.amount, { decimals: true, prefix: '-' })}</p>
+                            <span class="tx-chevron">›</span>
+                          </div>
+                        </button>
+                      `).join('')}
+                    </div>
+                  ` : `<p class="cat-drawer-empty">Bu kategoride henüz haftalık harcama bulunmuyor.</p>`}
+                  <div class="cat-quick-add-wrap">
+                    <button type="button" class="cat-quick-add-btn" data-action="open-add-for-cat" data-cat="${cat.name}">
+                      <span>+ ${displayTitle} kategorisine harcama ekle</span>
                     </button>
-                  `).join('') : `<p class="cat-drawer-empty">Bu kategoride henüz haftalık harcama bulunmuyor.</p>`}
-                  <button type="button" class="cat-quick-add-btn" data-action="open-add-for-cat" data-cat="${cat.name}">
-                    <span>+ ${displayTitle} kategorisine harcama ekle</span>
-                  </button>
+                  </div>
                 </div>
-              ` : ''}
+              </div>
             </div>
           `;
         }).join('');
@@ -3615,7 +4163,7 @@
         const ringCircStr = ringCirc.toFixed(2);
         const expDashOffset = (ringCirc * (1 - expRatio)).toFixed(2);
         const greenRingColor = state.theme === 'dark' ? '#00A859' : '#008744';
-        const coralRingColor = state.theme === 'dark' ? '#FB7185' : '#F97316';
+        const coralRingColor = state.theme === 'dark' ? '#FB7185' : '#EA580C';
         const deferGauges = Boolean(state.animateGauges);
 
         const isActiveDefaultPeriod = state.period === getDefaultPeriodKey();
@@ -3881,8 +4429,9 @@
         grid.innerHTML = state.categories.map(cat => {
           const st = resolveCatStyle(cat.name);
           const displayTitle = normalizeCategoryDisplayName(cat.shortName || cat.name);
+          const isSelected = normalizeTrLower(state.selectedAddCat) === normalizeTrLower(cat.name);
           return `
-            <button type="button" class="cat-option-btn ${state.selectedAddCat === cat.name ? 'selected' : ''}" data-action="pick-add-cat" data-cat="${cat.name}">
+            <button type="button" class="receipt-cat-card ${isSelected ? 'selected' : ''}" data-action="pick-add-cat" data-cat="${cat.name}">
               ${getMonoCategorySvg(cat.iconKey || st.iconKey)}
               <span>${displayTitle}</span>
             </button>
@@ -3896,80 +4445,122 @@
         container.innerHTML = state.categories.map(cat => {
           const st = resolveCatStyle(cat.name);
           const displayTitle = normalizeCategoryDisplayName(cat.shortName || cat.name);
+          const isSelected = normalizeTrLower(state.selectedEditCat) === normalizeTrLower(cat.name);
           return `
-            <button type="button" class="edit-cat-row ${state.selectedEditCat === cat.name ? 'selected' : ''}" data-action="pick-edit-cat" data-cat="${cat.name}">
-              <span style="display:inline-flex;align-items:center;gap:8px;min-width:0;">
-                ${getMonoCategorySvg(cat.iconKey || st.iconKey)}
-                <span>${displayTitle}</span>
-              </span>
-              <span>${state.selectedEditCat === cat.name ? '✓' : ''}</span>
+            <button type="button" class="receipt-cat-card ${isSelected ? 'selected' : ''}" data-action="pick-edit-cat" data-cat="${cat.name}">
+              ${getMonoCategorySvg(cat.iconKey || st.iconKey)}
+              <span>${displayTitle}</span>
             </button>
           `;
         }).join('');
+        updateReceiptCategoryBadge(state.selectedEditCat);
       }
 
-      function applyPeriodSelection(nextPeriod) {
-        if (!nextPeriod || !PERIOD_PLANS[nextPeriod]) return;
-        state.period = nextPeriod;
-        localStorage.setItem(STORAGE_KEYS.PERIOD, state.period);
-        state.week = (state.period === getDefaultPeriodKey()) ? currentWeekCode : 'W1';
-        render({ animateGauges: true });
-        const pObj = PERIOD_PLANS[state.period];
-        showToast(`${pObj ? pObj.title : state.period} dönemine geçildi`);
+      function updateReceiptCategoryBadge(catName) {
+        const badgeEl = document.getElementById('edit-modal-cat-badge');
+        if (!badgeEl) return;
+        const st = resolveCatStyle(catName);
+        const label = normalizeCategoryDisplayName(catName);
+        badgeEl.innerHTML = `${getMonoCategorySvg(st.iconKey)}<span>${label}</span>`;
+      }
+
+      function openTxDetailPage() {
+        const page = document.getElementById('tx-detail-page');
+        if (!page) return;
+        page.setAttribute('aria-hidden', 'false');
+        const scrollBox = page.querySelector('.tx-detail-scroll');
+        if (scrollBox) scrollBox.scrollTop = 0;
+        if (!page.classList.contains('is-open')) {
+          requestAnimationFrame(() => {
+            page.classList.add('is-open');
+          });
+          try {
+            if (!history.state || history.state.activeModal !== 'tx-detail-page') {
+              history.pushState({ activeModal: 'tx-detail-page' }, '');
+            }
+          } catch (_) {}
+        }
+      }
+
+      function closeTxDetailPage(fromPopState) {
+        const page = document.getElementById('tx-detail-page');
+        if (!page || !page.classList.contains('is-open')) return;
+        page.classList.remove('is-open');
+        page.setAttribute('aria-hidden', 'true');
+        if (!fromPopState) {
+          try {
+            if (history.state && history.state.activeModal === 'tx-detail-page') {
+              history.back();
+            }
+          } catch (_) {}
+        }
+      }
+
+      function formatReceiptDateBadge(tx) {
+        const weekLabel = WEEK_META[tx.week] ? WEEK_META[tx.week].label : '';
+        const parts = [tx.dateText, weekLabel, tx.source].filter(Boolean);
+        return parts.join(' · ');
       }
 
       function renderPeriodPickerList() {
         const listEl = document.getElementById('period-picker-list');
         if (!listEl) return;
         listEl.innerHTML = Object.keys(PERIOD_PLANS).map((k) => {
-          const item = PERIOD_PLANS[k];
+          const plan = PERIOD_PLANS[k];
           const isSelected = state.period === k;
           return `
             <button type="button" class="period-option-row ${isSelected ? 'is-selected' : ''}" data-action="select-period-option" data-period="${k}">
               <span class="period-option-left">
-                <span class="period-option-title">${item.title}</span>
-                <span class="period-option-range">· ${item.range}</span>
+                <span class="period-option-title">${plan.title}</span>
+                <span class="period-option-range">(${plan.range})</span>
               </span>
-              ${isSelected ? `<span class="period-option-check" aria-label="Seçili dönem">✓</span>` : ''}
+              ${isSelected ? '<span class="period-option-check">✓</span>' : ''}
             </button>
           `;
         }).join('');
       }
 
+      function applyPeriodSelection(pickedPeriod) {
+        if (!pickedPeriod || !PERIOD_PLANS[pickedPeriod]) return;
+        state.period = pickedPeriod;
+        localStorage.setItem(STORAGE_KEYS.PERIOD, state.period);
+        state.week = (state.period === getDefaultPeriodKey()) ? currentWeekCode : 'W1';
+        state.defterFilter = state.week;
+        state.expandedCat = null;
+        render({ animateGauges: true });
+        const pObj = PERIOD_PLANS[state.period];
+        showToast(`${pObj ? pObj.title : state.period} dönemine geçildi`);
+      }
+
       function openMenuSheet() {
         applyTheme();
-        const curPlan = PERIOD_PLANS[state.period] || PERIOD_PLANS['Ara 2026'];
-        const periodLabelEl = document.getElementById('menu-period-label');
-        if (periodLabelEl && curPlan) {
-          periodLabelEl.innerHTML = `<span>${curPlan.title}</span><span class="period-trigger-range">· ${curPlan.range}</span>`;
+        const pObj = PERIOD_PLANS[state.period] || PERIOD_PLANS['Ara 2026'];
+        const labelEl = document.getElementById('menu-period-label');
+        if (labelEl) {
+          labelEl.innerHTML = `<span>${pObj.title}</span><span class="period-trigger-range">(${pObj.range})</span>`;
         }
         const dot = document.getElementById('menu-status-dot');
         const sub = document.getElementById('menu-sync-sub');
-        if (state.apiUrl && state.apiSecret) {
-          dot.classList.toggle('live', state.isLive);
-          sub.textContent = state.isLive ? `Canlı Bağlı · ${state.lastSyncedAt}` : 'Bağlantı ayarlandı · Yenile bekleniyor';
-        } else {
-          dot.classList.remove('live');
-          sub.textContent = 'Bağlantı tanımlı değil (Örnek Mod)';
+        if (dot && sub) {
+          if (state.apiUrl && state.apiSecret) {
+            dot.classList.toggle('live', state.isLive);
+            sub.textContent = state.isLive ? `Canlı Bağlı · ${state.lastSyncedAt}` : 'Bağlantı ayarlandı · Yenile bekleniyor';
+          } else {
+            dot.classList.remove('live');
+            sub.textContent = 'Bağlantı tanımlı değil (Örnek Mod)';
+          }
         }
         openModalById('menu-modal');
       }
 
-      function playGaugeEntranceAnimations(containerEl) {
-        if (!containerEl) return;
-        const barEls = containerEl.querySelectorAll('[data-target-width]');
-        const ringEls = containerEl.querySelectorAll('[data-target-offset]');
-        if (barEls.length === 0 && ringEls.length === 0) return;
-
+      function animateDeferredGauges() {
         requestAnimationFrame(() => {
           requestAnimationFrame(() => {
-            barEls.forEach((bar) => {
-              const targetW = bar.getAttribute('data-target-width');
-              if (targetW !== null) bar.style.width = targetW;
+            document.querySelectorAll('[data-target-width]').forEach((el) => {
+              el.style.width = el.getAttribute('data-target-width');
             });
-            ringEls.forEach((ring) => {
-              const targetOffset = ring.getAttribute('data-target-offset');
-              if (targetOffset !== null) ring.style.strokeDashoffset = targetOffset;
+            document.querySelectorAll('[data-target-offset]').forEach((el) => {
+              el.style.strokeDashoffset = el.getAttribute('data-target-offset');
             });
           });
         });
@@ -3977,16 +4568,19 @@
 
       function render(options) {
         const opts = options || {};
+        if (typeof opts.animateGauges === 'boolean') {
+          state.animateGauges = opts.animateGauges;
+        }
+
         const main = document.getElementById('main-content');
         if (!main) return;
 
-        if (opts.animateGauges) {
-          state.animateGauges = true;
-        }
+        let viewHtml = '';
+        if (state.tab === 'defter') viewHtml = renderDefter();
+        else if (state.tab === 'plan') viewHtml = renderPlan();
+        else viewHtml = renderCuzdan();
 
-        if (state.tab === 'defter') main.innerHTML = renderDefter();
-        else if (state.tab === 'plan') main.innerHTML = renderPlan();
-        else main.innerHTML = renderCuzdan();
+        main.innerHTML = viewHtml;
 
         if (opts.animateTab) {
           main.classList.remove('tab-view-enter');
@@ -3994,26 +4588,29 @@
           main.classList.add('tab-view-enter');
         }
 
-        if (state.animateGauges) {
-          playGaugeEntranceAnimations(main);
-          state.animateGauges = false;
-        }
-
-        ['cuzdan', 'defter', 'plan'].forEach(t => {
+        ['cuzdan', 'defter', 'plan'].forEach((t) => {
           const navBtn = document.getElementById('nav-' + t);
           if (navBtn) navBtn.classList.toggle('active', state.tab === t);
         });
 
-        const fabBtn = document.getElementById('nav-smart-action');
-        const plusCircle = document.getElementById('nav-plus-circle');
-        if (fabBtn && plusCircle) {
+        const smartBtn = document.getElementById('nav-smart-action');
+        const smartCircle = document.getElementById('nav-plus-circle');
+        if (smartBtn && smartCircle) {
+          const labelSpan = smartBtn.querySelector('span:last-child');
           if (state.tab === 'plan') {
-            fabBtn.setAttribute('aria-label', 'İşlemler · Borç veya Sabit Ödeme Yap');
-            plusCircle.innerHTML = `<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2.5"/><line x1="2" y1="10" x2="22" y2="10"/><path d="m9 15 2 2 4-4"/></svg>`;
+            smartBtn.setAttribute('aria-label', 'Ödeme Yap');
+            if (labelSpan) labelSpan.textContent = 'Ödeme Yap';
+            smartCircle.innerHTML = `<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>`;
           } else {
-            fabBtn.setAttribute('aria-label', 'İşlemler · Yeni Harcama Ekle');
-            plusCircle.innerHTML = `<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>`;
+            smartBtn.setAttribute('aria-label', 'İşlemler');
+            if (labelSpan) labelSpan.textContent = 'İşlemler';
+            smartCircle.innerHTML = `<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>`;
           }
+        }
+
+        if (state.animateGauges) {
+          animateDeferredGauges();
+          state.animateGauges = false;
         }
       }
 
@@ -4176,19 +4773,25 @@
           clearTimeout(modalCloseTimers[modalId]);
           delete modalCloseTimers[modalId];
         }
-        modal.classList.remove('is-closing');
-        if (!modal.classList.contains('hidden')) return;
-        modal.classList.remove('hidden');
-        try {
-          if (!history.state || history.state.activeModal !== modalId) {
-            history.pushState({ activeModal: modalId }, '');
-          }
-        } catch (_) {}
+        modal.setAttribute('aria-hidden', 'false');
+        const scrollBox = modal.querySelector('.tx-detail-scroll');
+        if (scrollBox) scrollBox.scrollTop = 0;
+
+        if (!modal.classList.contains('is-open')) {
+          requestAnimationFrame(() => {
+            modal.classList.add('is-open');
+          });
+          try {
+            if (!history.state || history.state.activeModal !== modalId) {
+              history.pushState({ activeModal: modalId }, '');
+            }
+          } catch (_) {}
+        }
       }
 
       function closeModalById(modalId, fromPopState, immediate) {
         const modal = document.getElementById(modalId);
-        if (!modal || modal.classList.contains('hidden')) return;
+        if (!modal || !modal.classList.contains('is-open')) return;
 
         if (modalCloseTimers[modalId]) {
           clearTimeout(modalCloseTimers[modalId]);
@@ -4204,17 +4807,17 @@
         }
 
         if (immediate) {
-          modal.classList.remove('is-closing');
-          modal.classList.add('hidden');
+          const prevTransition = modal.style.transition;
+          modal.style.transition = 'none';
+          modal.classList.remove('is-open');
+          modal.setAttribute('aria-hidden', 'true');
+          void modal.offsetWidth;
+          modal.style.transition = prevTransition;
           return;
         }
 
-        modal.classList.add('is-closing');
-        modalCloseTimers[modalId] = setTimeout(() => {
-          modal.classList.add('hidden');
-          modal.classList.remove('is-closing');
-          delete modalCloseTimers[modalId];
-        }, 210);
+        modal.classList.remove('is-open');
+        modal.setAttribute('aria-hidden', 'true');
       }
 
       function setSubmitButtonLoading(btn, isLoading, defaultLabel) {
@@ -4249,10 +4852,14 @@
       }
 
       window.addEventListener('popstate', () => {
-        const allModals = ['menu-modal', 'period-picker-modal', 'add-modal', 'debt-pay-modal', 'edit-fixed-modal', 'edit-modal', 'settings-modal'];
+        const txPage = document.getElementById('tx-detail-page');
+        if (txPage && txPage.classList.contains('is-open')) {
+          closeTxDetailPage(true);
+        }
+        const allModals = ['menu-modal', 'period-picker-modal', 'add-modal', 'debt-pay-modal', 'edit-fixed-modal', 'settings-modal'];
         allModals.forEach((id) => {
           const el = document.getElementById(id);
-          if (el && !el.classList.contains('hidden')) {
+          if (el && el.classList.contains('is-open')) {
             closeModalById(id, true);
           }
         });
@@ -4292,8 +4899,26 @@
           btn.classList.toggle('is-open', state.heroDetailsOpen);
           btn.setAttribute('aria-expanded', state.heroDetailsOpen ? 'true' : 'false');
         } else if (act === 'toggle-cat') {
-          state.expandedCat = state.expandedCat === btn.dataset.cat ? null : btn.dataset.cat;
-          render();
+          const targetCat = btn.dataset.cat;
+          const willOpen = state.expandedCat !== targetCat;
+          state.expandedCat = willOpen ? targetCat : null;
+
+          const allTriggers = document.querySelectorAll('.cat-card-trigger[data-cat]');
+          if (allTriggers.length > 0) {
+            allTriggers.forEach((trig) => {
+              const shell = trig.closest('.cat-card-shell');
+              const drawerWrap = shell ? shell.querySelector('.cat-drawer-wrap') : null;
+              const arrowEl = trig.querySelector('.cat-ratio-arrow');
+              const isMatch = willOpen && trig.dataset.cat === targetCat;
+
+              trig.classList.toggle('is-expanded', isMatch);
+              trig.setAttribute('aria-expanded', isMatch ? 'true' : 'false');
+              if (drawerWrap) drawerWrap.classList.toggle('is-open', isMatch);
+              if (arrowEl) arrowEl.textContent = isMatch ? '▴' : '›';
+            });
+          } else {
+            render();
+          }
         } else if (act === 'toggle-fixed-list') {
           state.fixedListOpen = !state.fixedListOpen;
           const drawer = document.getElementById('fixed-checklist-drawer');
@@ -4402,10 +5027,14 @@
           state.editingFixedTxId = tx.id;
           state.confirmDeleteFixedTxId = null;
           document.getElementById('edit-fixed-sub').textContent = `${tx.dateText} · Sabit / Borç Ödemesi`;
+          const fixedHeroEl = document.getElementById('edit-fixed-amount-hero');
+          if (fixedHeroEl) {
+            fixedHeroEl.innerHTML = formatMoney(tx.amount, { decimals: true });
+          }
           document.getElementById('edit-fixed-merchant').value = tx.merchant;
           document.getElementById('edit-fixed-amount').value = String(tx.amount);
           const delBtn = document.getElementById('edit-fixed-delete-btn');
-          delBtn.textContent = '🗑️ Bu Ödemeyi Sil';
+          delBtn.textContent = 'Bu Ödemeyi Sil';
           delBtn.classList.remove('btn-danger-solid');
           openModalById('edit-fixed-modal');
         } else if (act === 'save-edited-fixed-payment') {
@@ -4486,8 +5115,7 @@
           openMenuSheet();
         } else if (act === 'open-period-picker') {
           renderPeriodPickerList();
-          closeModalById('menu-modal', false, true);
-          setTimeout(() => openModalById('period-picker-modal'), 40);
+          openModalById('period-picker-modal');
         } else if (act === 'select-period-option') {
           const pickedPeriod = btn.dataset.period;
           closeModalById('period-picker-modal', false);
@@ -4496,10 +5124,9 @@
           const currentVal = Number(state.bankCash) || 0;
           showToast(`Bankadaki Gerçek Para: ${currentVal.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TL`);
         } else if (act === 'open-connection-settings') {
-          closeModalById('menu-modal', false, true);
           document.getElementById('settings-url').value = state.apiUrl;
           document.getElementById('settings-secret').value = state.apiSecret;
-          setTimeout(() => openModalById('settings-modal'), 40);
+          openModalById('settings-modal');
         } else if (act === 'sync-now') {
           closeModalById('menu-modal', false);
           await syncLiveData(false);
@@ -4510,7 +5137,7 @@
           document.getElementById('add-week').value = state.week;
           renderAddCatGrid();
           openAddExpenseModal();
-          requestAnimationFrame(() => document.getElementById('add-amount').focus());
+          setTimeout(() => document.getElementById('add-amount').focus(), 250);
         } else if (act === 'pick-add-cat') {
           state.selectedAddCat = btn.dataset.cat;
           renderAddCatGrid();
@@ -4538,6 +5165,7 @@
             };
             state.transactions.unshift(demoTx);
             state.lastAddedTx = demoTx;
+            state.lastDeletedTx = null;
             render();
             showToast(`${amt.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TL eklendi (Örnek Mod)`, true);
             return;
@@ -4567,6 +5195,7 @@
             };
             state.transactions.unshift(createdTx);
             state.lastAddedTx = createdTx;
+            state.lastDeletedTx = null;
             render();
             showToast(`${amt.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TL E-Tablo'ya kaydedildi`, true);
           } catch (err) {
@@ -4580,38 +5209,102 @@
           state.editingTxId = tx.id;
           state.selectedEditCat = tx.category;
           state.confirmDeleteTxId = null;
-          document.getElementById('edit-modal-merchant').textContent = toTitleCaseTr(tx.merchant);
-          document.getElementById('edit-modal-sub').textContent = `${tx.amount.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TL · ${tx.dateText}`;
+
+          document.getElementById('edit-modal-sub').textContent = formatReceiptDateBadge(tx);
+          document.getElementById('edit-modal-amount-hero').innerHTML = formatMoney(tx.amount, { decimals: true, prefix: '-' });
+          document.getElementById('edit-tx-amount').value = String(tx.amount);
+          document.getElementById('edit-tx-merchant').value = toTitleCaseTr(tx.merchant);
+          document.getElementById('edit-tx-week').value = ['W1', 'W2', 'W3', 'W4'].includes(tx.week) ? tx.week : state.week;
           document.getElementById('edit-modal-learn').checked = false;
+
+          const saveBtn = document.getElementById('edit-modal-save-btn');
+          setSubmitButtonLoading(saveBtn, false, 'Değişiklikleri Kaydet');
           const delBtn = document.getElementById('edit-modal-delete-btn');
-          delBtn.textContent = '🗑️ Bu Harcamayı Sil';
+          delBtn.textContent = 'İşlemi Sil';
           delBtn.classList.remove('btn-danger-solid');
+
           renderEditCatGrid();
-          openModalById('edit-modal');
+          openTxDetailPage();
+        } else if (act === 'close-tx-detail') {
+          closeTxDetailPage(false);
         } else if (act === 'pick-edit-cat') {
           state.selectedEditCat = btn.dataset.cat;
           renderEditCatGrid();
         } else if (act === 'save-edited-category') {
+          if (btn.disabled) return;
           const tx = state.transactions.find(t => t.id === state.editingTxId);
           if (!tx || !state.selectedEditCat) return;
+
+          const rawAmt = parseFloat(document.getElementById('edit-tx-amount').value);
+          const rawMerch = document.getElementById('edit-tx-merchant').value.trim().toLocaleUpperCase('tr-TR');
+          const nextWeek = document.getElementById('edit-tx-week').value || tx.week;
           const learnRule = document.getElementById('edit-modal-learn').checked;
-          closeModalById('edit-modal', false);
-          if (!state.apiUrl || !state.apiSecret) {
-            tx.category = state.selectedEditCat;
-            render();
-            showToast('Kategori güncellendi');
+
+          if (!rawAmt || rawAmt <= 0 || !rawMerch) {
+            showToast('Lütfen geçerli tutar ve iş yeri girin.');
             return;
           }
-          try {
-            await apiCall('update_category', { id: tx.id, category: state.selectedEditCat, learnRule: learnRule });
+
+          const roundedAmt = Math.round(rawAmt * 100) / 100;
+          const prevMerchant = tx.merchant;
+          const amountOrMerchantChanged = Math.abs(roundedAmt - Number(tx.amount)) > 0.001 || rawMerch !== prevMerchant;
+          const categoryChanged = normalizeTrLower(state.selectedEditCat) !== normalizeTrLower(tx.category) || learnRule;
+
+          if (!state.apiUrl || !state.apiSecret) {
+            closeTxDetailPage(false);
+            tx.amount = roundedAmt;
+            tx.merchant = rawMerch;
+            tx.week = nextWeek;
             tx.category = state.selectedEditCat;
             if (learnRule) {
-              state.transactions.forEach(t => { if (t.merchant === tx.merchant) t.category = state.selectedEditCat; });
+              state.transactions.forEach(t => {
+                if (t.merchant === prevMerchant || t.merchant === rawMerch) {
+                  t.category = state.selectedEditCat;
+                }
+              });
             }
             render();
-            showToast('Kategori güncellendi');
+            showToast('✓ İşlem güncellendi');
+            return;
+          }
+
+          const originalBtnText = btn.textContent;
+          setSubmitButtonLoading(btn, true, originalBtnText);
+          try {
+            if (amountOrMerchantChanged) {
+              await apiCall('update_expense', {
+                id: tx.id,
+                merchant: rawMerch,
+                amount: roundedAmt,
+                category: state.selectedEditCat
+              });
+            }
+            if (categoryChanged) {
+              await apiCall('update_category', {
+                id: tx.id,
+                category: state.selectedEditCat,
+                learnRule: learnRule
+              });
+            }
+
+            closeTxDetailPage(false);
+            tx.amount = roundedAmt;
+            tx.merchant = rawMerch;
+            tx.week = nextWeek;
+            tx.category = state.selectedEditCat;
+            if (learnRule) {
+              state.transactions.forEach(t => {
+                if (t.merchant === prevMerchant || t.merchant === rawMerch) {
+                  t.category = state.selectedEditCat;
+                }
+              });
+            }
+            render();
+            showToast('✓ İşlem E-Tablo\'da güncellendi');
           } catch (err) {
             showToast(err.message);
+          } finally {
+            setSubmitButtonLoading(btn, false, originalBtnText);
           }
         } else if (act === 'request-delete-expense') {
           const tx = state.transactions.find(t => t.id === state.editingTxId);
@@ -4619,26 +5312,52 @@
           const delBtn = document.getElementById('edit-modal-delete-btn');
           if (state.confirmDeleteTxId !== tx.id) {
             state.confirmDeleteTxId = tx.id;
-            delBtn.textContent = '⚠️ Emin misiniz? Silmek için tekrar dokunun';
+            delBtn.textContent = 'Emin misiniz? Silmek için tekrar dokunun';
             delBtn.classList.add('btn-danger-solid');
             return;
           }
-          closeModalById('edit-modal', false);
+          const deletedSnapshot = Object.assign({}, tx);
+          closeTxDetailPage(false);
           if (!state.apiUrl || !state.apiSecret) {
             state.transactions = state.transactions.filter(t => t.id !== tx.id);
+            state.lastDeletedTx = deletedSnapshot;
+            state.lastAddedTx = null;
             render();
-            showToast(`"${tx.merchant}" silindi`);
+            showToast(`"${toTitleCaseTr(tx.merchant)}" silindi`, true);
             return;
           }
           try {
             await apiCall('delete_expense', { id: tx.id });
             state.transactions = state.transactions.filter(t => t.id !== tx.id);
+            state.lastDeletedTx = deletedSnapshot;
+            state.lastAddedTx = null;
             render();
-            showToast(`"${tx.merchant}" silindi`);
+            showToast(`"${toTitleCaseTr(tx.merchant)}" silindi`, true);
           } catch (err) {
             showToast(err.message);
           }
         } else if (act === 'undo-last') {
+          if (state.lastDeletedTx) {
+            const toRestore = state.lastDeletedTx;
+            state.lastDeletedTx = null;
+            document.getElementById('toast-box').classList.add('hidden');
+            if (!state.apiUrl || !state.apiSecret) {
+              state.transactions.unshift(toRestore);
+              render();
+              showToast('✓ Silinen işlem geri yüklendi');
+              return;
+            }
+            try {
+              const restored = await apiCall('restore_expense', { id: toRestore.id });
+              state.transactions.unshift(Object.assign({}, toRestore, restored || {}));
+              render();
+              showToast('✓ Silinen işlem E-Tablo\'ya geri yüklendi');
+            } catch (err) {
+              showToast(err.message);
+            }
+            return;
+          }
+
           if (!state.lastAddedTx) return;
           const removed = state.lastAddedTx;
           state.lastAddedTx = null;
@@ -4689,6 +5408,22 @@
       });
 
       document.addEventListener('input', (e) => {
+        if (e.target && e.target.id === 'edit-tx-amount') {
+          const liveAmt = parseFloat(e.target.value);
+          const heroEl = document.getElementById('edit-modal-amount-hero');
+          if (heroEl) {
+            heroEl.innerHTML = formatMoney(!isNaN(liveAmt) && liveAmt > 0 ? liveAmt : 0, { decimals: true, prefix: '-' });
+          }
+          return;
+        }
+        if (e.target && e.target.id === 'edit-fixed-amount') {
+          const liveFixedAmt = parseFloat(e.target.value);
+          const fixedHeroEl = document.getElementById('edit-fixed-amount-hero');
+          if (fixedHeroEl) {
+            fixedHeroEl.innerHTML = formatMoney(!isNaN(liveFixedAmt) && liveFixedAmt > 0 ? liveFixedAmt : 0, { decimals: true });
+          }
+          return;
+        }
         if (e.target && e.target.dataset.action === 'search-input') {
           const caretPos = e.target.selectionStart;
           state.search = e.target.value;
@@ -4725,16 +5460,27 @@
         if (cachedRaw && state.apiUrl && state.apiSecret) {
           applySnapshotData(JSON.parse(cachedRaw));
           state.isLive = true;
-          state.lastSyncedAt = 'Önbellek Yüklendi';
+          state.lastSyncedAt = 'Önbellek';
         }
       } catch (_) {}
 
       applyTheme();
-      setupPullToRefresh();
       enforceDefaultCuzdanOnLaunch();
+      setupPullToRefresh();
 
-      document.addEventListener('DOMContentLoaded', enforceDefaultCuzdanOnLaunch);
-      window.addEventListener('load', enforceDefaultCuzdanOnLaunch);
+      window.addEventListener('pageshow', (evt) => {
+        if (evt.persisted) {
+          enforceDefaultCuzdanOnLaunch();
+        } else {
+          resetAllScrollPositions();
+        }
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          resetAllScrollPositions();
+        }
+      });
 
       if (state.apiUrl && state.apiSecret) {
         syncLiveData(true);
