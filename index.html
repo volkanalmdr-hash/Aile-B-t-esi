@@ -498,7 +498,7 @@
       justify-content: center;
       flex-shrink: 0;
       cursor: pointer;
-      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+      transition: transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1), background-color 0.2s ease;
     }
 
     body.dark-theme .hero-chevron-circle,
@@ -524,11 +524,11 @@
       opacity: 0;
       overflow: hidden;
       margin-bottom: 0;
-      transition: max-height 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, margin-bottom 0.24s ease;
+      transition: max-height 0.16s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.14s ease, margin-bottom 0.16s ease;
     }
 
     .hero-drawer-wrap.is-open {
-      max-height: 155px;
+      max-height: 180px;
       opacity: 1;
       margin-bottom: 10px;
     }
@@ -1475,7 +1475,7 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+      transition: transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1), background-color 0.2s ease;
     }
 
     .fixed-chevron-circle svg {
@@ -1513,7 +1513,11 @@
       color: var(--text-subtle);
     }
 
-    .goal-banner-top { margin-bottom: 8px; }
+    .goal-banner-top {
+      margin-bottom: 8px;
+      flex-wrap: nowrap;
+      gap: 6px;
+    }
     .goal-banner-foot { margin-top: 8px; margin-bottom: 12px; }
 
     .goal-pct-badge {
@@ -1524,7 +1528,7 @@
       background: var(--hero-wallet-bg);
       border: 1px solid var(--hero-wallet-border);
       color: var(--hero-wallet-fg);
-      padding: 3px 9px;
+      padding: 3px 8px;
       border-radius: 9999px;
       white-space: nowrap;
     }
@@ -1862,6 +1866,18 @@
     body.dark-theme .ft-pill.pending {
       background: rgba(244, 63, 94, 0.16);
       color: #FDA4AF;
+    }
+
+    .fixed-checklist-wrap {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: max-height 0.16s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.14s ease;
+    }
+
+    .fixed-checklist-wrap.is-open {
+      max-height: 650px;
+      opacity: 1;
     }
 
     .fixed-checklist-body {
@@ -2789,7 +2805,7 @@
         search: '',
         expandedCat: null,
         heroDetailsOpen: false,
-        fixedListOpen: true,
+        fixedListOpen: false,
         fixedFilter: 'ALL',
         paidFixedMap: initialPaidFixed,
         bankCash: !isNaN(savedBankCash) ? savedBankCash : 37926.00,
@@ -3530,13 +3546,13 @@
           <div class="plan-view-wrap">
             <div class="goal-banner">
               <div class="goal-banner-top">
-                <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+                <div style="display:flex;align-items:center;gap:6px;min-width:0;flex:1;">
                   <span class="section-title-icon">${targetOutlineSvg()}</span>
-                  <span style="font-weight:800;color:var(--text-primary);">Mayıs 2027 Borçsuz Hedefi</span>
+                  <span style="font-size:clamp(12.5px, 3.5vw, 14.5px);font-weight:700;color:var(--text-primary);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Mayıs 2027 Borçsuz Hedefi</span>
                 </div>
-                <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+                <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
                   <span class="goal-pct-badge">%${debtFreePct} Tamamlandı</span>
-                  <button type="button" class="more-btn-light" style="width:32px;height:32px;" data-action="open-menu" aria-label="Dönem ve Sistem Menüsü">
+                  <button type="button" class="more-btn-light" style="width:30px;height:30px;" data-action="open-menu" aria-label="Dönem ve Sistem Menüsü">
                     ${moreSvg()}
                   </button>
                 </div>
@@ -3608,7 +3624,7 @@
                 </div>
               </div>
 
-              ${state.fixedListOpen ? `
+              <div id="fixed-checklist-drawer" class="fixed-checklist-wrap ${state.fixedListOpen ? 'is-open' : ''}">
                 <div class="fixed-checklist-body">
                   ${filteredFixedItems.length > 0 ? filteredFixedItems.map((it) => {
                     const alreadyPaid = getPaidAmountForItem(it);
@@ -3639,7 +3655,7 @@
                     `;
                   }).join('') : `<p class="cat-drawer-empty">Bu filtrede gösterilecek ödeme kalemi bulunmuyor.</p>`}
                 </div>
-              ` : ''}
+              </div>
             </section>
 
             <section class="milestone-card">
@@ -4040,6 +4056,7 @@
           state.tab = nextTab;
           localStorage.setItem(STORAGE_KEYS.TAB, state.tab);
           if (state.tab === 'defter') state.defterFilter = currentWeekCode;
+          if (state.tab === 'plan') state.fixedListOpen = false;
           render({ animateTab: tabChanged, animateGauges: tabChanged });
           resetAllScrollPositions();
           requestAnimationFrame(resetAllScrollPositions);
@@ -4064,7 +4081,14 @@
           render();
         } else if (act === 'toggle-fixed-list') {
           state.fixedListOpen = !state.fixedListOpen;
-          render();
+          const drawer = document.getElementById('fixed-checklist-drawer');
+          const chev = btn.querySelector('.fixed-chevron-circle');
+          if (drawer && chev) {
+            drawer.classList.toggle('is-open', state.fixedListOpen);
+            chev.classList.toggle('is-open', state.fixedListOpen);
+          } else {
+            render();
+          }
         } else if (act === 'filter-fixed') {
           state.fixedFilter = btn.dataset.filter || 'ALL';
           state.fixedListOpen = true;
