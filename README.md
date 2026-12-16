@@ -1,109 +1,80 @@
-# 💰 Aile Bütçesi & Mobil Kokpit PWA — Teknik Mimari ve Proje Rehberi
+Aile Bütçesi · Mobil Kokpit PWA (v8.2.0)
 
-**Sistem Sürüm Kodu:** `v2.3.0-stable` (Build: `2026.12.13`)
+Kişisel ve aile bütçesi yönetimi, haftalık esnek harcama takibi, sabit gider yönetimi ve borç eritme (KMH sıfırlama) hedefleri için geliştirilmiş; Garanti BBVA Mobil tasarım dilini (Aydınlık + Karanlık Mod) benimseyen tek dosya mimarili İlerici Web Uygulaması (PWA).
 
-**Durum:** Üretim (Production) · 4 Katman Tam Senkronize · Samsung Galaxy A36 Responsive Optimize
+🤖 Yapay Zekâ (Gemini) Çalışma & Devir Protokolü
 
----
+AI Asistan İçin Sistem Notu: Kullanıcı bu dosyayı paylaştığında projeyi sıfırdan kurgulama; aşağıdaki mevcut mimariyi, tasarım token'larını ve çalışma kurallarını %100 koruyarak doğrudan mevcut index.html dosyası üzerinden güncelleme yapmaya başla.
 
-## 🏗️ 1. Uçtan Uca 4 Katmanlı Sistem Mimarisi
+Çalışma Tarzımız & Kesin Kurallar
 
-Bu proje, harcama anından bütçe analizine kadar insan müdahalesini en aza indiren **Zero-Trust** (Sıfır Güven) tabanlı 4 katmanlı bir finansal otomasyon sistemidir:
+1. Tek Dosya Bütünlüğü (index.html): HTML, CSS (<style>) ve JavaScript (<script>) tek bir index.html dosyasında tutulur. Kod verirken veya düzenlerken mevcut Google E-Tablo API fonksiyonlarını, DOM ID'lerini ve çalışan iş mantığını asla silme veya ... ile kısaltma.
+2. Garanti BBVA Mobil UI Disiplini:
+	• Yarım açılan web modalları (popup/bottom sheet) yasaktır; tüm form ve detay ekranları sağdan sola pürüzsüz kayan tam sayfa (translateX(100%) -> 0) olarak açılır ve bu ekranlarda alt navigasyon barı gizlenir.
+	• Ana aksiyon rengi olan Garanti yeşili (#008744 / #00A859) yalnızca birincil butonlarda (CTA), aktif sekme/hafta seçimlerinde ve pozitif bakiye vurgularında kullanılır; tüm ekrana yayılmaz.
+	• Tüm açılır/kapanır çekmeceler (Hero detayı, Sabit Ödemeler, Kategori alt listeleri) 0.16s cubic-bezier(0.2, 0.9, 0.3, 1) seri animasyon hızıyla çalışır.
+3. Adım Adım ve Doğrulanabilir İlerleme: Büyük değişiklikleri tek seferde karmaşıklaştırmak yerine, mevcut çalışan yapıyı bozmadan net ve odaklı adımlarla ilerle.
 
-```
-┌─────────────────────────┐      JSON POST (HTTPS)      ┌──────────────────────────────┐
-│  1. MacroDroid (Android)│ ──────────────────────────► │  2. Google Apps Script API   │
-│  Butce_oto_kayit_v2     │  {not_title}-{notification} │  Code.gs (v2.3+)             │
-└─────────────────────────┘                             └──────────────┬───────────────┘
-                                                                       │
-                                                       Okuma / Yazma   │  LockService
-                                                                       ▼
-┌─────────────────────────┐      JSON POST (HTTPS)      ┌──────────────────────────────┐
-│  4. Mobil Kokpit PWA    │ ◄─────────────────────────► │  3. Google E-Tablo           │
-│  GitHub Pages (v29)     │  snapshot / get_period_plan │  "Aile Bütçesi" (8 Sekme)    │
-└─────────────────────────┘                             └──────────────────────────────┘
-```
+1. Proje Dosya Mimarisi
 
-### Katman Bileşenleri ve Versiyon Kodları
+• index.html: Uygulamanın tüm arayüzünü, aydınlık/karanlık tema sistemini, animasyonlarını ve Google Apps Script API istemcisini barındıran ana tek parça uygulama dosyası.
+• manifest.json: Android/iOS ana ekran kurulumu (display: "standalone"), tam ekran sistem çubuğu renkleri (#070B12) ve harici PNG dosyasına bağımlı olmayan gömülü SVG uygulama ikonu (data:image/svg+xml).
+• sw.js (Service Worker): Ağ öncelikli (Network-First) stratejisiyle çalışır; GitHub'a yeni index.html yüklendiğinde manuel sürüm numarası değiştirmeye gerek kalmadan en güncel arayüzü getirir, internet kesikse önbellekten açar.
+• Code.gs (Google Apps Script Backend): Google E-Tablo ile haberleşen sunucu tarafı API köprüsü (snapshot, add_expense, update_expense, delete_expense, restore_expense, sabit ödeme ve dönem verileri).
 
-| Katman | Bileşen / Dosya | Versiyon | Görevi ve Sorumluluğu |
-| :--- | :--- | :--- | :--- |
-| **1. Yakalayıcı** | `Butce_oto_kayit_v2.macro` | `v2.0` | Garanti BBVA & BonusFlaş bildirimlerini (`{not_title} - {notification}`) yakalar ve Webhook'a POST eder. |
-| **2. Sunucu (API)** | `Code.gs` (Google Apps Script) | `v2.3` | SHA-256 sabit zamanlı doğrulama, brute-force kilidi, banka bildirimi ayrıştırma, 15 aylık toplu plan okuma ve E-Tablo köprüsü. |
-| **3. Veri Tabanı** | `Aile Bütçesi` (Google Sheets) | `v2.1` | 8 sekmeli dinamik formül motoru (`Cüzdan`, `Günlük Defter`, `Aylık Hedef Kağıdı`, `Nakit Akışı Planı`, `Silinenler`, vb.). |
-| **4. Arayüz (PWA)** | `index.html`, `app.js`, `style.css`, `sw.js` | `v29` (`app.js` v19) | Çevrimdışı önbellekli (`aile-butcesi-static-v29`), Samsung Galaxy A36 Super AMOLED ekrana özel responsive Mobil Kokpit. |
+2. Görsel Tasarım Sistemi (Garanti BBVA Mobil Uyumu)
 
----
 
-## 📊 2. Finansal Kurallar ve Sabit Parametreler
+Renk Token'ları
 
-* **Bütçe Takvimi (Ayın 5'i Kuralı):** Her bütçe dönemi ilgili ayın **5'inde** başlar ve bir sonraki ayın **4'ünde** sona erer (`W1`: 5–11, `W2`: 12–18, `W3`: 19–25, `W4`: 26–4).
-* **İkili Cüzdan Ayrımı:**
-  * **Esnek Hesap (`43.000,00 TL` / Ay · `~10.750,00 TL` / Hafta):** `Günlük Defter` üzerinden girilen veya MacroDroid ile yakalanan değişken harcamalar bu bakiyeden düşer.
-  * **Genel Gider Hesabı (`51.446,23 TL` / Aralık 2026):** Kredi/kart taksitleri, faturalar, site aidatı ve aylık **`500,00 TL` Düzenli Bağış** kalemini kapsar.
-* **Kart Güvenlik Filtresi:** Otomatik bildirim ayrıştırıcı yalnızca son 4 hanesi **`0056`** olan gerçek harcama slipleriyle tetiklenir; kampanya, iade ve transfer bildirimleri `Sistem Kayıtları` sekmesine `ATLANDI` olarak işlenir.
-* **Ana Hedef:** Açılış bakiyesi `120.952,66 TL` olan ek hesap (KMH) borcunun **Mart–Nisan 2027** döneminde sıfırlanması ve **Mayıs 2027** itibarıyla birikim fonuna geçilmesi.
+• Aydınlık Mod ([data-theme="light"]):
+	• Ana Zemin (--bg-app): #F2F4F7 (Soğuk açık gri)
+	• Kart Yüzeyleri (--bg-card): #FFFFFF (1px solid #E2E8F0)
+	• Kurumsal Ana Metin (--text-primary): #072146 (BBVA Core Navy)
+	• Detay & Yönlendirme Vurgusu (--brand-blue): #0066B3
+	• Birincil Aksiyon & Aktif Seçim (--accent): #008744 (Garanti Yeşili)
+• Karanlık Mod ([data-theme="dark"]):
+	• Ana Zemin (--bg-app): #0B0D10 (Saf koyu siyah)
+	• Kart Yüzeyleri (--bg-card): #16191D (Nötr koyu füme/antrasit)
+	• İç Katmanlar (--hero-pill-bg): #1E2228
+	• Turkuaz-Mavi Vurgu (--brand-blue): #38BDF8
+	• Birincil Aksiyon (--accent): #00A859
 
----
+Tipografi & Para Formatı Standardı
 
-## 🔐 3. Güvenlik Mimarisi (Zero-Trust)
+• Font Ailesi: Plus Jakarta Sans (başlıklar ve ana bakiyeler) + Inter (gövde, tarihler ve listeler).
+• Para Birimi Kuralları: Tüm ana bakiyeler ve işlem tutarları font-variant-numeric: tabular-nums ile kuruşlu (00 dahil) gösterilir; kuruş hanesi ve TL birimi (11px, opacity: 0.65) ana rakamın taban çizgisine (vertical-align: baseline) hizalanır. Sadece sabit tavan/limit etiketleri tam sayıdır.
 
-1. **GET Engeli:** `doGet` uç noktası tamamen kapalıdır; tüm iletişim yalnızca `doPost` gövdesindeki JSON ile yapılır.
-2. **Timing-Attack Koruması:** `WEBHOOK_SECRET` anahtarı `Utilities.DigestAlgorithm.SHA_256` ile bayt bazında sabit zamanlı karşılaştırılır.
-3. **Brute-Force Koruması:** 10 dakika içinde 10 hatalı anahtar denemesi yapılırsa `CacheService` üzerinden **15 dakikalık otomatik IP/sistem kilidi** devreye girer.
-4. **Formül Enjeksiyon & Mükerrer Koruması:** Hücre başındaki `=`, `+`, `-`, `@` karakterleri temizlenir (`sanitizeCell_`); aynı iş yeri ve tutar 60 saniye içinde tekrar gelirse (`ab_dup_`) engellenir.
-5. **Çöp Kutusu Koruması:** Kokpitten silinen işlemler kalıcı olarak yok edilmez, `Silinenler` sekmesine zaman damgasıyla arşivlenir.
+3. Ekran Yapısı ve Navigasyon
 
----
 
-## 📜 4. Sürüm Notları (Changelog)
+Ortak Hero Üst Satır Standardı
 
-### 🆕 `v2.3.0-stable` — Samsung Galaxy A36 Responsive & Mobil UX Optimizasyonu (13 Aralık 2026)
+Üç ana sekmenin de en üst satırı tek çizgide ve aynı yükseklikte standartlaştırılmıştır:
+1. Cüzdan (ESNEK HESAP · ARA 2026):
+	• Sağ üstte banka hesabındaki gerçek nakit rozeti (Cüzdan!E6) ve ⋮ sistem menüsü.
+	• Kalan haftalık bakiye + sağında metinsiz yuvarlak ok (⌄) ile açılıp kapanan Günlük Limit (içinde Haftalık Tavan bilgisi) ve Bugün Harcanan (içinde Haftalık Harcanan bilgisi) çekmecesi.
+	• Harcama hızı çubuğu, 4'lü hafta seçici, limit aşımı varsa öne çıkan akıllı uyarı şeridi ve tek ekrana sığan 5 monokrom çizgisel ikonlu kategori kartı (Market & Yemek, Online Alışveriş, Kozmetik & Bakım, Fırın, Ulaşım & Sağlık, Diğer Harcamalar).
+2. Defter (HAREKETLER · ARA 2026):
+	• İşlem adedi rozeti, seçili dönem/filtre toplam tutarı, entegre arama çubuğu (metin girildiğinde beliren ✕ temizleme butonlu) ve 5'li dönem/hafta seçici (Tümü, 1. Hafta–4. Hafta).
+	• Tarih gruplamalı (Bugün, Dün, 12 Aralık Cumartesi vb.) ve solunda Gün + Ay/Saat bloğu (15 / Ara · 12:01) bulunan banka ekstresi listesi.
+3. Hedef Kağıdı (HEDEF KAĞIDI · MAY 2027):
+	• %8 Hedef ilerleme rozeti, 120.952,66 TL KMH borç eritme çubuğu, yan yana Toplam Gelir (Yeşil) ve Toplam Gider (Mercan) çift halka grafikleri (Donut Chart) ve altında Borca Giden Net Fazla bandı.
+	• 2. Sırada Sabit Ödemeler: Varsayılan olarak kapalı açılır; üzerinde Tümü / Bekleyen / Ödenen hap filtresi bulunur.
+	• 3. Sırada Özgürlük Kilometre Taşları: Şubat 2027 – Mayıs 2027+ arası borçsuzluğa giden dönüm noktaları.
 
-**Bir Önceki Sürüme (`v2.2.0-stable`) Göre Neler Değişti?**
+Alt Navigasyon & Yana Kayan Tam Sayfa Ekranlar
 
-* **📱 Samsung Galaxy A36 Özel Responsive Ekran Düzeni (`style.css`):**
-  * 6.7 inç geniş Super AMOLED ekran (`384px–412px` viewport) için ana uygulama kapsayıcısı (`max-width: 520px`) ve kart genişlikleri kenar boşlukları dengelenerek yeniden ölçeklendirildi.
-  * Android hareket çubuğu (Gesture Bar) ve sanal navigasyon tuşlarının alt menü ile modalların üzerine binmemesi için `100dvh` ve `env(safe-area-inset-bottom)` tam uyumu sağlandı.
-* **✨ Üst Akıllı Durum Şeridi & Kart Tipografisi İyileştirmesi:**
-  * Cüzdan Hero kartının en üstündeki akıllı durum uyarısında (*"2. Hafta bitimine X gün kaldı..."*) dar ekranda metnin kesilip `...` ile gizlenmesi düzeltildi; metin `white-space: normal` ile iki satıra zarifçe sığacak hale getirildi.
-  * Kategori kartlarında (`cat-card-top`) başlık, son işlem özeti ve sağdaki haftalık limit tutarı arasındaki boşluklar (`gap: 8px`) ferahlatıldı.
-  * Tüm ana tutarlar (`clamp(24px, 7.2vw, 30px)`) ve kart rakamları ekran genişliğine göre akıcı ölçeklenen yapıya geçirildi.
-* **🧭 Alt Navigasyon Çubuğu & Dokunma Ergonomisi (Thumb-Zone):**
-  * Alt menü butonlarının (`Cüzdan`, `Defter`, `Hedef Kağıdı`, `+ Harcama`) minimum dokunma yüksekliği `48px` olarak sabitlendi ve SVG ikon boyutları (`22px` / `+` butonu `26px`) tüm mobil tarayıcılarda kilitlendi.
-  * `Günlük Defter` ekranındaki 5'li hafta filtresi (`Tümü`, `1. Hafta` – `4. Hafta`) ve kronolojik banka ekstresi akışı tek elle kullanıma uygun şekilde korundu.
-* **🔄 Service Worker Önbellek Güncellemesi (`sw.js` `v29`):**
-  * Eski deneysel tasarım denemelerinin (`v20`–`v26`) tarayıcı önbelleğinden tamamen temizlenmesi ve en güncel Samsung A36 responsive arayüzünün yüklenmesi için önbellek sürümü **`aile-butcesi-static-v29`** seviyesine yükseltildi.
+• 4 Eşit Sütunlu Alt Bar: Cüzdan · Defter · Hedef Kağıdı · İşlemler (Cüzdan ve Defter'de yuvarlak yeşil +, Hedef Kağıdı'nda Ödeme Yap kart ikonu).
+• Sağdan Sola Kayan Tam Sayfalar (← Başlık):
+	• ← Harcama Ekle
+	• ← Borç / Sabit Ödeme Yap
+	• ← İşlem Detayı (Dekont özeti, düzenleme ve geri alma destekli silme)
+	• ← Dönem & Sistem Ayarları (Özel alt çekmece dönem seçici, Aydınlık/Karanlık tema geçişi, E-Tablo köprü ayarları)
+• Kaydırma & Açılış Kuralları: Uygulama her zaman Cüzdan sekmesiyle başlar, sekme geçişlerinde sayfa en tepeden (scrollTop = 0) açılır ve görünür dikey scrollbar gizlidir.
 
----
+4. Gelecek Geliştirme Fikirleri (Opsiyonel Yol Haritası)
 
-### `v2.2.0-stable` — Uçtan Uca Tam Senkronizasyon (12 Aralık 2026)
-
-* **\[Apps Script `v2.2`\]** Eksik olan `get_period_plan` API aksiyonu eklendi; **Hedef Kağıdı** sekmesinden `Kas 2026 – Oca 2028` arasındaki 15 dönemin tamamı canlı çekilebilir hale getirildi.
-* **\[Apps Script `v2.2`\]** `snapshot` açılış hızı 2–3 saniye hızlandırıldı (açılışta 7 dönemlik bekleme döngüsü kaldırılarak tek toplu okuma ile hızlandırıldı).
-* **\[Apps Script `v2.2`\]** `readRealCashFromCuzdan_` fonksiyonu yeni çift cüzdan yapısındaki **Kalan Esnek Bakiye** hücresini akıllı taramayla okuyacak şekilde güncellendi.
-* **\[Apps Script `v2.2`\]** `parseFlexibleDate_` fonksiyonundaki saat/dakika sıfırlanma hatası giderildi; Defter listesinde gerçek işlem saatleri (`HH:mm`) gösterilmeye başlandı.
-* **\[MacroDroid `v2.0`\]** Bildirim gönderim şablonu `"{not_title} - {notification}"` olarak güncellendi; bildirim başlığında kalan kart numarası (`0056`) veya tutar bilgisinin kaçma riski sıfırlandı.
-* **\[Mobil Kokpit `v19`\]** `app.js` içindeki yedek dönem projeksiyonlarına (`PERIOD_PLANS`) aylık **`500,00 TL` Bağış** kalemi işlendi; Günlük Defter'e **5'li Hafta Filtresi** (`Tümü`, `W1`–`W4`) ve **Kronolojik Banka Ekstresi** görünümü eklendi.
-
----
-
-### `v2.1.0` — İkili Cüzdan Dönüşümü
-
-* Tekil hesap özeti kaldırılarak **Esnek Hesap (`43.000 TL`)** ve **Genel Gider Hesabı** ayrımına geçildi.
-* `Günlük Defter` toplam harcama formülü dinamik olarak `'Aylık Hedef Kağıdı'!H3` aktif dönem hücresine bağlandı.
-* Sabit giderlere aylık `500,00 TL` Bağış kalemi eklendi.
-
----
-
-### `v1.0.0` — İlk Kurulum
-
-* Zero-Trust `doPost` sunucusu, MacroDroid temel bildirimi ve 3 sekmeli PWA kokpit yayına alındı.
-
----
-
-## 🚀 5. Sonraki Çalışmalar İçin Yol Haritası (Backlog)
-
-1. **Genel Gider Ödeme Takibi (Kokpit Entegrasyonu):** `Aylık Hedef Kağıdı` Bölüm 2'deki sabit giderlerin (Kredi, Aidat, Fatura, Bağış) ödendi/bekliyor durumunun doğrudan Mobil Kokpit üzerinden işaretlenebilmesi.
-2. **Haftalık Bütçe Devir Sistemi:** Bir haftada artan esnek bakiyenin (`W1`) bir sonraki haftaya (`W2`) otomatik devretmesi seçeneği.
-3. **Aylık Kapanış Raporu:** Her ayın 4'ünde (dönem kapanışında) Telegram veya e-posta üzerinden otomatik dönem özeti gönderimi.
+• [ ] Hedef Kağıdı sekmesinin en altındaki 3. kilometre taşı için alt kaydırma nefes payının (padding-bottom) biraz artırılması.
+• [ ] Aylık bazda borç azalışını veya kategori dağılımını gösteren geçmiş dönem karşılaştırma grafiği.
+• [ ] Haftalık artan bakiyenin bir sonraki haftaya otomatik devredilmesi (Devir Sistemi).
