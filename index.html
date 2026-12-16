@@ -1065,52 +1065,168 @@
       cursor: pointer;
     }
 
-    /* Defter Sekmesi Üst Bar, Aktif Kategori Rozeti, Tarih Grupları & Boş Durum */
-    .defter-top-bar {
+    /* Defter Sekmesi Üst Hero Kartı (.defter-hero-card) & Entegre Arama + 5'li Hafta Seçici */
+    .defter-hero-card {
+      background: var(--hero-bg);
+      color: var(--hero-text);
+      border: 1px solid var(--hero-border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 12px;
+    }
+
+    .defter-hero-top {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 8px;
       margin-bottom: 10px;
     }
 
-    .search-field-wrap {
-      position: relative;
-      flex: 1;
-      min-width: 0;
+    .defter-hero-count-pill {
+      height: 34px;
+      border-radius: 9999px;
+      background: var(--hero-wallet-bg);
+      border: 1px solid var(--hero-wallet-border);
+      color: var(--hero-wallet-fg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 11px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
-    .search-input {
+    .defter-hero-summary {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .defter-hero-label-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .defter-hero-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--hero-label-blue);
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+    }
+
+    .defter-hero-cat-reset {
+      appearance: none;
+      -webkit-appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--brand-blue-soft);
+      border: 1px solid var(--brand-blue-border);
+      color: var(--brand-blue-text);
+      border-radius: 9999px;
+      padding: 2px 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .defter-hero-cat-reset:active {
+      opacity: 0.78;
+    }
+
+    .defter-hero-amount {
+      font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+      font-size: clamp(28px, 8vw, 36px);
+      font-weight: 800;
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      color: var(--hero-text);
+    }
+
+    .defter-hero-amount.is-spent {
+      color: var(--hero-val-neg);
+    }
+
+    .defter-search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+      height: 40px;
+      background: var(--hero-pill-bg);
+      border: 1px solid var(--border-card);
+      border-radius: 12px;
+      padding: 0 34px 0 36px;
+      margin-bottom: 10px;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .defter-search-box:focus-within {
+      border-color: var(--brand-blue);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+    }
+
+    .defter-search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      color: var(--text-subtle);
+      pointer-events: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .defter-search-icon svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .defter-search-input {
       width: 100%;
-      background: var(--bg-card);
-      border: 1px solid var(--border-input);
-      border-radius: 14px;
-      padding: 11px 38px 11px 14px;
-      font-size: 14px;
-      color: var(--text-primary);
+      height: 100%;
+      background: transparent;
+      border: none;
       outline: none;
-      min-height: 44px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-primary);
       font-family: inherit;
     }
 
-    .search-input::placeholder { color: var(--text-subtle); }
-
-    .search-input:focus {
-      border-color: var(--brand-blue);
-      box-shadow: 0 0 0 3px rgba(25, 115, 184, 0.14);
+    .defter-search-input::placeholder {
+      color: var(--text-subtle);
     }
 
     .search-clear-btn {
       position: absolute;
-      right: 8px;
+      right: 7px;
       top: 50%;
       transform: translateY(-50%);
-      width: 26px;
-      height: 26px;
+      width: 24px;
+      height: 24px;
       border-radius: 9999px;
       border: none;
-      background: var(--bg-subtle);
+      background: var(--bg-track);
       color: var(--text-muted);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       display: inline-flex;
       align-items: center;
@@ -1122,46 +1238,11 @@
       opacity: 0.75;
     }
 
-    .active-cat-chip-row {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-
-    .active-cat-chip {
-      appearance: none;
-      -webkit-appearance: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      background: var(--brand-blue-soft);
-      border: 1px solid var(--brand-blue-border);
-      color: var(--brand-blue-text);
-      border-radius: 10px;
-      padding: 6px 11px;
-      font-size: 12px;
-      font-weight: 700;
-      font-family: inherit;
-      cursor: pointer;
-    }
-
-    .active-cat-chip:active {
-      opacity: 0.78;
-    }
-
-    .active-cat-chip-x {
-      font-size: 11.5px;
-      font-weight: 800;
-      opacity: 0.85;
-    }
-
     .week-filter-bar {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 6px;
-      margin-bottom: 10px;
+      gap: 5px;
+      margin-bottom: 0;
     }
 
     .week-filter-bar::-webkit-scrollbar { display: none; }
@@ -1173,7 +1254,7 @@
       color: var(--week-pill-fg);
       border: 1px solid var(--week-pill-border);
       border-radius: 12px;
-      padding: 8px 4px;
+      padding: 7px 3px;
       min-height: 42px;
       display: flex;
       flex-direction: column;
@@ -1193,14 +1274,14 @@
     }
 
     .wf-title {
-      font-size: clamp(10px, 2.8vw, 12px);
+      font-size: clamp(10px, 2.7vw, 11.5px);
       font-weight: 800;
       line-height: 1.2;
       white-space: nowrap;
     }
 
     .wf-sub {
-      font-size: clamp(10px, 2.8vw, 12px);
+      font-size: clamp(9.5px, 2.6vw, 11px);
       font-weight: 600;
       opacity: 0.85;
       line-height: 1.15;
@@ -1210,41 +1291,6 @@
     .week-filter-chip.is-active .wf-sub {
       opacity: 0.92;
       color: var(--week-pill-active-fg);
-    }
-
-    .defter-filter-summary-strip {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-card);
-      border-radius: 12px;
-      padding: 9px 14px;
-      margin-bottom: 6px;
-      font-size: 12px;
-    }
-
-    .dfs-left {
-      font-weight: 700;
-      color: var(--text-muted);
-      min-width: 0;
-    }
-
-    .dfs-right {
-      display: inline-flex;
-      align-items: baseline;
-      gap: 4px;
-      font-weight: 800;
-      color: var(--text-primary);
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .dfs-right-label {
-      font-size: 11.5px;
-      font-weight: 600;
-      color: var(--text-muted);
     }
 
     .defter-list-wrap {
@@ -3287,6 +3333,7 @@
       }
 
       function renderDefter() {
+        const pObj = PERIOD_PLANS[state.period] || PERIOD_PLANS['Ara 2026'];
         const periodTxs = state.transactions.filter(t => t.period === state.period);
         const weekScoped = state.defterFilter === 'ALL' ? periodTxs : periodTxs.filter(t => t.week === state.defterFilter);
         const activeCat = state.defterCategoryFilter;
@@ -3302,11 +3349,9 @@
         const filteredTotal = list.reduce((s, t) => s + (Number(t.amount) || 0), 0);
         const hasSearchText = state.search.trim().length > 0;
         const activeCatDisplay = activeCat ? normalizeCategoryDisplayName(activeCat) : '';
-        const scopeLabel = q
-          ? 'Filtrelenen'
-          : (activeCatDisplay
-            ? activeCatDisplay
-            : (state.defterFilter === 'ALL' ? 'Tüm Dönem' : WEEK_META[state.defterFilter].label));
+        const summaryTitle = activeCatDisplay
+          ? `${activeCatDisplay} Harcaması`
+          : 'Seçili Dönem Harcaması';
 
         const groupedDays = [];
         const dayGroupMap = Object.create(null);
@@ -3352,47 +3397,54 @@
         `).join('');
 
         return `
-          <div class="defter-top-bar">
-            <div class="search-field-wrap">
-              <input id="defter-search-input" type="text" class="search-input" placeholder="İş yeri veya kategori ara..." value="${state.search.replace(/"/g, '&quot;')}" data-action="search-input" />
+          <section class="defter-hero-card">
+            <div class="defter-hero-top">
+              <div class="hero-title-stack">
+                <span class="hero-kicker">HESAP HAREKETLERİ · ${pObj.title.toLocaleUpperCase('tr-TR')}</span>
+              </div>
+              <div class="hero-top-actions">
+                <span class="defter-hero-count-pill num">${list.length} İşlem</span>
+                <button type="button" class="hero-more-btn" data-action="open-menu" aria-label="Dönem ve Sistem Menüsü">
+                  ${moreSvg()}
+                </button>
+              </div>
+            </div>
+
+            <div class="defter-hero-summary">
+              <div class="defter-hero-label-row">
+                ${activeCat ? `
+                  <button type="button" class="defter-hero-cat-reset" data-action="clear-defter-cat" aria-label="Kategori filtresini kaldır">
+                    <span>${summaryTitle}</span>
+                    <span>✕</span>
+                  </button>
+                ` : `<span class="defter-hero-label">${summaryTitle}</span>`}
+              </div>
+              <div class="defter-hero-amount num ${filteredTotal > 0 ? 'is-spent' : ''}">${formatMoney(filteredTotal, { decimals: true, prefix: filteredTotal > 0 ? '-' : '' })}</div>
+            </div>
+
+            <div class="defter-search-box">
+              <span class="defter-search-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              </span>
+              <input id="defter-search-input" type="text" class="defter-search-input" placeholder="İş yeri veya kategori ara..." value="${state.search.replace(/"/g, '&quot;')}" data-action="search-input" />
               <button type="button" class="search-clear-btn" style="display:${hasSearchText ? 'inline-flex' : 'none'};" data-action="clear-defter-search" aria-label="Aramayı temizle">✕</button>
             </div>
-            <button type="button" class="more-btn-light" style="width:40px;height:40px;" data-action="open-menu" aria-label="Dönem ve Sistem Menüsü">
-              ${moreSvg()}
-            </button>
-          </div>
 
-          ${activeCat ? `
-            <div class="active-cat-chip-row">
-              <button type="button" class="active-cat-chip" data-action="clear-defter-cat" aria-label="Kategori filtresini kaldır">
-                <span>Filtre: ${activeCatDisplay}</span>
-                <span class="active-cat-chip-x">✕</span>
-              </button>
+            <div class="week-filter-bar">
+              ${[
+                { code: 'ALL', title: 'Tümü', sub: 'Ay' },
+                { code: 'W1', title: WEEK_META.W1.label, sub: WEEK_META.W1.dates },
+                { code: 'W2', title: WEEK_META.W2.label, sub: WEEK_META.W2.dates },
+                { code: 'W3', title: WEEK_META.W3.label, sub: WEEK_META.W3.dates },
+                { code: 'W4', title: WEEK_META.W4.label, sub: WEEK_META.W4.dates }
+              ].map(f => `
+                <button type="button" class="week-filter-chip ${state.defterFilter === f.code ? 'is-active' : ''}" data-action="filter-defter" data-code="${f.code}">
+                  <span class="wf-title">${f.title}</span>
+                  <span class="wf-sub">${f.sub}</span>
+                </button>
+              `).join('')}
             </div>
-          ` : ''}
-
-          <div class="week-filter-bar">
-            ${[
-              { code: 'ALL', title: 'Tümü', sub: 'Ay' },
-              { code: 'W1', title: WEEK_META.W1.label, sub: WEEK_META.W1.dates },
-              { code: 'W2', title: WEEK_META.W2.label, sub: WEEK_META.W2.dates },
-              { code: 'W3', title: WEEK_META.W3.label, sub: WEEK_META.W3.dates },
-              { code: 'W4', title: WEEK_META.W4.label, sub: WEEK_META.W4.dates }
-            ].map(f => `
-              <button type="button" class="week-filter-chip ${state.defterFilter === f.code ? 'is-active' : ''}" data-action="filter-defter" data-code="${f.code}">
-                <span class="wf-title">${f.title}</span>
-                <span class="wf-sub">${f.sub}</span>
-              </button>
-            `).join('')}
-          </div>
-
-          <div class="defter-filter-summary-strip">
-            <span class="dfs-left truncate">${scopeLabel} · ${list.length} İşlem</span>
-            <span class="dfs-right">
-              <span class="dfs-right-label">Toplam:</span>
-              <span class="num ${filteredTotal > 0 ? 'text-rose' : ''}">${formatMoney(filteredTotal, { decimals: true, prefix: filteredTotal > 0 ? '-' : '' })}</span>
-            </span>
-          </div>
+          </section>
 
           <div class="defter-list-wrap">
             ${list.length > 0 ? groupedCardsHtml : `
