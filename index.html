@@ -384,11 +384,13 @@
       margin-bottom: 11px;
     }
 
-    .hero-top-row {
+    /* 3 Sekme (Cüzdan, Defter, Hedef Kağıdı) İçin Ortak Üst Başlık Satırı Standardı */
+    .hero-card-header-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      min-height: 32px;
       margin-bottom: 10px;
     }
 
@@ -399,13 +401,13 @@
 
     .hero-kicker {
       display: block;
-      font-size: clamp(11px, 3vw, 12px);
-      font-weight: 800;
-      color: var(--hero-subtext);
-      letter-spacing: 0.04em;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
-      white-space: normal;
-      line-height: 1.25;
+      color: var(--hero-subtext);
+      white-space: nowrap;
+      line-height: 1.2;
     }
 
     .hero-top-actions {
@@ -415,25 +417,34 @@
       flex-shrink: 0;
     }
 
-    /* Sağ Üst Bankadaki Gerçek Para (Cüzdan!E6) Koyu Mavi Kurumsal Hap Rozeti */
-    .hero-wallet-badge {
-      height: 34px;
-      border-radius: 9999px;
-      background: var(--hero-wallet-bg);
-      border: 1px solid var(--hero-wallet-border);
+    /* Sağ Üst Yeşil Hap Rozeti (3 Sekmede Ortak Ölçü) */
+    .hero-green-pill,
+    .hero-wallet-badge,
+    .defter-hero-count-pill,
+    .goal-pct-badge {
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+      border-radius: 9999px;
+      background: var(--hero-wallet-bg);
+      border: 1px solid var(--hero-wallet-border);
       color: var(--hero-wallet-fg);
       flex-shrink: 0;
-      padding: 0 10px;
       gap: 5px;
+    }
+
+    .hero-wallet-badge {
       cursor: pointer;
     }
 
     .hero-more-btn {
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
       border-radius: 9999px;
       background: var(--hero-pill-bg);
       border: 1px solid var(--hero-border);
@@ -1076,30 +1087,6 @@
       margin-bottom: 12px;
     }
 
-    .defter-hero-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .defter-hero-count-pill {
-      height: 34px;
-      border-radius: 9999px;
-      background: var(--hero-wallet-bg);
-      border: 1px solid var(--hero-wallet-border);
-      color: var(--hero-wallet-fg);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0 11px;
-      font-size: 12px;
-      font-weight: 800;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
     .defter-hero-summary {
       display: flex;
       flex-direction: column;
@@ -1548,19 +1535,6 @@
       box-shadow: var(--shadow-card);
     }
 
-    .goal-kicker-label {
-      display: block;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--hero-subtext);
-      line-height: 1.25;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
     .goal-main-title {
       font-family: "Plus Jakarta Sans", "Inter", sans-serif;
       font-size: clamp(19px, 5.4vw, 23px);
@@ -1571,7 +1545,6 @@
       margin-bottom: 10px;
     }
 
-    .goal-banner-top,
     .goal-banner-foot {
       display: flex;
       justify-content: space-between;
@@ -1580,28 +1553,8 @@
       gap: 4px;
       font-size: 12px;
       color: var(--text-subtle);
-    }
-
-    .goal-banner-top {
-      margin-bottom: 8px;
-      flex-wrap: nowrap;
-      gap: 8px;
-    }
-    .goal-banner-foot { margin-top: 8px; margin-bottom: 12px; }
-
-    .goal-pct-badge {
-      display: inline-flex;
-      align-items: center;
-      height: 34px;
-      font-size: 12px;
-      font-weight: 800;
-      background: var(--hero-wallet-bg);
-      border: 1px solid var(--hero-wallet-border);
-      color: var(--hero-wallet-fg);
-      padding: 0 11px;
-      border-radius: 9999px;
-      white-space: nowrap;
-      flex-shrink: 0;
+      margin-top: 8px;
+      margin-bottom: 12px;
     }
 
     /* Garanti BBVA Mobil "Durumum" Çift Halka Grafik (Donut Chart) Modülü */
@@ -2439,7 +2392,6 @@
 
     @media (max-width: 380px) {
       .hero-card { padding: 14px 12px 13px; }
-      .hero-wallet-badge { padding: 0 8px; height: 30px; }
       .cat-card-trigger { padding: 10px 12px; gap: 10px; }
       .cat-mono-badge { width: 34px; height: 34px; min-width: 34px; }
       .cat-name { font-size: 13px; }
@@ -3153,7 +3105,7 @@
       }
 
       function walletBadgeSvg() {
-        return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>`;
+        return `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>`;
       }
 
       function chevronDownSvg() {
@@ -3170,6 +3122,7 @@
 
       function renderCuzdan() {
         const pObj = PERIOD_PLANS[state.period] || PERIOD_PLANS['Ara 2026'];
+        const periodShortUpper = (pObj.label || state.period).toLocaleUpperCase('tr-TR');
         const flexTxs = state.transactions.filter(t => t.period === state.period && t.source !== 'Sabit Ödeme' && t.category !== 'Sabit Giderler');
         const weekTxs = flexTxs.filter(t => t.week === state.week);
         const totalLimit = state.categories.reduce((s, c) => s + (Number(c.weeklyLimit) || 0), 0) || 10750;
@@ -3268,14 +3221,14 @@
 
         return `
           <section class="hero-card">
-            <div class="hero-top-row">
+            <div class="hero-card-header-row">
               <div class="hero-title-stack">
-                <span class="hero-kicker">ESNEK HESAP · ${pObj.title.toLocaleUpperCase('tr-TR')}</span>
+                <span class="hero-kicker">ESNEK HESAP · ${periodShortUpper}</span>
               </div>
               <div class="hero-top-actions">
                 <button type="button" class="hero-wallet-badge" data-action="open-bank-cash" title="Bankadaki Gerçek Para (Cüzdan!E6)" aria-label="Bankadaki Gerçek Para">
                   ${walletBadgeSvg()}
-                  <span class="num" style="font-size:12px;font-weight:800;white-space:nowrap;">${formatMoney(state.bankCash, { decimals: true })}</span>
+                  <span class="num">${formatMoney(state.bankCash, { decimals: true })}</span>
                 </button>
                 <button type="button" class="hero-more-btn" data-action="open-menu" aria-label="Dönem ve Sistem Menüsü">
                   ${moreSvg()}
@@ -3355,6 +3308,7 @@
 
       function renderDefter() {
         const pObj = PERIOD_PLANS[state.period] || PERIOD_PLANS['Ara 2026'];
+        const periodShortUpper = (pObj.label || state.period).toLocaleUpperCase('tr-TR');
         const periodTxs = state.transactions.filter(t => t.period === state.period);
         const weekScoped = state.defterFilter === 'ALL' ? periodTxs : periodTxs.filter(t => t.week === state.defterFilter);
         const activeCat = state.defterCategoryFilter;
@@ -3419,9 +3373,9 @@
 
         return `
           <section class="defter-hero-card">
-            <div class="defter-hero-top">
+            <div class="hero-card-header-row">
               <div class="hero-title-stack">
-                <span class="hero-kicker">HESAP HAREKETLERİ · ${pObj.title.toLocaleUpperCase('tr-TR')}</span>
+                <span class="hero-kicker">HAREKETLER · ${periodShortUpper}</span>
               </div>
               <div class="hero-top-actions">
                 <span class="defter-hero-count-pill num">${list.length} İşlem</span>
@@ -3618,9 +3572,9 @@
         return `
           <div class="plan-view-wrap">
             <div class="goal-banner">
-              <div class="goal-banner-top">
+              <div class="hero-card-header-row">
                 <div class="hero-title-stack">
-                  <span class="goal-kicker-label">HEDEF KAĞIDI · MAYIS 2027</span>
+                  <span class="hero-kicker">HEDEF KAĞIDI · MAY 2027</span>
                 </div>
                 <div class="hero-top-actions">
                   <span class="goal-pct-badge">%${debtFreePct} Tamamlandı</span>
