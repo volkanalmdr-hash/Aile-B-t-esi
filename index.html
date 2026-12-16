@@ -3559,7 +3559,7 @@
               <span class="milestone-dot">${isDone ? '✓' : (isNext ? '★' : '•')}</span>
               <div class="min-w-0" style="flex:1;">
                 <div class="milestone-head">
-                  <span class="milestone-date">${m.dateLabel}${isDone ? ' · Tamamlandı' : (isNext ? ' · Sıradaki Hedef' : '')}</span>
+                  <span class="milestone-date">${m.dateLabel}${isDone ? ' · Hedef' : (isNext ? ' · Sıradaki Hedef' : '')}</span>
                   <span class="milestone-gain num">${formatMilestoneGainBadge(m.gain)}</span>
                 </div>
                 <p class="milestone-title">${m.title}</p>
@@ -3577,7 +3577,7 @@
                   <span class="hero-kicker">HEDEF KAĞIDI · MAY 2027</span>
                 </div>
                 <div class="hero-top-actions">
-                  <span class="goal-pct-badge">%${debtFreePct} Tamamlandı</span>
+                  <span class="goal-pct-badge">%${debtFreePct} Hedef</span>
                   <button type="button" class="hero-more-btn" data-action="open-menu" aria-label="Dönem ve Sistem Menüsü">
                     ${moreSvg()}
                   </button>
