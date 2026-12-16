@@ -1991,6 +1991,146 @@
       border-color: var(--accent);
     }
 
+    /* Sistem Menüsü Dönem Tetikleyici Satırı & Özel Dönem Seçim Alt Çekmecesi */
+    .period-trigger-card {
+      width: 100%;
+      margin-top: 6px;
+      background: var(--hero-pill-bg);
+      border: 1px solid var(--border-card);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      color: var(--text-primary);
+      font-family: inherit;
+      text-align: left;
+      transition: transform 0.1s ease, background-color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .period-trigger-card:active {
+      transform: scale(0.975);
+    }
+
+    .period-trigger-text {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .period-trigger-range {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .period-trigger-chevron {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .period-picker-sheet {
+      max-height: 68dvh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: calc(16px + env(safe-area-inset-bottom));
+    }
+
+    .period-picker-sheet .sheet-handle {
+      width: 36px;
+      height: 4px;
+      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+
+    .period-picker-list {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-right: 2px;
+    }
+
+    .period-option-row {
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      color: var(--text-primary);
+      font-family: inherit;
+      text-align: left;
+      white-space: nowrap;
+      transition: transform 0.1s ease, background-color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .period-option-row:active {
+      transform: scale(0.975);
+    }
+
+    .period-option-row.is-selected {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+    }
+
+    .period-option-left {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      min-width: 0;
+      white-space: nowrap;
+      font-size: 13.5px;
+    }
+
+    .period-option-title {
+      font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .period-option-range {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .period-option-check {
+      width: 22px;
+      height: 22px;
+      min-width: 22px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
     /* Alt Navigasyon Çubuğu — 4 Eşit Sütunlu Simetrik Bar + Tam Beyaz Yuvarlak (+) İşlemler Sekmesi */
     .bottom-nav {
       position: fixed;
@@ -2438,8 +2578,11 @@
         <button type="button" class="modal-close" data-action="close-modal" data-modal="menu-modal">✕</button>
       </div>
       <div class="form-group">
-        <label class="form-label" for="menu-period-select">Bütçe Dönemi Seçin (15 Ay)</label>
-        <select id="menu-period-select" class="form-select"></select>
+        <label class="form-label">Bütçe Dönemi Seçin (15 Ay)</label>
+        <button type="button" id="menu-period-trigger" class="period-trigger-card" data-action="open-period-picker" aria-label="Bütçe Dönemi Seçin">
+          <span id="menu-period-label" class="period-trigger-text"></span>
+          <span class="period-trigger-chevron" aria-hidden="true">›</span>
+        </button>
       </div>
       <div class="theme-switch-card">
         <div>
@@ -2460,6 +2603,18 @@
       </div>
       <div class="sheet-divider"></div>
       <button type="button" class="btn-secondary" data-action="open-connection-settings">⚙️ Google E-Tablo Bağlantı Ayarları</button>
+    </div>
+  </div>
+
+  <!-- Özel Bütçe Dönemi Seçim Alt Çekmecesi -->
+  <div id="period-picker-modal" class="modal-backdrop hidden" data-action="close-modal-backdrop" data-modal="period-picker-modal">
+    <div class="modal-sheet period-picker-sheet">
+      <div class="sheet-handle"></div>
+      <div class="modal-header" style="margin-bottom:10px;">
+        <h3 class="modal-title">Bütçe Dönemi Seçin</h3>
+        <button type="button" class="modal-close" data-action="close-modal" data-modal="period-picker-modal">✕</button>
+      </div>
+      <div id="period-picker-list" class="period-picker-list"></div>
     </div>
   </div>
 
@@ -3559,7 +3714,7 @@
               <span class="milestone-dot">${isDone ? '✓' : (isNext ? '★' : '•')}</span>
               <div class="min-w-0" style="flex:1;">
                 <div class="milestone-head">
-                  <span class="milestone-date">${m.dateLabel}${isDone ? ' · Hedef' : (isNext ? ' · Sıradaki Hedef' : '')}</span>
+                  <span class="milestone-date">${m.dateLabel}${isDone ? ' · Tamamlandı' : (isNext ? ' · Sıradaki Hedef' : '')}</span>
                   <span class="milestone-gain num">${formatMilestoneGainBadge(m.gain)}</span>
                 </div>
                 <p class="milestone-title">${m.title}</p>
@@ -3739,11 +3894,43 @@
         const container = document.getElementById('edit-category-options');
         if (!container) return;
         container.innerHTML = state.categories.map(cat => {
+          const st = resolveCatStyle(cat.name);
           const displayTitle = normalizeCategoryDisplayName(cat.shortName || cat.name);
           return `
             <button type="button" class="edit-cat-row ${state.selectedEditCat === cat.name ? 'selected' : ''}" data-action="pick-edit-cat" data-cat="${cat.name}">
-              <span>${displayTitle}</span>
+              <span style="display:inline-flex;align-items:center;gap:8px;min-width:0;">
+                ${getMonoCategorySvg(cat.iconKey || st.iconKey)}
+                <span>${displayTitle}</span>
+              </span>
               <span>${state.selectedEditCat === cat.name ? '✓' : ''}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function applyPeriodSelection(nextPeriod) {
+        if (!nextPeriod || !PERIOD_PLANS[nextPeriod]) return;
+        state.period = nextPeriod;
+        localStorage.setItem(STORAGE_KEYS.PERIOD, state.period);
+        state.week = (state.period === getDefaultPeriodKey()) ? currentWeekCode : 'W1';
+        render({ animateGauges: true });
+        const pObj = PERIOD_PLANS[state.period];
+        showToast(`${pObj ? pObj.title : state.period} dönemine geçildi`);
+      }
+
+      function renderPeriodPickerList() {
+        const listEl = document.getElementById('period-picker-list');
+        if (!listEl) return;
+        listEl.innerHTML = Object.keys(PERIOD_PLANS).map((k) => {
+          const item = PERIOD_PLANS[k];
+          const isSelected = state.period === k;
+          return `
+            <button type="button" class="period-option-row ${isSelected ? 'is-selected' : ''}" data-action="select-period-option" data-period="${k}">
+              <span class="period-option-left">
+                <span class="period-option-title">${item.title}</span>
+                <span class="period-option-range">· ${item.range}</span>
+              </span>
+              ${isSelected ? `<span class="period-option-check" aria-label="Seçili dönem">✓</span>` : ''}
             </button>
           `;
         }).join('');
@@ -3751,10 +3938,11 @@
 
       function openMenuSheet() {
         applyTheme();
-        const sel = document.getElementById('menu-period-select');
-        sel.innerHTML = Object.keys(PERIOD_PLANS).map(k => `
-          <option value="${k}" ${state.period === k ? 'selected' : ''}>${PERIOD_PLANS[k].title} (${PERIOD_PLANS[k].range})</option>
-        `).join('');
+        const curPlan = PERIOD_PLANS[state.period] || PERIOD_PLANS['Ara 2026'];
+        const periodLabelEl = document.getElementById('menu-period-label');
+        if (periodLabelEl && curPlan) {
+          periodLabelEl.innerHTML = `<span>${curPlan.title}</span><span class="period-trigger-range">· ${curPlan.range}</span>`;
+        }
         const dot = document.getElementById('menu-status-dot');
         const sub = document.getElementById('menu-sync-sub');
         if (state.apiUrl && state.apiSecret) {
@@ -4061,7 +4249,7 @@
       }
 
       window.addEventListener('popstate', () => {
-        const allModals = ['menu-modal', 'add-modal', 'debt-pay-modal', 'edit-fixed-modal', 'edit-modal', 'settings-modal'];
+        const allModals = ['menu-modal', 'period-picker-modal', 'add-modal', 'debt-pay-modal', 'edit-fixed-modal', 'edit-modal', 'settings-modal'];
         allModals.forEach((id) => {
           const el = document.getElementById(id);
           if (el && !el.classList.contains('hidden')) {
@@ -4296,6 +4484,14 @@
           render();
         } else if (act === 'open-menu') {
           openMenuSheet();
+        } else if (act === 'open-period-picker') {
+          renderPeriodPickerList();
+          closeModalById('menu-modal', false, true);
+          setTimeout(() => openModalById('period-picker-modal'), 40);
+        } else if (act === 'select-period-option') {
+          const pickedPeriod = btn.dataset.period;
+          closeModalById('period-picker-modal', false);
+          applyPeriodSelection(pickedPeriod);
         } else if (act === 'open-bank-cash') {
           const currentVal = Number(state.bankCash) || 0;
           showToast(`Bankadaki Gerçek Para: ${currentVal.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TL`);
@@ -4490,16 +4686,6 @@
         } else if (act === 'close-modal-backdrop' && e.target === btn) {
           closeModalById(btn.id, false);
         }
-      });
-
-      document.getElementById('menu-period-select').addEventListener('change', (e) => {
-        state.period = e.target.value;
-        localStorage.setItem(STORAGE_KEYS.PERIOD, state.period);
-        state.week = (state.period === getDefaultPeriodKey()) ? currentWeekCode : 'W1';
-        closeModalById('menu-modal', false);
-        render({ animateGauges: true });
-        const pObj = PERIOD_PLANS[state.period];
-        showToast(`${pObj ? pObj.title : state.period} dönemine geçildi`);
       });
 
       document.addEventListener('input', (e) => {
