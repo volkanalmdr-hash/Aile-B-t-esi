@@ -3604,21 +3604,18 @@
 
       function getMonoCategorySvg(iconKey) {
         if (iconKey === 'market') {
-          return `<svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2.5 3.5h2.7l2.4 11.2a1.5 1.5 0 0 0 1.5 1.3h8.8a1.5 1.5 0 0 0 1.4-1.1l1.7-6.9H6.2"/></svg>`;
+          return `<svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/><path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.6a1 1 0 0 0 1-.8L21 8H6"/></svg>`;
         }
         if (iconKey === 'online') {
-          return `<svg viewBox="0 0 24 24"><path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>`;
+          return `<svg viewBox="0 0 24 24"><path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>`;
         }
         if (iconKey === 'cosmetic') {
-          return `<svg viewBox="0 0 24 24"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3Z"/><path d="M19 16l.8 1.8L21.5 18.5l-1.7.7L19 21l-.8-1.8-1.7-.7 1.7-.7L19 16Z"/></svg>`;
+          return `<svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.8L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.7L12 3Z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/></svg>`;
         }
         if (iconKey === 'transit') {
-          return `<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="14" rx="3"/><path d="M4 11h16"/><circle cx="8" cy="15" r="1"/><circle cx="16" cy="15" r="1"/><path d="M6 18v2M18 18v2"/></svg>`;
+          return `<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="12" rx="2"/><path d="M4 11h16"/><path d="M8 17v2M16 17v2"/><circle cx="8.5" cy="14" r=".9"/><circle cx="15.5" cy="14" r=".9"/></svg>`;
         }
-        if (iconKey === 'fixed') {
-          return `<svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M10 10v8M14 10v8M19 10v8"/><path d="M3 18h18"/></svg>`;
-        }
-        return `<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><path d="M7 15h4"/></svg>`;
+        return `<svg viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>`;
       }
 
       function getCurrentWeekCode() {
@@ -3642,17 +3639,87 @@
         return PERIOD_PLANS[key] ? key : 'Ara 2026';
       }
 
-      function isTodayTransaction(tx) {
-        const dt = String(tx.dateText || '').toLowerCase();
-        if (dt.includes('bugün')) return true;
-        const months = ['oca', 'şub', 'mar', 'nis', 'may', 'haz', 'tem', 'ağu', 'eyl', 'eki', 'kas', 'ara'];
+      function parseSheetDateParts_(rawDateStr, fallbackPeriod) {
+        const monthsShort = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+        const monthsShortLow = ['oca', 'şub', 'mar', 'nis', 'may', 'haz', 'tem', 'ağu', 'eyl', 'eki', 'kas', 'ara'];
         const now = new Date();
-        const todayPrefix = String(now.getDate()).padStart(2, '0') + ' ' + months[now.getMonth()];
-        return dt.startsWith(todayPrefix);
+        const raw = String(rawDateStr || '').trim();
+        const low = raw.toLocaleLowerCase('tr-TR');
+
+        if (!raw) return null;
+
+        const timeMatch = raw.match(/(\d{1,2}):(\d{2})(?::\d{2})?/);
+        const timeStr = timeMatch ? `${timeMatch[1].padStart(2, '0')}:${timeMatch[2]}` : '';
+
+        if (low.startsWith('bugün')) {
+          return {
+            day: now.getDate(),
+            monthIdx: now.getMonth(),
+            year: now.getFullYear(),
+            monShort: monthsShort[now.getMonth()],
+            timeStr: timeStr
+          };
+        }
+        if (low.startsWith('dün')) {
+          const yest = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+          return {
+            day: yest.getDate(),
+            monthIdx: yest.getMonth(),
+            year: yest.getFullYear(),
+            monShort: monthsShort[yest.getMonth()],
+            timeStr: timeStr
+          };
+        }
+
+        // Google Sheets'ten gelen "GG AA YYYY SS:DD:SN" veya "07.12.2026" formatlarını boşluk ve noktaya göre parçala
+        const tokens = raw.split(/[\s.]+/).filter(Boolean);
+        if (tokens.length >= 3 && /^\d{1,2}$/.test(tokens[0]) && /^\d{1,2}$/.test(tokens[1]) && /^\d{4}$/.test(tokens[2])) {
+          const dayNum = parseInt(tokens[0], 10);
+          const monNum = parseInt(tokens[1], 10);
+          const yearNum = parseInt(tokens[2], 10);
+          if (dayNum >= 1 && dayNum <= 31 && monNum >= 1 && monNum <= 12) {
+            return {
+              day: dayNum,
+              monthIdx: monNum - 1,
+              year: yearNum,
+              monShort: monthsShort[monNum - 1],
+              timeStr: timeStr
+            };
+          }
+        }
+
+        // "13 Ara · 11:20" gibi Türkçe kısa ay formatı için yedek ayrıştırma
+        const trMatch = low.match(/^(\d{1,2})\s+([a-zçğıöşü]{3})/);
+        if (trMatch) {
+          const dayNum = parseInt(trMatch[1], 10);
+          const monIdx = monthsShortLow.indexOf(trMatch[2]);
+          if (monIdx !== -1 && dayNum >= 1 && dayNum <= 31) {
+            const pParts = String(fallbackPeriod || state.period || '').split(/\s+/);
+            let yearNum = parseInt(pParts[1], 10) || now.getFullYear();
+            if (pParts[0] === 'Ara' && monIdx === 0) yearNum += 1;
+            return {
+              day: dayNum,
+              monthIdx: monIdx,
+              year: yearNum,
+              monShort: monthsShort[monIdx],
+              timeStr: timeStr
+            };
+          }
+        }
+
+        return null;
+      }
+
+      function isTodayTransaction(tx) {
+        const parsed = parseSheetDateParts_(tx && tx.dateText, tx && tx.period);
+        if (parsed) {
+          const now = new Date();
+          return parsed.day === now.getDate() && parsed.monthIdx === now.getMonth() && parsed.year === now.getFullYear();
+        }
+        return false;
       }
 
       function formatDefterDateGroupTitle(tx) {
-        const monthsShort = ['oca', 'şub', 'mar', 'nis', 'may', 'haz', 'tem', 'ağu', 'eyl', 'eki', 'kas', 'ara'];
         const monthsFull = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
         const daysFull = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
 
@@ -3660,61 +3727,29 @@
         const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
         const yesterdayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
 
-        const raw = String(tx.dateText || '').trim();
-        const low = raw.toLocaleLowerCase('tr-TR');
-
-        if (low.startsWith('bugün')) return 'Bugün';
-        if (low.startsWith('dün')) return 'Dün';
-
-        const m = low.match(/^(\d{1,2})\s+([a-zçğıöşü]{3})/);
-        if (m) {
-          const dayNum = parseInt(m[1], 10);
-          const monIdx = monthsShort.indexOf(m[2]);
-          if (monIdx !== -1 && dayNum >= 1 && dayNum <= 31) {
-            const pParts = String(tx.period || state.period || '').split(/\s+/);
-            let year = parseInt(pParts[1], 10) || now.getFullYear();
-            if (pParts[0] === 'Ara' && monIdx === 0) year += 1;
-
-            const txDate = new Date(year, monIdx, dayNum);
-            if (txDate.getTime() === todayStart.getTime()) return 'Bugün';
-            if (txDate.getTime() === yesterdayStart.getTime()) return 'Dün';
-
-            const dayName = daysFull[txDate.getDay()] || '';
-            return `${dayNum} ${monthsFull[monIdx]} ${dayName}`.trim();
-          }
+        const parsed = parseSheetDateParts_(tx && tx.dateText, tx && tx.period);
+        if (parsed) {
+          const txDate = new Date(parsed.year, parsed.monthIdx, parsed.day);
+          if (txDate.getTime() === todayStart.getTime()) return 'Bugün';
+          if (txDate.getTime() === yesterdayStart.getTime()) return 'Dün';
+          const dayName = daysFull[txDate.getDay()] || '';
+          return `${parsed.day} ${monthsFull[parsed.monthIdx]} ${dayName}`.trim();
         }
 
+        const raw = String((tx && tx.dateText) || '').trim();
         const fallbackPart = raw.split('·')[0].trim();
         return fallbackPart || 'Diğer İşlemler';
       }
 
       function parseTxDateBlock(tx) {
-        const monthsShort = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
-        const now = new Date();
-        const raw = String(tx.dateText || '').trim();
-        const low = raw.toLocaleLowerCase('tr-TR');
+        const parsed = parseSheetDateParts_(tx && tx.dateText, tx && tx.period);
+        if (parsed) {
+          const dayStr = String(parsed.day).padStart(2, '0');
+          return { day: dayStr, sub: parsed.timeStr ? `${parsed.monShort} · ${parsed.timeStr}` : parsed.monShort };
+        }
+        const raw = String((tx && tx.dateText) || '').trim();
         const timeMatch = raw.match(/(\d{1,2}:\d{2})/);
         const timeStr = timeMatch ? timeMatch[1] : '';
-
-        if (low.startsWith('bugün')) {
-          const dayStr = String(now.getDate()).padStart(2, '0');
-          const monStr = monthsShort[now.getMonth()] || 'Ara';
-          return { day: dayStr, sub: timeStr ? `${monStr} · ${timeStr}` : monStr };
-        }
-        if (low.startsWith('dün')) {
-          const yest = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
-          const dayStr = String(yest.getDate()).padStart(2, '0');
-          const monStr = monthsShort[yest.getMonth()] || 'Ara';
-          return { day: dayStr, sub: timeStr ? `${monStr} · ${timeStr}` : monStr };
-        }
-
-        const m = raw.match(/^(\d{1,2})\s+([A-Za-zÇĞİÖŞÜçğıöşü]{3})/);
-        if (m) {
-          const dayStr = m[1].padStart(2, '0');
-          const monStr = m[2];
-          return { day: dayStr, sub: timeStr ? `${monStr} · ${timeStr}` : monStr };
-        }
-
         return { day: '--', sub: timeStr || raw || 'Tarih' };
       }
 
@@ -3934,16 +3969,21 @@
           });
         }
         if (Array.isArray(data.transactions)) {
-          const normalizedTxs = data.transactions.map((tx) => ({
-            id: String(tx.id || ''),
-            period: String(tx.period || state.period),
-            week: ['W1', 'W2', 'W3', 'W4'].includes(tx.week) ? tx.week : 'W1',
-            dateText: String(tx.dateText || ''),
-            merchant: String(tx.merchant || ''),
-            category: String(tx.category || ''),
-            amount: Number(tx.amount) || 0,
-            source: String(tx.source || '')
-          }));
+          const normalizedTxs = data.transactions.map((tx) => {
+            const rawWeek = String(tx.week || tx.Hafta || '').trim().toUpperCase();
+            const safeWeek = ['W1', 'W2', 'W3', 'W4'].includes(rawWeek) ? rawWeek : 'W1';
+            const rawPeriod = String(tx.period || tx['Dönem'] || state.period).trim();
+            return {
+              id: String(tx.id || ''),
+              period: rawPeriod || state.period,
+              week: safeWeek,
+              dateText: String(tx.dateText || tx['İşlem Tarihi'] || ''),
+              merchant: String(tx.merchant || ''),
+              category: String(tx.category || ''),
+              amount: Number(tx.amount) || 0,
+              source: String(tx.source || '')
+            };
+          });
 
           // İlk kez açılıyorsa (seenExpenseIds henüz null ise) geçmiş tüm işlemleri incelenmiş say
           if (state.seenExpenseIds === null) {
@@ -4060,18 +4100,9 @@
       }
 
       function getTxDayOfMonth(tx) {
-        const raw = String((tx && tx.dateText) || '').trim();
-        const low = raw.toLocaleLowerCase('tr-TR');
-        if (low.startsWith('bugün')) return new Date().getDate();
-        if (low.startsWith('dün')) {
-          const yest = new Date();
-          yest.setDate(yest.getDate() - 1);
-          return yest.getDate();
-        }
-        const m = raw.match(/^(\d{1,2})\b/);
-        if (m) {
-          const d = parseInt(m[1], 10);
-          if (d >= 1 && d <= 31) return d;
+        const parsed = parseSheetDateParts_(tx && tx.dateText, tx && tx.period);
+        if (parsed && parsed.day >= 1 && parsed.day <= 31) {
+          return parsed.day;
         }
         return null;
       }
