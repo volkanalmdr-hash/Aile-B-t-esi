@@ -3641,7 +3641,20 @@
 
       function parseSheetDateParts_(rawDateStr, fallbackPeriod) {
         const monthsShort = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
-        const monthsShortLow = ['oca', 'şub', 'mar', 'nis', 'may', 'haz', 'tem', 'ağu', 'eyl', 'eki', 'kas', 'ara'];
+        const monthsMap = {
+          oca: 0, ocak: 0,
+          şub: 1, şubat: 1, sub: 1, subat: 1,
+          mar: 2, mart: 2,
+          nis: 3, nisan: 3,
+          may: 4, mayıs: 4, mayis: 4,
+          haz: 5, haziran: 5,
+          tem: 6, temmuz: 6,
+          ağu: 7, ağustos: 7, agu: 7, agustos: 7,
+          eyl: 8, eylül: 8, eylul: 8,
+          eki: 9, ekim: 9,
+          kas: 10, kasım: 10, kasim: 10,
+          ara: 11, aralık: 11, aralik: 11
+        };
         const now = new Date();
         const raw = String(rawDateStr || '').trim();
         const low = raw.toLocaleLowerCase('tr-TR');
@@ -3704,15 +3717,18 @@
           }
         }
 
-        // "13 Ara · 11:20" gibi Türkçe kısa ay formatı için yedek ayrıştırma
-        const trMatch = low.match(/^(\d{1,2})\s+([a-zçğıöşü]{3})/);
+        // "14 Aralık 2026", "14 Aralık" ve "13 Ara · 11:20" gibi Türkçe tam veya kısa ay formatlarını ayrıştır
+        const trMatch = low.match(/^(\d{1,2})\s+([a-zçğıöşü]+)(?:\s+(\d{4}))?/);
         if (trMatch) {
           const dayNum = parseInt(trMatch[1], 10);
-          const monIdx = monthsShortLow.indexOf(trMatch[2]);
+          const monthKey = trMatch[2];
+          const monIdx = Object.prototype.hasOwnProperty.call(monthsMap, monthKey)
+            ? monthsMap[monthKey]
+            : (Object.prototype.hasOwnProperty.call(monthsMap, monthKey.slice(0, 3)) ? monthsMap[monthKey.slice(0, 3)] : -1);
           if (monIdx !== -1 && dayNum >= 1 && dayNum <= 31) {
             const pParts = String(fallbackPeriod || state.period || '').split(/\s+/);
-            let yearNum = parseInt(pParts[1], 10) || now.getFullYear();
-            if (pParts[0] === 'Ara' && monIdx === 0) yearNum += 1;
+            let yearNum = trMatch[3] ? parseInt(trMatch[3], 10) : (parseInt(pParts[1], 10) || now.getFullYear());
+            if (!trMatch[3] && pParts[0] === 'Ara' && monIdx === 0) yearNum += 1;
             return {
               day: dayNum,
               monthIdx: monIdx,
@@ -3999,7 +4015,7 @@
             const parsedDate = parseSheetDateParts_(rawDateStr, rawPeriod);
             const rawWeek = String(tx.week || tx.Hafta || '').trim().toUpperCase();
             const validWeek = ['W1', 'W2', 'W3', 'W4'].includes(rawWeek) ? rawWeek : '';
-            const safeWeek = validWeek || resolveWeekFromDateParts_(parsedDate) || 'W1';
+            const safeWeek = resolveWeekFromDateParts_(parsedDate) || validWeek || 'W1';
             return {
               id: String(tx.id || ''),
               period: rawPeriod || state.period,
