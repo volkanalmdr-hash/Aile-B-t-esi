@@ -3671,12 +3671,28 @@
           };
         }
 
-        // Google Sheets'ten gelen "GG AA YYYY SS:DD:SN" veya "07.12.2026" formatlarını boşluk ve noktaya göre parçala
-        const tokens = raw.split(/[\s.]+/).filter(Boolean);
+        // Google Sheets'ten gelen "18 12 2026 14:23:10", "18.12.2026", "18/12/2026" ve "18-12-2026" formatlarını parçala
+        const tokens = raw.split(/[\s./-]+/).filter(Boolean);
         if (tokens.length >= 3 && /^\d{1,2}$/.test(tokens[0]) && /^\d{1,2}$/.test(tokens[1]) && /^\d{4}$/.test(tokens[2])) {
           const dayNum = parseInt(tokens[0], 10);
           const monNum = parseInt(tokens[1], 10);
           const yearNum = parseInt(tokens[2], 10);
+          if (dayNum >= 1 && dayNum <= 31 && monNum >= 1 && monNum <= 12) {
+            return {
+              day: dayNum,
+              monthIdx: monNum - 1,
+              year: yearNum,
+              monShort: monthsShort[monNum - 1],
+              timeStr: timeStr
+            };
+          }
+        }
+
+        // ISO "2026-12-18 14:23:10" veya "2026-12-18T14:23:10" formatı için yedek ayrıştırma
+        if (tokens.length >= 3 && /^\d{4}$/.test(tokens[0]) && /^\d{1,2}$/.test(tokens[1]) && /^\d{1,2}$/.test(tokens[2])) {
+          const yearNum = parseInt(tokens[0], 10);
+          const monNum = parseInt(tokens[1], 10);
+          const dayNum = parseInt(tokens[2], 10);
           if (dayNum >= 1 && dayNum <= 31 && monNum >= 1 && monNum <= 12) {
             return {
               day: dayNum,
@@ -3708,6 +3724,14 @@
         }
 
         return null;
+      }
+
+      function resolveWeekFromDateParts_(parsed) {
+        if (!parsed || !parsed.day) return null;
+        if (parsed.day >= 5 && parsed.day <= 11) return 'W1';
+        if (parsed.day >= 12 && parsed.day <= 18) return 'W2';
+        if (parsed.day >= 19 && parsed.day <= 25) return 'W3';
+        return 'W4';
       }
 
       function isTodayTransaction(tx) {
@@ -3970,14 +3994,17 @@
         }
         if (Array.isArray(data.transactions)) {
           const normalizedTxs = data.transactions.map((tx) => {
-            const rawWeek = String(tx.week || tx.Hafta || '').trim().toUpperCase();
-            const safeWeek = ['W1', 'W2', 'W3', 'W4'].includes(rawWeek) ? rawWeek : 'W1';
+            const rawDateStr = String(tx.dateText || tx['İşlem Tarihi'] || '').trim();
             const rawPeriod = String(tx.period || tx['Dönem'] || state.period).trim();
+            const parsedDate = parseSheetDateParts_(rawDateStr, rawPeriod);
+            const rawWeek = String(tx.week || tx.Hafta || '').trim().toUpperCase();
+            const validWeek = ['W1', 'W2', 'W3', 'W4'].includes(rawWeek) ? rawWeek : '';
+            const safeWeek = validWeek || resolveWeekFromDateParts_(parsedDate) || 'W1';
             return {
               id: String(tx.id || ''),
               period: rawPeriod || state.period,
               week: safeWeek,
-              dateText: String(tx.dateText || tx['İşlem Tarihi'] || ''),
+              dateText: rawDateStr,
               merchant: String(tx.merchant || ''),
               category: String(tx.category || ''),
               amount: Number(tx.amount) || 0,
