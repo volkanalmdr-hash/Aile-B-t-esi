@@ -1,17 +1,18 @@
 /**
  * Aile Bütçesi · Mobil Kokpit Service Worker
  * Strateji: Network-First (Önce Ağ, Yalnızca Çevrimdışıyken Önbellek)
- * Özellik: Sürüm numarası değiştirmeye gerek kalmadan her açılışta sunucudaki
- *          en güncel index.html ve varlıkları getirir, önbelleği arka planda tazeler.
+ * Önbellek Sürümü: aile-butcesi-static-v15
  */
 
-const CACHE_NAME = 'aile-butcesi-network-first-v1';
+const CACHE_NAME = 'aile-butcesi-static-v15';
 
 // Kurulum sırasında önbelleğe alınacak temel uygulama kabuğu dosyaları
 const CORE_ASSETS = [
   './',
   './index.html',
-  './manifest.json'
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 // 1. Install: Beklemeden hemen yeni Service Worker'ı hazırla
@@ -19,9 +20,8 @@ self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      // HTTP önbelleğini atlayarak (no-store) sunucudan en taze kopyaları al
       const freshRequests = CORE_ASSETS.map((url) => new Request(url, { cache: 'no-store' }));
-      return cache.addAll(freshRequests).catch(() => cache.addAll(CORE_ASSETS));
+      return cache.addAll(freshRequests).catch(() => cache.addAll(['./', './index.html', './manifest.json']));
     })
   );
 });
@@ -60,14 +60,13 @@ self.addEventListener('fetch', (event) => {
 });
 
 /**
- * Önce sunucudan (tarayıcı HTTP önbelleğini atlayarak) en güncel dosyayı çeker.
- * Başarılı olursa önbelleği sessizce günceller; internet kesikse önbellekten döner.
+ * Önce sunucudan en güncel dosyayı çeker; başarılı olursa önbelleği günceller.
+ * İnternet kesikse önbellekteki son sürümü döner.
  */
 async function networkFirstStrategy(request) {
   const cache = await caches.open(CACHE_NAME);
 
   try {
-    // Tarayıcının eski HTTP cache'ini baypas etmek için 'no-cache' kullan
     const networkRequest = new Request(request.url, {
       method: 'GET',
       headers: request.headers,
@@ -79,7 +78,6 @@ async function networkFirstStrategy(request) {
 
     const networkResponse = await fetch(networkRequest);
 
-    // Sunucudan geçerli yanıt geldiyse önbelleği tazele
     if (networkResponse && networkResponse.ok) {
       cache.put(request, networkResponse.clone());
       if (request.mode === 'navigate') {
@@ -89,7 +87,6 @@ async function networkFirstStrategy(request) {
 
     return networkResponse;
   } catch (err) {
-    // İnternet tamamen kesikse veya sunucuya ulaşılamıyorsa önbellekteki son sürümü göster
     const cachedMatch = await cache.match(request, { ignoreSearch: true });
     if (cachedMatch) return cachedMatch;
 
