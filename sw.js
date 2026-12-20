@@ -1,99 +1,103 @@
 /**
- * Aile Bütçesi · Mobil Kokpit — Service Worker (sw.js)
- *
- * Versiyon değiştirmeye gerek kalmadan her zaman en güncel dosyaları sunan
- * Network-First (Önce Ağ) stratejisi.
- * - İnternet varken: Her zaman sunucudan taze dosyayı çeker ve önbelleği günceller.
- * - İnternet yokken: Önbellekteki son çalışan sürümü sunar.
- * - API istekleri (script.google.com): Asla önbelleğe alınmaz.
+ * Aile Bütçesi · Mobil Kokpit Service Worker
+ * Strateji: Network-First (Önce Ağ, Yalnızca Çevrimdışıyken Önbellek)
+ * Özellik: Sürüm numarası değiştirmeye gerek kalmadan her açılışta sunucudaki
+ *          en güncel index.html ve varlıkları getirir, önbelleği arka planda tazeler.
  */
 
-const CACHE_NAME = 'aile-butcesi-runtime';
+const CACHE_NAME = 'aile-butcesi-network-first-v1';
 
+// Kurulum sırasında önbelleğe alınacak temel uygulama kabuğu dosyaları
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json'
 ];
 
+// 1. Install: Beklemeden hemen yeni Service Worker'ı hazırla
 self.addEventListener('install', (event) => {
-  // Yeni Service Worker'ı beklemeden anında aktif et
   self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(CORE_ASSETS).catch(() => {});
+      // HTTP önbelleğini atlayarak (no-store) sunucudan en taze kopyaları al
+      const freshRequests = CORE_ASSETS.map((url) => new Request(url, { cache: 'no-store' }));
+      return cache.addAll(freshRequests).catch(() => cache.addAll(CORE_ASSETS));
     })
   );
 });
 
+// 2. Activate: Eski sürüm önbellekleri temizle ve açık tüm sekmelerin kontrolünü anında devral
 self.addEventListener('activate', (event) => {
-  // Açık olan tüm sekmelerin kontrolünü anında devral
   event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(
+    caches.keys().then((keys) =>
+      Promise.all(
         keys
           .filter((key) => key !== CACHE_NAME)
-          .map((key) => caches.delete(key))
-      ))
-      .then(() => self.clients.claim())
+          .map((oldKey) => caches.delete(oldKey))
+      )
+    ).then(() => self.clients.claim())
   );
 });
 
+// 3. Fetch: Her zaman Önce Ağ (Network-First) stratejisi uygula
 self.addEventListener('fetch', (event) => {
   const req = event.request;
 
-  // Sadece GET isteklerini işle (POST/API istekleri doğrudan ağa gider)
+  // Sadece GET isteklerini ele al; Apps Script POST API çağrılarına dokunma
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
 
-  // Google Apps Script API ve diğer harici API isteklerini önbelleğe alma
-  if (
-    url.hostname.includes('script.google.com') ||
-    url.hostname.includes('script.googleusercontent.com')
-  ) {
+  // Google Apps Script API isteklerini hiçbir zaman önbelleğe alma
+  if (url.hostname.includes('script.google.com') || url.hostname.includes('script.googleusercontent.com')) {
     return;
   }
 
-  // Aynı origin dosyalar (index.html, manifest.json, ikonlar vb.) için Network-First
-  if (url.origin === self.location.origin) {
-    event.respondWith(
-      fetch(req, { cache: 'no-store' })
-        .then((networkResponse) => {
-          if (networkResponse && networkResponse.ok) {
-            const copy = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(req, copy).catch(() => {});
-            });
-          }
-          return networkResponse;
-        })
-        .catch(() => {
-          return caches.match(req).then((cached) => {
-            if (cached) return cached;
-            if (req.mode === 'navigate') return caches.match('./index.html');
-          });
-        })
-    );
-    return;
+  // Sayfa gezintileri (index.html) ve aynı origin varlıkları için Network-First
+  if (req.mode === 'navigate' || url.origin === self.location.origin) {
+    event.respondWith(networkFirstStrategy(req));
   }
-
-  // Google Fonts gibi harici statik varlıklar için Stale-While-Revalidate
-  event.respondWith(
-    caches.match(req).then((cached) => {
-      const fetchPromise = fetch(req)
-        .then((networkResponse) => {
-          if (networkResponse && networkResponse.ok) {
-            const copy = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(req, copy).catch(() => {});
-            });
-          }
-          return networkResponse;
-        })
-        .catch(() => cached);
-
-      return cached || fetchPromise;
-    })
-  );
 });
+
+/**
+ * Önce sunucudan (tarayıcı HTTP önbelleğini atlayarak) en güncel dosyayı çeker.
+ * Başarılı olursa önbelleği sessizce günceller; internet kesikse önbellekten döner.
+ */
+async function networkFirstStrategy(request) {
+  const cache = await caches.open(CACHE_NAME);
+
+  try {
+    // Tarayıcının eski HTTP cache'ini baypas etmek için 'no-cache' kullan
+    const networkRequest = new Request(request.url, {
+      method: 'GET',
+      headers: request.headers,
+      mode: request.mode === 'navigate' ? 'same-origin' : request.mode,
+      credentials: request.credentials,
+      redirect: 'follow',
+      cache: 'no-cache'
+    });
+
+    const networkResponse = await fetch(networkRequest);
+
+    // Sunucudan geçerli yanıt geldiyse önbelleği tazele
+    if (networkResponse && networkResponse.ok) {
+      cache.put(request, networkResponse.clone());
+      if (request.mode === 'navigate') {
+        cache.put('./index.html', networkResponse.clone());
+      }
+    }
+
+    return networkResponse;
+  } catch (err) {
+    // İnternet tamamen kesikse veya sunucuya ulaşılamıyorsa önbellekteki son sürümü göster
+    const cachedMatch = await cache.match(request, { ignoreSearch: true });
+    if (cachedMatch) return cachedMatch;
+
+    if (request.mode === 'navigate') {
+      const fallbackHtml = (await cache.match('./index.html')) || (await cache.match('./'));
+      if (fallbackHtml) return fallbackHtml;
+    }
+
+    throw err;
+  }
+}
