@@ -1,16 +1,18 @@
 /**
  * Aile Bütçesi · Mobil Kokpit Service Worker
  * Strateji: Network-First (Önce Ağ, Yalnızca Çevrimdışıyken Önbellek)
- * Önbellek Sürümü: aile-butcesi-static-v15
+ * Önbellek Sürümü: aile-butcesi-static-v16
  */
 
-const CACHE_NAME = 'aile-butcesi-static-v15';
+const CACHE_NAME = 'aile-butcesi-static-v16';
 
 // Kurulum sırasında önbelleğe alınacak temel uygulama kabuğu dosyaları
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './style.css',
+  './app.js',
   './icon-192.png',
   './icon-512.png'
 ];
@@ -21,7 +23,7 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
       const freshRequests = CORE_ASSETS.map((url) => new Request(url, { cache: 'no-store' }));
-      return cache.addAll(freshRequests).catch(() => cache.addAll(['./', './index.html', './manifest.json']));
+      return cache.addAll(freshRequests).catch(() => cache.addAll(['./', './index.html', './manifest.json', './style.css', './app.js']));
     })
   );
 });
