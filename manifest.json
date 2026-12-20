@@ -1,23 +1,23 @@
 {
-  "name": "Aile Bütçesi · Mobil Kokpit",
-  "short_name": "Aile Bütçesi",
-  "description": "Kişisel ve Aile Bütçesi Finansal Kokpit Uygulaması",
-  "start_url": "./index.html",
-  "scope": "./",
-  "display": "standalone",
-  "orientation": "portrait",
-  "theme_color": "#0B0D10",
-  "background_color": "#0B0D10",
-  "icons": [
-    {
-      "src": "./icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "./icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png"
-    }
-  ]
+"name": "Aile Bütçesi · Mobil Kokpit",
+"short_name": "Aile Bütçesi",
+"description": "Kişisel ve Aile Bütçesi Finansal Kokpit Uygulaması",
+"start_url": "./index.html",
+"scope": "./",
+"display": "standalone",
+"orientation": "portrait",
+"theme_color": "#0B0D10",
+"background_color": "#0B0D10",
+"icons": [
+{
+"src": "./icon-192.png",
+"sizes": "192x192",
+"type": "image/png"
+},
+{
+"src": "./icon-512.png",
+"sizes": "512x512",
+"type": "image/png"
+}
+]
 }
