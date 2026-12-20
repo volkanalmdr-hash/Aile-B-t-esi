@@ -2637,8 +2637,11 @@
         const incomeItems = (periodIncomeLive && Array.isArray(periodIncomeLive.items) && periodIncomeLive.items.length > 0)
           ? periodIncomeLive.items
           : [
-              { id: 'inc-demo-1', name: 'Maaş 1', desc: 'Ana Hesap', expected: Math.round(incomeAmt * 0.65), received: 0, dateText: '', status: 'Bekliyor' },
-              { id: 'inc-demo-2', name: 'Maaş 2', desc: 'Ana Hesap', expected: Math.round(incomeAmt * 0.35), received: 0, dateText: '', status: 'Bekliyor' }
+              { id: 'inc-demo-1', name: "Çetinkaya Maaş Hesabı (Ayın 5'i)", desc: 'Bölüm 3 · Maaş Girişi', expected: 34750.00, received: 34758.44, dateText: '05.12.2026', status: 'Yatırıldı' },
+              { id: 'inc-demo-2', name: "Garanti Emekli Hesabı (Ayın 18'i)", desc: 'Bölüm 3 · Emekli Maaşı', expected: 34250.00, received: 33764.00, dateText: '18.12.2026', status: 'Yatırıldı' },
+              { id: 'inc-demo-3', name: "Çetinkaya Maaş Hesabı (Ayın 20'si)", desc: 'Bölüm 3 · Maaş Girişi', expected: 34750.00, received: 0.00, dateText: '', status: 'Bekliyor' },
+              { id: 'inc-demo-4', name: 'Manuel Giriş / Ek Nakit', desc: 'Bölüm 3 · Ek Gelir', expected: 0.00, received: 0.00, dateText: '', status: 'Bekliyor' },
+              { id: 'inc-demo-5', name: 'Manuel Giriş / Diğer Nakit Akışı', desc: 'Bölüm 3 · Diğer', expected: 0.00, received: 0.00, dateText: '', status: 'Bekliyor' }
             ];
         const totalIncomeExpected = roundCents(incomeItems.reduce((s, it) => s + (Number(it.expected) || 0), 0));
         const totalIncomeReceived = roundCents(incomeItems.reduce((s, it) => s + (Number(it.received) || 0), 0));
@@ -2721,15 +2724,36 @@
                 <div class="fixed-checklist-body">
                   ${incomeItems.map((it) => {
                     const recAmt = roundCents(it.received), expAmt = roundCents(it.expected), isReceived = recAmt > 0;
-                    const subText = [it.desc, it.dateText ? `Giriş: ${it.dateText}` : (isReceived ? 'Yatırıldı' : 'Giriş yapmak için dokunun')].filter(Boolean).join(' · ');
+                    const shortName = String(it.name || '')
+                      .replace('Çetinkaya Maaş Hesabı', 'Çetinkaya Maaş')
+                      .replace('Garanti Emekli Hesabı', 'Garanti Emekli')
+                      .replace('Manuel Giriş / Diğer Nakit Akışı', 'Diğer Nakit')
+                      .replace('Manuel Giriş / Ek Nakit', 'Ek Nakit');
+                    const subText = it.dateText ? `Giriş: ${it.dateText}` : (expAmt > 0 ? 'Vade bekleniyor' : 'Manuel giriş');
                     return `
-                      <div class="fixed-pay-row" data-action="open-income-confirm" data-income-name="${escapeHtml(it.name)}" data-income-desc="${escapeHtml(it.desc || '')}" data-income-expected="${expAmt}" data-income-received="${recAmt}" data-income-date="${escapeHtml(it.dateText || '')}" style="cursor:pointer;">
-                        <div class="min-w-0" style="flex:1;"><p class="tx-merchant" style="color:var(--text-primary);">${escapeHtml(it.name)}</p><p class="tx-meta">${escapeHtml(subText)}</p></div>
-                        <div style="text-align:right;flex-shrink:0;">
-                          ${isReceived ? `<span class="paid-done-pill">✓ ${Math.round(recAmt).toLocaleString('tr-TR')} TL</span>` : `<p class="fixed-pay-amt num" style="color:var(--accent);">${formatMoney(expAmt, { decimals: true })}</p>`}
+                      <div class="fixed-pay-row ${isReceived ? 'is-paid' : ''}" data-action="open-income-confirm" data-income-name="${escapeHtml(it.name)}" data-income-desc="${escapeHtml(it.desc || 'Cüzdan · Bölüm 3')}" data-income-expected="${expAmt}" data-income-received="${recAmt}" data-income-date="${escapeHtml(it.dateText || '')}" style="cursor:pointer;">
+                        <div class="min-w-0" style="flex:1;padding-right:8px;">
+                          <p class="tx-merchant" style="color:var(--text-primary);">${escapeHtml(shortName)}</p>
+                          <p class="tx-meta">${escapeHtml(subText)}</p>
+                        </div>
+                        <div style="text-align:right;flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:2px;">
+                          <span class="tx-meta num" style="margin:0;color:var(--text-muted);">Beklenen: ${expAmt.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TL</span>
+                          ${isReceived
+                            ? `<span class="paid-done-pill num" style="padding:3px 9px;font-size:11px;">✓ Yatan: ${recAmt.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TL</span>`
+                            : `<p class="fixed-pay-amt num" style="color:var(--brand-blue);font-size:13.5px;">Yatan: 0,00 TL</p>`}
                         </div>
                       </div>`;
                   }).join('')}
+                  <div class="fixed-pay-row" style="border-top:1px solid var(--border-card);border-bottom:none;padding:10px 0 4px;">
+                    <div class="min-w-0" style="flex:1;">
+                      <p class="tx-merchant" style="color:var(--text-primary);">Toplam Nakit Girişi</p>
+                      <p class="tx-meta">Dönem özeti</p>
+                    </div>
+                    <div style="text-align:right;flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:2px;">
+                      <span class="tx-meta num" style="margin:0;color:var(--text-muted);">Beklenen: ${totalIncomeExpected.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TL</span>
+                      <p class="fixed-pay-amt num" style="color:var(--accent);font-size:14.5px;">Yatan: ${totalIncomeReceived.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TL</p>
+                    </div>
+                  </div>
                 </div>
               </div>
             </section>
@@ -2907,8 +2931,11 @@
           if (!state.apiUrl || !state.apiSecret) {
             if (!state.liveIncomeEntriesByPeriod[state.period]) {
               state.liveIncomeEntriesByPeriod[state.period] = { period: state.period, items: [
-                { id: 'inc-demo-1', name: 'Maaş 1', desc: 'Ana Hesap', expected: Math.round((PERIOD_PLANS[state.period].income || 103750) * 0.65), received: 0, dateText: '' },
-                { id: 'inc-demo-2', name: 'Maaş 2', desc: 'Ana Hesap', expected: Math.round((PERIOD_PLANS[state.period].income || 103750) * 0.35), received: 0, dateText: '' }
+                { id: 'inc-demo-1', name: "Çetinkaya Maaş Hesabı (Ayın 5'i)", desc: 'Bölüm 3 · Maaş Girişi', expected: 34750.00, received: 34758.44, dateText: '05.12.2026' },
+                { id: 'inc-demo-2', name: "Garanti Emekli Hesabı (Ayın 18'i)", desc: 'Bölüm 3 · Emekli Maaşı', expected: 34250.00, received: 33764.00, dateText: '18.12.2026' },
+                { id: 'inc-demo-3', name: "Çetinkaya Maaş Hesabı (Ayın 20'si)", desc: 'Bölüm 3 · Maaş Girişi', expected: 34750.00, received: 0.00, dateText: '' },
+                { id: 'inc-demo-4', name: 'Manuel Giriş / Ek Nakit', desc: 'Bölüm 3 · Ek Gelir', expected: 0.00, received: 0.00, dateText: '' },
+                { id: 'inc-demo-5', name: 'Manuel Giriş / Diğer Nakit Akışı', desc: 'Bölüm 3 · Diğer', expected: 0.00, received: 0.00, dateText: '' }
               ]};
             }
             const f = state.liveIncomeEntriesByPeriod[state.period].items.find(x => x.name === rowLabel);
