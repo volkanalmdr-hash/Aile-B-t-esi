@@ -2607,6 +2607,7 @@
             };
           });
 
+          // Seçili döneme ait eski/önbellekteki kayıtları sunucudan gelen güncel listeyle tamamen değiştir
           const preservedOtherPeriods = state.transactions.filter((t) => normalizePeriodKey(t.period) !== scopedPeriod);
           state.transactions = incomingTxs.concat(preservedOtherPeriods);
         }
