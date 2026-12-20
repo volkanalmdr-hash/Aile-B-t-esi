@@ -2395,9 +2395,13 @@
       let initialPaidFixed = {};
       try { initialPaidFixed = JSON.parse(localStorage.getItem(STORAGE_KEYS.PAID_FIXED) || '{}') || {}; } catch (_) {}
 
+      const initialApiUrl = localStorage.getItem(STORAGE_KEYS.URL) || '';
+      const initialApiSecret = localStorage.getItem(STORAGE_KEYS.SECRET) || '';
+      const hasLiveCreds = Boolean(initialApiUrl && initialApiSecret);
+
       const state = {
-        apiUrl: localStorage.getItem(STORAGE_KEYS.URL) || '',
-        apiSecret: localStorage.getItem(STORAGE_KEYS.SECRET) || '',
+        apiUrl: initialApiUrl,
+        apiSecret: initialApiSecret,
         tab: 'cuzdan',
         period: (savedPeriod && PERIOD_PLANS[normalizePeriodKey(savedPeriod)]) ? normalizePeriodKey(savedPeriod) : getDefaultPeriodKey(),
         theme: (savedTheme === 'light' || savedTheme === 'dark') ? savedTheme : 'light',
@@ -2423,11 +2427,11 @@
         isLive: false,
         isSyncingBg: false,
         syncRequestSeq: 0,
-        lastSyncedAt: 'Örnek Mod',
+        lastSyncedAt: hasLiveCreds ? 'Bağlanıyor...' : 'Örnek Mod',
         liveFixedPaymentsByPeriod: {},
         animateGauges: true,
         categories: DEFAULT_CATEGORIES.slice(),
-        transactions: [
+        transactions: hasLiveCreds ? [] : [
           { id: 't0', period: 'Ara 2026', week: 'W3', dateText: 'Bugün · 00:15', merchant: 'OZYURT MARKET', category: 'Market ve yemek', amount: 640.00, source: 'Örnek' },
           { id: 't0b', period: 'Ara 2026', week: 'W3', dateText: '19 Ara · 19:40', merchant: 'TRENDYOL.COM', category: 'Online alışveriş', amount: 485.00, source: 'Örnek' },
           { id: 't1', period: 'Ara 2026', week: 'W2', dateText: '13 Ara · 11:20', merchant: 'OZYURT MARKET', category: 'Market ve yemek', amount: 305.00, source: 'Otomatik' },
@@ -4227,6 +4231,12 @@
       window.addEventListener('pageshow', (e) => {
         if (e.persisted) return;
         enforceDefaultCuzdanOnLaunch();
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && state.apiUrl && state.apiSecret) {
+          syncLiveData(true);
+        }
       });
 
       if (state.apiUrl && state.apiSecret) {
