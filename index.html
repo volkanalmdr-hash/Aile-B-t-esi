@@ -2589,21 +2589,21 @@
         if (Array.isArray(data.transactions)) {
           const incomingTxs = data.transactions.map((tx) => {
             const normTxPeriod = normalizePeriodKey(tx.period || scopedPeriod) || scopedPeriod;
+            const wkRaw = String(tx.week || 'W1').trim().toUpperCase();
+            const normWeek = ['W1', 'W2', 'W3', 'W4'].includes(wkRaw) ? wkRaw : 'W1';
             return {
               id: String(tx.id || ''),
               period: normTxPeriod,
-              week: ['W1', 'W2', 'W3', 'W4'].includes(tx.week) ? tx.week : 'W1',
+              week: normWeek,
               dateText: String(tx.dateText || ''),
               merchant: String(tx.merchant || ''),
-              category: String(tx.category || ''),
+              category: String(tx.category || 'Diğer harcamalar').trim(),
               amount: roundCents(tx.amount),
               source: String(tx.source || '')
             };
           });
 
-          const incomingPeriods = new Set(incomingTxs.map((t) => t.period));
-          incomingPeriods.add(scopedPeriod);
-          const preservedOtherPeriods = state.transactions.filter((t) => !incomingPeriods.has(t.period));
+          const preservedOtherPeriods = state.transactions.filter((t) => normalizePeriodKey(t.period) !== scopedPeriod);
           state.transactions = incomingTxs.concat(preservedOtherPeriods);
         }
         if (data.periodPlans && typeof data.periodPlans === 'object') {
@@ -2614,11 +2614,11 @@
             }
           });
         }
-        if (data.manualCash !== undefined && !isNaN(Number(data.manualCash)) && Number(data.manualCash) > 0) {
+        if (data.manualCash !== undefined && data.manualCash !== null && !isNaN(Number(data.manualCash))) {
           state.bankCash = roundCents(data.manualCash);
           localStorage.setItem(STORAGE_KEYS.BANK_CASH, String(state.bankCash));
         }
-        if (data.fixedPayments && Array.isArray(data.fixedPayments.items) && data.fixedPayments.items.length > 0) {
+        if (data.fixedPayments && Array.isArray(data.fixedPayments.items)) {
           const fpPeriod = normalizePeriodKey(data.fixedPayments.period || scopedPeriod) || scopedPeriod;
           state.liveFixedPaymentsByPeriod[fpPeriod] = data.fixedPayments;
         }
@@ -3271,46 +3271,6 @@
         if (!badgeEl) return;
         const st = resolveCatStyle(catName);
         badgeEl.innerHTML = `${getMonoCategorySvg(st.iconKey)}<span>${escapeHtml(normalizeCategoryDisplayName(catName))}</span>`;
-      }
-
-      function renderAddCatGrid() {
-        const grid = document.getElementById('add-category-grid');
-        if (!grid) return;
-        grid.innerHTML = state.categories.map(cat => {
-          const st = resolveCatStyle(cat.name);
-          const displayTitle = normalizeCategoryDisplayName(cat.shortName || cat.name);
-          const isSelected = normalizeTrLower(state.selectedAddCat) === normalizeTrLower(cat.name);
-          return `
-            <button type="button" class="receipt-cat-card ${isSelected ? 'selected' : ''}" data-action="pick-add-cat" data-cat="${cat.name}">
-              ${getMonoCategorySvg(cat.iconKey || st.iconKey)}
-              <span>${displayTitle}</span>
-            </button>
-          `;
-        }).join('');
-      }
-
-      function renderEditCatGrid() {
-        const container = document.getElementById('edit-category-options');
-        if (!container) return;
-        container.innerHTML = state.categories.map(cat => {
-          const st = resolveCatStyle(cat.name);
-          const displayTitle = normalizeCategoryDisplayName(cat.shortName || cat.name);
-          const isSelected = normalizeTrLower(state.selectedEditCat) === normalizeTrLower(cat.name);
-          return `
-            <button type="button" class="receipt-cat-card ${isSelected ? 'selected' : ''}" data-action="pick-edit-cat" data-cat="${cat.name}">
-              ${getMonoCategorySvg(cat.iconKey || st.iconKey)}
-              <span>${displayTitle}</span>
-            </button>
-          `;
-        }).join('');
-        updateReceiptCategoryBadge(state.selectedEditCat);
-      }
-
-      function updateReceiptCategoryBadge(catName) {
-        const badgeEl = document.getElementById('edit-modal-cat-badge');
-        if (!badgeEl) return;
-        const st = resolveCatStyle(catName);
-        badgeEl.innerHTML = `${getMonoCategorySvg(st.iconKey)}<span>${normalizeCategoryDisplayName(catName)}</span>`;
       }
 
       function isAnyOverlayOpen() {
