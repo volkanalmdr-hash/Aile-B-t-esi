@@ -1941,6 +1941,43 @@
     </div>
   </section>
 
+  <section id="income-add-modal" class="slide-page" aria-hidden="true" role="dialog" aria-labelledby="income-add-title">
+    <div class="tx-detail-shell">
+      <header class="tx-detail-topbar">
+        <button type="button" class="tx-detail-back-btn" data-action="close-modal" data-modal="income-add-modal" aria-label="Geri dön">
+          <svg viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+        </button>
+        <h2 id="income-add-title" class="tx-detail-topbar-title">Gelir / Maaş Girişi</h2>
+      </header>
+      <div class="tx-detail-scroll">
+        <div class="receipt-form-card">
+          <div class="receipt-field-group" style="margin-bottom:0;">
+            <label class="form-label">Gelir Kalemi Seçin</label>
+            <div id="income-choice-list" class="debt-chip-grid"></div>
+          </div>
+        </div>
+
+        <div class="receipt-form-card">
+          <div class="receipt-field-group">
+            <label class="form-label" for="income-custom-name">Gelir Açıklaması</label>
+            <input id="income-custom-name" type="text" class="receipt-input" placeholder="Örn: Maaş, Prim, Ek Gelir" />
+          </div>
+          <div class="receipt-field-group" style="margin-bottom:0;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <label class="form-label" for="income-add-amount">Gelen Tutar (TL)</label>
+              <span id="income-remaining-hint" class="text-emerald" style="font-size:11.5px;font-weight:700;"></span>
+            </div>
+            <input id="income-add-amount" type="number" step="0.01" inputmode="decimal" class="receipt-input num" placeholder="Örn: 103750" />
+          </div>
+        </div>
+
+        <div class="receipt-actions-wrap">
+          <button type="button" class="btn-receipt-save" data-action="submit-income-entry">Geliri Kaydet ve E-Tabloya Yaz</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="edit-fixed-modal" class="slide-page" aria-hidden="true" role="dialog" aria-labelledby="edit-fixed-title">
     <div class="tx-detail-shell">
       <header class="tx-detail-topbar">
@@ -2425,6 +2462,10 @@
         syncRequestSeq: 0,
         lastSyncedAt: 'Örnek Mod',
         liveFixedPaymentsByPeriod: {},
+        liveIncomesByPeriod: {},
+        incomeListOpen: false,
+        incomeFilter: 'ALL',
+        selectedIncomeId: null,
         animateGauges: true,
         categories: DEFAULT_CATEGORIES.slice(),
         transactions: [
@@ -2622,6 +2663,33 @@
           const fpPeriod = normalizePeriodKey(data.fixedPayments.period || scopedPeriod) || scopedPeriod;
           state.liveFixedPaymentsByPeriod[fpPeriod] = data.fixedPayments;
         }
+        if (data.incomes && Array.isArray(data.incomes.items) && data.incomes.items.length > 0) {
+          const incPeriod = normalizePeriodKey(data.incomes.period || scopedPeriod) || scopedPeriod;
+          state.liveIncomesByPeriod[incPeriod] = data.incomes;
+        }
+      }
+
+      function getIncomeChecklistForPeriod(periodKey) {
+        return [
+          { id: 'inc-cetinkaya-5', name: 'Çetinkaya Maaş Hesabı (Ayın 5\'i)', due: 'Ayın 5\'i', planned: 34750.00, received: 0 },
+          { id: 'inc-garanti-18', name: 'Garanti Emekli Hesabı (Ayın 18\'i)', due: 'Ayın 18\'i', planned: 34250.00, received: 0 },
+          { id: 'inc-cetinkaya-20', name: 'Çetinkaya Maaş Hesabı (Ayın 20\'si)', due: 'Ayın 20\'si', planned: 34750.00, received: 0 },
+          { id: 'inc-manual-extra', name: 'Manuel Giriş / Ek Nakit', due: 'Serbest Giriş', planned: 0, received: 0 }
+        ];
+      }
+
+      function getMergedIncomesForPeriod(periodKey) {
+        const liveData = state.liveIncomesByPeriod[periodKey];
+        if (liveData && Array.isArray(liveData.items) && liveData.items.length > 0) {
+          return liveData.items.map((it, idx) => ({
+            id: it.id || ('inc-' + idx),
+            name: it.name || 'Gelir',
+            due: it.status || it.due || '',
+            planned: roundCents(it.planned),
+            received: roundCents(it.received !== undefined ? it.received : it.paid)
+          }));
+        }
+        return getIncomeChecklistForPeriod(periodKey);
       }
 
       function computePace(weekCode, spentAmount, totalLimit) {
@@ -2683,6 +2751,7 @@
       function walletBadgeSvg() { return `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>`; }
       function chevronDownSvg() { return `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`; }
       function bankBuildingOutlineSvg() { return `<svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M10 10v8M14 10v8M19 10v8"/><path d="M3 18h18"/></svg>`; }
+      function incomeOutlineSvg() { return `<svg viewBox="0 0 24 24"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>`; }
       function milestoneFlagOutlineSvg() { return `<svg viewBox="0 0 24 24"><path d="M5 3v18"/><path d="M5 4h11l-2 4 2 4H5"/></svg>`; }
 
       function renderCuzdan() {
@@ -2999,13 +3068,30 @@
         const currentDebt = Math.max(0, roundCents(pObj.closingDebt));
         const debtFreePct = currentDebt === 0 ? 100 : Math.min(99, Math.max(2, Math.round(((initialDebt - currentDebt) / initialDebt) * 100)));
 
-        const incomeAmt = Math.max(0, roundCents(pObj.income));
+        const incomeItems = getMergedIncomesForPeriod(state.period);
+        const incomePlannedTotal = roundCents(incomeItems.reduce((s, it) => s + (Number(it.planned) || 0), 0)) || roundCents(pObj.income);
+        const incomeReceivedTotal = roundCents(incomeItems.reduce((s, it) => s + (Number(it.received) || 0), 0));
+        const incomePendingTotal = roundCents(Math.max(0, incomePlannedTotal - incomeReceivedTotal));
+        const incomeActiveItems = incomeItems.filter(it => it.planned > 0 || it.received > 0);
+        const incomeReceivedCount = incomeActiveItems.filter(it => (it.planned > 0 ? it.received >= it.planned - 0.01 : it.received > 0)).length;
+        const incomePendingCount = incomeActiveItems.filter(it => it.planned > 0 && it.received < it.planned - 0.01).length;
+        const filteredIncomeItems = incomeItems.filter(it => {
+          const isReceived = it.planned > 0 ? (it.received >= it.planned - 0.01) : (it.received > 0);
+          const isPending = it.planned > 0 && !isReceived;
+          if (state.incomeFilter === 'PENDING') return isPending;
+          if (state.incomeFilter === 'RECEIVED') return isReceived;
+          return true;
+        });
+
+        const incomeAmt = Math.max(0, roundCents(Math.max(pObj.income, incomeReceivedTotal)));
         const totalExpAmt = Math.max(0, roundCents(pObj.totalExpense || (pObj.fixedExpenses + (pObj.flexCeiling || 43000))));
         const netDiffAmt = roundCents(pObj.netDiff);
+        const incomeRatio = incomePlannedTotal > 0 ? Math.min(1, Math.max(0, incomeReceivedTotal / incomePlannedTotal)) : (incomeReceivedTotal > 0 ? 1 : 0);
         const expRatio = incomeAmt > 0 ? Math.min(1, Math.max(0.04, totalExpAmt / incomeAmt)) : 0;
         const ringR = 54;
         const ringCirc = 2 * Math.PI * ringR;
         const ringCircStr = ringCirc.toFixed(2);
+        const incomeDashOffset = (ringCirc * (1 - incomeRatio)).toFixed(2);
         const expDashOffset = (ringCirc * (1 - expRatio)).toFixed(2);
         const greenRingColor = state.theme === 'dark' ? '#00A859' : '#008744';
         const coralRingColor = state.theme === 'dark' ? '#FB7185' : '#EA580C';
@@ -3114,11 +3200,11 @@
                   <div class="donut-svg-box">
                     <svg viewBox="0 0 136 136" aria-hidden="true">
                       <circle class="donut-track-ring" cx="68" cy="68" r="${ringR}"></circle>
-                      <circle class="donut-progress-ring" cx="68" cy="68" r="${ringR}" stroke="${greenRingColor}" stroke-dasharray="${ringCircStr}" data-target-offset="0" style="stroke-dashoffset:${deferGauges ? ringCircStr : '0'}"></circle>
+                      <circle class="donut-progress-ring" cx="68" cy="68" r="${ringR}" stroke="${greenRingColor}" stroke-dasharray="${ringCircStr}" data-target-offset="${incomeDashOffset}" style="stroke-dashoffset:${deferGauges ? ringCircStr : incomeDashOffset}"></circle>
                     </svg>
                     <div class="donut-center-copy">
-                      <span class="donut-center-val num">${formatMoney(incomeAmt, { decimals: true })}</span>
-                      <span class="donut-center-lbl">Toplam Gelir</span>
+                      <span class="donut-center-val num">${formatMoney(incomeReceivedTotal, { decimals: true })}</span>
+                      <span class="donut-center-lbl">Yatan Gelir</span>
                     </div>
                   </div>
                 </div>
@@ -3141,6 +3227,65 @@
                 <span class="donut-net-val num">${formatMoney(netDiffAmt, { decimals: true, prefix: netDiffAmt > 0 ? '+' : '' })}</span>
               </div>
             </div>
+
+            <section class="fixed-tracker-card">
+              <div style="padding:13px 14px 10px;">
+                <button type="button" class="fixed-tracker-head" style="padding:0;" data-action="toggle-income-list">
+                  <div class="min-w-0" style="flex:1;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                      <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+                        <span class="section-title-icon" style="color:var(--accent)">${incomeOutlineSvg()}</span>
+                        <h2 class="section-kicker" style="color:var(--text-primary)">Gelirler (${incomeReceivedCount}/${incomeItems.length})</h2>
+                      </div>
+                      <span class="num" style="font-size:15px;font-weight:800;color:var(--accent);">${formatMoney(incomeReceivedTotal, { decimals: true })}</span>
+                    </div>
+                    <div class="fixed-tracker-pills">
+                      <span class="ft-pill paid num">Yatan: ${Math.round(incomeReceivedTotal).toLocaleString('tr-TR')} TL</span>
+                      <span class="ft-pill pending num" style="${incomePendingTotal <= 0 ? 'background:var(--accent-soft);color:var(--accent);' : ''}">Bekleyen: ${Math.round(incomePendingTotal).toLocaleString('tr-TR')} TL</span>
+                    </div>
+                  </div>
+                  <span class="fixed-chevron-circle ${state.incomeListOpen ? 'is-open' : ''}">${chevronDownSvg()}</span>
+                </button>
+
+                <div class="fixed-seg-bar" role="tablist" aria-label="Gelirler filtresi">
+                  <button type="button" class="fixed-seg-btn ${state.incomeFilter === 'ALL' ? 'is-active' : ''}" data-action="filter-income" data-filter="ALL">Tümü (${incomeItems.length})</button>
+                  <button type="button" class="fixed-seg-btn ${state.incomeFilter === 'PENDING' ? 'is-active' : ''}" data-action="filter-income" data-filter="PENDING">Bekleyen (${incomePendingCount})</button>
+                  <button type="button" class="fixed-seg-btn ${state.incomeFilter === 'RECEIVED' ? 'is-active' : ''}" data-action="filter-income" data-filter="RECEIVED">Yatan (${incomeReceivedCount})</button>
+                </div>
+              </div>
+
+              <div id="income-checklist-drawer" class="fixed-checklist-wrap ${state.incomeListOpen ? 'is-open' : ''}">
+                <div class="fixed-checklist-body">
+                  ${filteredIncomeItems.length > 0 ? filteredIncomeItems.map((it) => {
+                    const remInc = Math.max(0, roundCents(it.planned - it.received));
+                    const isDone = it.planned > 0 ? remInc <= 0.01 : it.received > 0;
+                    const isPartial = it.planned > 0 && !isDone && it.received > 0;
+                    const subLine = isPartial ? `Kısmi Giriş · Yatan: ${it.received.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TL` : (it.due || '');
+                    return `
+                      <div class="fixed-pay-row ${isDone ? 'is-paid' : ''}" data-action="open-income-add-for" data-income-id="${escapeHtml(it.id)}" style="cursor:pointer;">
+                        <div class="min-w-0" style="flex:1;">
+                          <p class="tx-merchant" style="${isDone ? 'color:var(--text-primary);' : ''}">${escapeHtml(it.name)}</p>
+                          ${subLine ? `<p class="tx-meta">${escapeHtml(subLine)}</p>` : ''}
+                        </div>
+                        <div style="text-align:right;flex-shrink:0;">
+                          ${it.received > 0
+                            ? `<span class="paid-done-pill">+${Math.round(it.received).toLocaleString('tr-TR')} TL</span>`
+                            : (it.planned > 0
+                              ? `<p class="fixed-pay-amt num text-emerald">${formatMoney(0, { decimals: true })}</p>`
+                              : `<span class="tx-meta" style="font-weight:700;color:var(--accent);">+ Ekle</span>`)
+                          }
+                        </div>
+                      </div>
+                    `;
+                  }).join('') : `<p class="cat-drawer-empty">Bu filtrede gösterilecek gelir kalemi bulunmuyor.</p>`}
+                  <div class="cat-quick-add-wrap" style="padding:8px 0 4px;">
+                    <button type="button" class="cat-quick-add-btn" data-action="open-income-add">
+                      <span>+ Maaş veya Ek Gelir Girişi Yap</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
 
             <section class="fixed-tracker-card">
               <div style="padding:13px 14px 10px;">
@@ -3273,50 +3418,10 @@
         badgeEl.innerHTML = `${getMonoCategorySvg(st.iconKey)}<span>${escapeHtml(normalizeCategoryDisplayName(catName))}</span>`;
       }
 
-      function renderAddCatGrid() {
-        const grid = document.getElementById('add-category-grid');
-        if (!grid) return;
-        grid.innerHTML = state.categories.map(cat => {
-          const st = resolveCatStyle(cat.name);
-          const displayTitle = normalizeCategoryDisplayName(cat.shortName || cat.name);
-          const isSelected = normalizeTrLower(state.selectedAddCat) === normalizeTrLower(cat.name);
-          return `
-            <button type="button" class="receipt-cat-card ${isSelected ? 'selected' : ''}" data-action="pick-add-cat" data-cat="${cat.name}">
-              ${getMonoCategorySvg(cat.iconKey || st.iconKey)}
-              <span>${displayTitle}</span>
-            </button>
-          `;
-        }).join('');
-      }
-
-      function renderEditCatGrid() {
-        const container = document.getElementById('edit-category-options');
-        if (!container) return;
-        container.innerHTML = state.categories.map(cat => {
-          const st = resolveCatStyle(cat.name);
-          const displayTitle = normalizeCategoryDisplayName(cat.shortName || cat.name);
-          const isSelected = normalizeTrLower(state.selectedEditCat) === normalizeTrLower(cat.name);
-          return `
-            <button type="button" class="receipt-cat-card ${isSelected ? 'selected' : ''}" data-action="pick-edit-cat" data-cat="${cat.name}">
-              ${getMonoCategorySvg(cat.iconKey || st.iconKey)}
-              <span>${displayTitle}</span>
-            </button>
-          `;
-        }).join('');
-        updateReceiptCategoryBadge(state.selectedEditCat);
-      }
-
-      function updateReceiptCategoryBadge(catName) {
-        const badgeEl = document.getElementById('edit-modal-cat-badge');
-        if (!badgeEl) return;
-        const st = resolveCatStyle(catName);
-        badgeEl.innerHTML = `${getMonoCategorySvg(st.iconKey)}<span>${normalizeCategoryDisplayName(catName)}</span>`;
-      }
-
       function isAnyOverlayOpen() {
         const txPage = document.getElementById('tx-detail-page');
         if (txPage && txPage.classList.contains('is-open')) return true;
-        return ['menu-modal', 'period-picker-modal', 'add-modal', 'debt-pay-modal', 'edit-fixed-modal', 'settings-modal'].some((id) => {
+        return ['menu-modal', 'period-picker-modal', 'add-modal', 'debt-pay-modal', 'income-add-modal', 'edit-fixed-modal', 'settings-modal'].some((id) => {
           const el = document.getElementById(id);
           return Boolean(el && el.classList.contains('is-open'));
         });
@@ -3685,9 +3790,37 @@
       function openAddExpenseModal() { openModalById('add-modal'); }
       function closeAddExpenseModal(fromPopState) { closeModalById('add-modal', fromPopState); }
 
+      function renderIncomeChoiceList() {
+        const items = getMergedIncomesForPeriod(state.period);
+        const container = document.getElementById('income-choice-list');
+        if (!container) return;
+        container.innerHTML = items.map(ch => {
+          const rem = Math.max(0, roundCents(ch.planned - ch.received));
+          return `
+            <button type="button" class="debt-choice-btn ${state.selectedIncomeId === ch.id ? 'selected' : ''}" data-action="pick-income-choice" data-income-id="${escapeHtml(ch.id)}">
+              <span class="tx-merchant" style="font-size:12.5px;">${escapeHtml(ch.name)}</span>
+              <span class="num" style="font-size:12px;font-weight:800;color:${rem > 0 ? '#008744' : 'var(--text-muted)'};flex-shrink:0;">
+                ${ch.planned > 0 ? (rem > 0 ? ('Beklenen: ' + rem.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' TL') : '✓ Yattı') : 'Serbest Tutar'}
+              </span>
+            </button>
+          `;
+        }).join('');
+
+        const active = state.selectedIncomeId ? items.find(c => c.id === state.selectedIncomeId) : items[0];
+        const nameInput = document.getElementById('income-custom-name');
+        const hint = document.getElementById('income-remaining-hint');
+        const amtInput = document.getElementById('income-add-amount');
+        if (active) {
+          if (nameInput) nameInput.value = active.name;
+          const rem = Math.max(0, roundCents(active.planned - active.received));
+          if (hint) hint.textContent = rem > 0 ? `Beklenen: ${rem.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TL` : '';
+          if (amtInput) amtInput.value = rem > 0 ? String(rem) : '';
+        }
+      }
+
       window.addEventListener('popstate', () => {
         const activeModal = history.state && history.state.activeModal;
-        const overlayOrder = ['period-picker-modal', 'settings-modal', 'tx-detail-page', 'edit-fixed-modal', 'debt-pay-modal', 'add-modal', 'menu-modal'];
+        const overlayOrder = ['period-picker-modal', 'settings-modal', 'tx-detail-page', 'edit-fixed-modal', 'income-add-modal', 'debt-pay-modal', 'add-modal', 'menu-modal'];
 
         if (activeModal) {
           overlayOrder.forEach((id) => {
@@ -3702,7 +3835,7 @@
 
         const txPage = document.getElementById('tx-detail-page');
         if (txPage && txPage.classList.contains('is-open')) closeTxDetailPage(true);
-        ['menu-modal', 'period-picker-modal', 'add-modal', 'debt-pay-modal', 'edit-fixed-modal', 'settings-modal'].forEach((id) => {
+        ['menu-modal', 'period-picker-modal', 'add-modal', 'debt-pay-modal', 'income-add-modal', 'edit-fixed-modal', 'settings-modal'].forEach((id) => {
           const el = document.getElementById(id);
           if (el && el.classList.contains('is-open')) closeModalById(id, true);
         });
@@ -3772,6 +3905,84 @@
           state.fixedFilter = btn.dataset.filter || 'ALL';
           state.fixedListOpen = true;
           render();
+        } else if (act === 'toggle-income-list') {
+          state.incomeListOpen = !state.incomeListOpen;
+          const drawer = document.getElementById('income-checklist-drawer');
+          const chev = btn.querySelector('.fixed-chevron-circle');
+          if (drawer && chev) {
+            drawer.classList.toggle('is-open', state.incomeListOpen);
+            chev.classList.toggle('is-open', state.incomeListOpen);
+          } else {
+            render();
+          }
+        } else if (act === 'filter-income') {
+          state.incomeFilter = btn.dataset.filter || 'ALL';
+          state.incomeListOpen = true;
+          render();
+        } else if (act === 'open-income-add' || act === 'open-income-add-for') {
+          const items = getMergedIncomesForPeriod(state.period);
+          state.selectedIncomeId = btn.dataset.incomeId || (items[0] ? items[0].id : null);
+          renderIncomeChoiceList();
+          openModalById('income-add-modal');
+          requestAnimationFrame(() => {
+            const el = document.getElementById('income-add-amount');
+            if (el) el.focus();
+          });
+        } else if (act === 'pick-income-choice') {
+          state.selectedIncomeId = btn.dataset.incomeId;
+          renderIncomeChoiceList();
+        } else if (act === 'submit-income-entry') {
+          if (btn.disabled) return;
+          const amt = parseFloat(document.getElementById('income-add-amount').value);
+          const customName = document.getElementById('income-custom-name').value.trim();
+          if (!customName) { showToast('Lütfen bir gelir açıklaması girin.'); return; }
+          if (!amt || amt <= 0) { showToast('Lütfen geçerli bir gelir tutarı girin.'); return; }
+
+          const applyLocalIncome = () => {
+            const currentItems = getMergedIncomesForPeriod(state.period).map(x => Object.assign({}, x));
+            const target = currentItems.find(x => x.id === state.selectedIncomeId || normalizeTrLower(x.name) === normalizeTrLower(customName));
+            if (target) {
+              target.received = roundCents((Number(target.received) || 0) + amt);
+            } else {
+              currentItems.push({ id: 'inc-extra-' + Date.now(), name: customName, due: 'Ek Gelir', planned: 0, received: roundCents(amt) });
+            }
+            state.liveIncomesByPeriod[state.period] = { period: state.period, items: currentItems };
+          };
+
+          if (!state.apiUrl || !state.apiSecret) {
+            closeModalById('income-add-modal', false);
+            applyLocalIncome();
+            render();
+            showToast(`✓ ${amt.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TL gelir eklendi (Örnek Mod)`);
+            return;
+          }
+
+          const originalBtnText = btn.textContent;
+          setSubmitButtonLoading(btn, true, originalBtnText);
+          try {
+            const res = await apiCall('record_income', {
+              amount: roundCents(amt),
+              name: customName,
+              period: state.period,
+              week: currentWeekCode
+            });
+            closeModalById('income-add-modal', false);
+            if (res && res.incomes && Array.isArray(res.incomes.items)) {
+              state.liveIncomesByPeriod[state.period] = res.incomes;
+            } else {
+              applyLocalIncome();
+            }
+            if (res && res.manualCash !== undefined && Number(res.manualCash) > 0) {
+              state.bankCash = roundCents(res.manualCash);
+              localStorage.setItem(STORAGE_KEYS.BANK_CASH, String(state.bankCash));
+            }
+            render();
+            showToast(`✓ ${amt.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TL gelir E-Tablo'ya işlendi!`);
+          } catch (err) {
+            showToast(err.message);
+          } finally {
+            setSubmitButtonLoading(btn, false, originalBtnText);
+          }
         } else if (act === 'smart-primary-action') {
           if (state.tab === 'plan') {
             state.selectedDebtId = null;
@@ -4147,131 +4358,127 @@
             state.lastDeletedTx = deletedSnapshot;
             state.lastAddedTx = null;
             render();
-            showToast(`"${deletedSnapshot.merchant}" E-Tablo'dan silindi`, true);
+            showToast(`"${deletedSnapshot.merchant}" silindi`, true);
           } catch (err) {
             showToast(err.message);
           } finally {
             setSubmitButtonLoading(delBtn, false, originalBtnText);
           }
         } else if (act === 'undo-last') {
-          document.getElementById('toast-box').classList.add('hidden');
           if (state.lastAddedTx) {
             const target = state.lastAddedTx;
             state.lastAddedTx = null;
-            if (state.apiUrl && state.apiSecret && !String(target.id).startsWith('demo-')) {
-              try { await apiCall('delete_expense', { id: target.id }); } catch (err) { showToast(err.message); return; }
+            if (!state.apiUrl || !state.apiSecret) {
+              state.transactions = state.transactions.filter(t => t.id !== target.id);
+              render();
+              showToast('Harcama geri alındı');
+              return;
             }
-            state.transactions = state.transactions.filter(t => t.id !== target.id);
-            render();
-            showToast('Son eklenen işlem geri alındı');
+            try {
+              await apiCall('delete_expense', { id: target.id });
+              state.transactions = state.transactions.filter(t => t.id !== target.id);
+              render();
+              showToast('Harcama E-Tablo\'dan silindi');
+            } catch (err) {
+              showToast(err.message);
+            }
           } else if (state.lastDeletedTx) {
-            const restored = state.lastDeletedTx;
+            const target = state.lastDeletedTx;
             state.lastDeletedTx = null;
-            if (state.apiUrl && state.apiSecret && !String(restored.id).startsWith('demo-')) {
-              try {
-                const res = await apiCall('add_expense', {
-                  amount: restored.amount,
-                  merchant: restored.merchant,
-                  category: restored.category,
-                  period: restored.period,
-                  week: restored.week,
-                  source: restored.source || 'Geri Alındı'
-                });
-                restored.id = res.id || restored.id;
-              } catch (err) {
-                showToast(err.message);
-                return;
-              }
+            if (!state.apiUrl || !state.apiSecret) {
+              state.transactions.unshift(target);
+              render();
+              showToast('Silinen işlem geri getirildi');
+              return;
             }
-            state.transactions.unshift(restored);
-            render();
-            showToast('Silinen işlem geri yüklendi');
+            try {
+              const res = await apiCall('add_expense', { amount: target.amount, merchant: target.merchant, category: target.category, period: target.period, week: target.week, source: target.source || 'Geri Alındı' });
+              state.transactions.unshift(Object.assign({}, target, { id: res.id || target.id }));
+              render();
+              showToast('Silinen işlem E-Tablo\'ya geri eklendi');
+            } catch (err) {
+              showToast(err.message);
+            }
           }
         } else if (act === 'save-settings') {
           const url = document.getElementById('settings-url').value.trim();
           const sec = document.getElementById('settings-secret').value.trim();
-          if (!url || !sec) { showToast('URL ve güvenlik anahtarı boş bırakılamaz.'); return; }
+          if (!url || !sec) { showToast('Lütfen hem URL hem de güvenlik anahtarı girin.'); return; }
           state.apiUrl = url;
           state.apiSecret = sec;
           localStorage.setItem(STORAGE_KEYS.URL, url);
           localStorage.setItem(STORAGE_KEYS.SECRET, sec);
-          closeModalById('settings-modal', false);
+          closeModalById('settings-modal', false, true);
+          closeModalById('menu-modal', false, true);
           await syncLiveData(false);
         } else if (act === 'forget-settings') {
           state.apiUrl = '';
           state.apiSecret = '';
           state.isLive = false;
-          state.lastSyncedAt = 'Örnek Mod';
           localStorage.removeItem(STORAGE_KEYS.URL);
           localStorage.removeItem(STORAGE_KEYS.SECRET);
-          localStorage.removeItem(STORAGE_KEYS.SNAPSHOT_CACHE);
-          Object.keys(PERIOD_PLANS).forEach((pKey) => { localStorage.removeItem(getPeriodCacheKey(pKey)); });
-          closeModalById('settings-modal', false);
+          closeModalById('settings-modal', false, true);
+          closeModalById('menu-modal', false, true);
           render();
-          showToast('Bağlantı bilgileri temizlendi');
+          showToast('Bağlantı bilgileri temizlendi.');
         } else if (act === 'close-modal') {
           closeModalById(btn.dataset.modal, false);
         }
       });
 
       document.addEventListener('input', (e) => {
-        if (e.target && e.target.id === 'edit-tx-amount') {
-          const val = parseFloat(e.target.value);
-          const heroEl = document.getElementById('edit-modal-amount-hero');
-          if (heroEl && !isNaN(val) && val > 0) heroEl.innerHTML = formatMoney(val, { decimals: true, prefix: '-' });
-          return;
-        }
-        if (e.target && e.target.id === 'edit-fixed-amount') {
-          const val = parseFloat(e.target.value);
-          const heroEl = document.getElementById('edit-fixed-amount-hero');
-          if (heroEl && !isNaN(val) && val > 0) heroEl.innerHTML = formatMoney(val, { decimals: true });
-          return;
-        }
-        if (e.target && e.target.dataset.action === 'search-input') {
+        if (e.target && e.target.id === 'defter-search-input') {
           state.search = e.target.value;
           const pos = e.target.selectionStart;
           render();
-          const nextInput = document.getElementById('defter-search-input');
-          if (nextInput) { nextInput.focus(); nextInput.setSelectionRange(pos, pos); }
+          const next = document.getElementById('defter-search-input');
+          if (next) {
+            next.focus();
+            try { next.setSelectionRange(pos, pos); } catch (_) {}
+          }
+        } else if (e.target && e.target.id === 'edit-tx-amount') {
+          const heroEl = document.getElementById('edit-modal-amount-hero');
+          if (heroEl) {
+            const val = parseFloat(String(e.target.value || '').replace(',', '.')) || 0;
+            heroEl.innerHTML = formatMoney(val, { decimals: true, prefix: val > 0 ? '-' : '' });
+          }
+        } else if (e.target && e.target.id === 'edit-fixed-amount') {
+          const heroEl = document.getElementById('edit-fixed-amount-hero');
+          if (heroEl) {
+            const val = parseFloat(String(e.target.value || '').replace(',', '.')) || 0;
+            heroEl.innerHTML = formatMoney(val, { decimals: true });
+          }
         }
       });
 
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
           const txPage = document.getElementById('tx-detail-page');
-          if (txPage && txPage.classList.contains('is-open')) { state.confirmDeleteTxId = null; closeTxDetailPage(false); return; }
-          ['period-picker-modal', 'settings-modal', 'menu-modal', 'add-modal', 'debt-pay-modal', 'edit-fixed-modal'].forEach((id) => {
+          if (txPage && txPage.classList.contains('is-open')) {
+            state.confirmDeleteTxId = null;
+            closeTxDetailPage(false);
+            return;
+          }
+          ['period-picker-modal', 'settings-modal', 'menu-modal', 'add-modal', 'debt-pay-modal', 'income-add-modal', 'edit-fixed-modal'].forEach((id) => {
             const el = document.getElementById(id);
             if (el && el.classList.contains('is-open')) closeModalById(id, false);
           });
         }
       });
 
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('./sw.js').catch(() => {});
-        });
-      }
-
-      if (state.apiUrl && state.apiSecret) {
-        if (loadCachedPeriodSnapshot(state.period)) {
-          state.isLive = true;
-          state.lastSyncedAt = 'Önbellek';
-        }
-      }
-
       applyTheme();
-      enforceDefaultCuzdanOnLaunch();
-      setupPullToRefresh();
-
-      window.addEventListener('pageshow', (e) => {
-        if (e.persisted) return;
-        enforceDefaultCuzdanOnLaunch();
-      });
-
-      if (state.apiUrl && state.apiSecret) {
-        syncLiveData(true);
+      const loadedCache = loadCachedPeriodSnapshot(state.period);
+      if (loadedCache && state.apiUrl && state.apiSecret) {
+        state.isLive = true;
+        state.lastSyncedAt = 'Önbellek';
       }
+
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+      setupPullToRefresh();
+      enforceDefaultCuzdanOnLaunch();
+      window.addEventListener('pageshow', resetAllScrollPositions);
+
+      if (state.apiUrl && state.apiSecret) syncLiveData(true);
     })();
   </script>
 </body>
