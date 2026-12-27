@@ -3086,10 +3086,12 @@
         const incomeAmt = Math.max(0, roundCents(Math.max(pObj.income, incomeReceivedTotal)));
         const totalExpAmt = Math.max(0, roundCents(pObj.totalExpense || (pObj.fixedExpenses + (pObj.flexCeiling || 43000))));
         const netDiffAmt = roundCents(pObj.netDiff);
+        const incomeRatio = incomePlannedTotal > 0 ? Math.min(1, Math.max(0, incomeReceivedTotal / incomePlannedTotal)) : (incomeReceivedTotal > 0 ? 1 : 0);
         const expRatio = incomeAmt > 0 ? Math.min(1, Math.max(0.04, totalExpAmt / incomeAmt)) : 0;
         const ringR = 54;
         const ringCirc = 2 * Math.PI * ringR;
         const ringCircStr = ringCirc.toFixed(2);
+        const incomeDashOffset = (ringCirc * (1 - incomeRatio)).toFixed(2);
         const expDashOffset = (ringCirc * (1 - expRatio)).toFixed(2);
         const greenRingColor = state.theme === 'dark' ? '#00A859' : '#008744';
         const coralRingColor = state.theme === 'dark' ? '#FB7185' : '#EA580C';
@@ -3198,11 +3200,11 @@
                   <div class="donut-svg-box">
                     <svg viewBox="0 0 136 136" aria-hidden="true">
                       <circle class="donut-track-ring" cx="68" cy="68" r="${ringR}"></circle>
-                      <circle class="donut-progress-ring" cx="68" cy="68" r="${ringR}" stroke="${greenRingColor}" stroke-dasharray="${ringCircStr}" data-target-offset="0" style="stroke-dashoffset:${deferGauges ? ringCircStr : '0'}"></circle>
+                      <circle class="donut-progress-ring" cx="68" cy="68" r="${ringR}" stroke="${greenRingColor}" stroke-dasharray="${ringCircStr}" data-target-offset="${incomeDashOffset}" style="stroke-dashoffset:${deferGauges ? ringCircStr : incomeDashOffset}"></circle>
                     </svg>
                     <div class="donut-center-copy">
-                      <span class="donut-center-val num">${formatMoney(incomeAmt, { decimals: true })}</span>
-                      <span class="donut-center-lbl">Toplam Gelir</span>
+                      <span class="donut-center-val num">${formatMoney(incomeReceivedTotal, { decimals: true })}</span>
+                      <span class="donut-center-lbl">Yatan Gelir</span>
                     </div>
                   </div>
                 </div>
