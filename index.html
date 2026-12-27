@@ -3084,15 +3084,12 @@
         });
 
         const incomeAmt = Math.max(0, roundCents(Math.max(pObj.income, incomeReceivedTotal)));
-        const totalExpAmt = Math.max(0, roundCents(pObj.totalExpense || (pObj.fixedExpenses + (pObj.flexCeiling || 43000))));
         const netDiffAmt = roundCents(pObj.netDiff);
         const incomeRatio = incomePlannedTotal > 0 ? Math.min(1, Math.max(0, incomeReceivedTotal / incomePlannedTotal)) : (incomeReceivedTotal > 0 ? 1 : 0);
-        const expRatio = incomeAmt > 0 ? Math.min(1, Math.max(0.04, totalExpAmt / incomeAmt)) : 0;
         const ringR = 54;
         const ringCirc = 2 * Math.PI * ringR;
         const ringCircStr = ringCirc.toFixed(2);
         const incomeDashOffset = (ringCirc * (1 - incomeRatio)).toFixed(2);
-        const expDashOffset = (ringCirc * (1 - expRatio)).toFixed(2);
         const greenRingColor = state.theme === 'dark' ? '#00A859' : '#008744';
         const coralRingColor = state.theme === 'dark' ? '#FB7185' : '#EA580C';
         const deferGauges = Boolean(state.animateGauges);
@@ -3112,6 +3109,8 @@
 
         const periodTxs = state.transactions.filter(t => t.period === state.period);
         const fixedTxs = periodTxs.filter(t => t.source === 'Sabit Ödeme' || normalizeTrLower(t.category) === 'sabit giderler');
+        const flexTxs = periodTxs.filter(t => t.source !== 'Sabit Ödeme' && normalizeTrLower(t.category) !== 'sabit giderler');
+        const flexSpentTotal = roundCents(flexTxs.reduce((s, t) => s + (Number(t.amount) || 0), 0));
 
         function getPaidAmountForItem(it) {
           if (typeof it.sheetPaid === 'number' && it.sheetPaid > 0) return roundCents(it.sheetPaid);
@@ -3125,6 +3124,12 @@
         const paidFixedTotal = roundCents(fixedItems.reduce((s, it) => s + Math.min(it.amount, getPaidAmountForItem(it)), 0));
         const extraDebtPaid = useLiveSheetFixed ? 0 : roundCents(fixedTxs.filter(t => !fixedItems.some(it => t.merchant.includes(it.name.toLocaleUpperCase('tr-TR').slice(0, 12)))).reduce((s, t) => s + (Number(t.amount) || 0), 0));
         const totalPaidAll = roundCents(paidFixedTotal + extraDebtPaid);
+
+        const plannedTotalExpAmt = Math.max(0, roundCents(pObj.totalExpense || (pObj.fixedExpenses + (pObj.flexCeiling || 43000))));
+        const actualTotalExpAmt = roundCents(totalPaidAll + flexSpentTotal);
+        const expRatio = plannedTotalExpAmt > 0 ? Math.min(1, Math.max(0, actualTotalExpAmt / plannedTotalExpAmt)) : (actualTotalExpAmt > 0 ? 1 : 0);
+        const expDashOffset = (ringCirc * (1 - expRatio)).toFixed(2);
+
         const totalChecklistSum = roundCents(fixedItems.reduce((s, it) => s + it.amount, 0));
         const remainingFixedTotal = roundCents(Math.max(0, totalChecklistSum - paidFixedTotal));
         const activeCountItems = fixedItems.filter(it => it.amount > 0);
@@ -3215,7 +3220,7 @@
                       <circle class="donut-progress-ring" cx="68" cy="68" r="${ringR}" stroke="${coralRingColor}" stroke-dasharray="${ringCircStr}" data-target-offset="${expDashOffset}" style="stroke-dashoffset:${deferGauges ? ringCircStr : expDashOffset}"></circle>
                     </svg>
                     <div class="donut-center-copy">
-                      <span class="donut-center-val num">${formatMoney(totalExpAmt, { decimals: true })}</span>
+                      <span class="donut-center-val num">${formatMoney(actualTotalExpAmt, { decimals: true })}</span>
                       <span class="donut-center-lbl">Toplam Gider</span>
                     </div>
                   </div>
@@ -3512,8 +3517,8 @@
 
         state.period = normPeriod;
         localStorage.setItem(STORAGE_KEYS.PERIOD, state.period);
-        state.week = (state.period === getDefaultPeriodKey()) ? currentWeekCode : 'W1';
-        state.defterFilter = state.week;
+        state.week = 'W1';
+        state.defterFilter = 'W1';
         state.expandedCat = null;
 
         const hasLocalCache = loadCachedPeriodSnapshot(state.period);
@@ -3852,7 +3857,7 @@
           resetAllScrollPositions();
           state.tab = nextTab;
           localStorage.setItem(STORAGE_KEYS.TAB, state.tab);
-          if (state.tab === 'defter') state.defterFilter = currentWeekCode;
+          if (state.tab === 'defter') state.defterFilter = state.week;
           if (state.tab === 'plan') state.fixedListOpen = false;
           render({ animateTab: tabChanged, animateGauges: tabChanged });
           resetAllScrollPositions();
