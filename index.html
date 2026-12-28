@@ -3062,8 +3062,85 @@
         return m ? `${m[1]}<span class="mg-unit">${m[2]}</span>` : raw;
       }
 
+      function buildDynamicMilestones(periodOrder) {
+        const firstPlan = PERIOD_PLANS[periodOrder[0]] || {};
+        const openingDebt = Math.max(0, roundCents(firstPlan.closingDebt || 120952.66));
+        const milestones = [];
+
+        let debtZeroPeriod = null;
+        for (let i = 0; i < periodOrder.length; i++) {
+          const pKey = periodOrder[i];
+          const pPlan = PERIOD_PLANS[pKey];
+          if (pPlan && roundCents(pPlan.closingDebt) <= 0.01) {
+            debtZeroPeriod = pKey;
+            break;
+          }
+        }
+
+        // Canlı planda bir önceki aya göre biten (0'a düşen) gider kalemlerini otomatik yakala
+        for (let i = 1; i < periodOrder.length; i++) {
+          const prevKey = periodOrder[i - 1];
+          const currKey = periodOrder[i];
+          const prevPlan = PERIOD_PLANS[prevKey];
+          const currPlan = PERIOD_PLANS[currKey];
+          if (!prevPlan || !currPlan || !Array.isArray(prevPlan.expenseItems) || !Array.isArray(currPlan.expenseItems)) continue;
+
+          const currMap = new Map(currPlan.expenseItems.map(it => [normalizeTrLower(it.name), roundCents(it.amount)]));
+          prevPlan.expenseItems.forEach(item => {
+            const nameKey = normalizeTrLower(item.name);
+            const prevAmt = roundCents(item.amount);
+            const currAmt = currMap.get(nameKey) || 0;
+            if (prevAmt >= 1000 && currAmt <= 0.01 && nameKey.indexOf('faiz') === -1 && nameKey.indexOf('esnek') === -1) {
+              milestones.push({
+                targetPeriod: prevKey,
+                dateLabel: (PERIOD_PLANS[prevKey] && PERIOD_PLANS[prevKey].title) || prevKey,
+                gain: `+${Math.round(prevAmt).toLocaleString('tr-TR')} TL/ay`,
+                title: `${toTitleCaseTr(item.name)} Bitiyor`,
+                desc: `Son ödeme tamamlanıyor; bütçeye kalıcı +${Math.round(prevAmt).toLocaleString('tr-TR')} TL/ay nefes alanı açılıyor.`
+              });
+            }
+          });
+        }
+
+        // Eğer canlı planda expenseItems henüz yoksa (örnek mod), planlı sabit düşüşlerden yedek kilometre taşları üret
+        if (milestones.length === 0) {
+          milestones.push(
+            { targetPeriod: 'Şub 2027', dateLabel: 'Şubat 2027', gain: '+10.000 TL/ay', title: 'Eğitim Danışmanlığı Bitiyor', desc: 'Son ödeme tamamlanıyor; bütçeye kalıcı +10.000 TL nefes alanı açılıyor.' },
+            { targetPeriod: 'Nis 2027', dateLabel: 'Nisan 2027', gain: '+4.400 TL/ay', title: 'Epilasyon Taksiti (5/5) Tamamlanıyor', desc: '5 taksitlik ödeme planı sona eriyor, nakit akışına +4.400 TL daha ekleniyor.' }
+          );
+        }
+
+        if (debtZeroPeriod) {
+          const zIdx = periodOrder.indexOf(debtZeroPeriod);
+          milestones.push({
+            targetPeriod: debtZeroPeriod,
+            dateLabel: (PERIOD_PLANS[debtZeroPeriod] && PERIOD_PLANS[debtZeroPeriod].title) || debtZeroPeriod,
+            gain: '0 TL KMH',
+            title: 'Avans Borcu (KMH) Sıfırlanıyor',
+            desc: `${openingDebt.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TL açılış borcu kapanıyor ve faiz yükü sona eriyor.`
+          });
+
+          const savingKey = periodOrder[Math.min(periodOrder.length - 1, zIdx + 2)] || periodOrder[Math.min(periodOrder.length - 1, zIdx + 1)];
+          const savingPlan = savingKey ? PERIOD_PLANS[savingKey] : null;
+          if (savingPlan && savingKey !== debtZeroPeriod) {
+            const netGain = Math.max(0, Math.round(Number(savingPlan.netDiff) || 0));
+            milestones.push({
+              targetPeriod: savingKey,
+              dateLabel: `${savingPlan.title || savingKey}+`,
+              gain: `+${netGain.toLocaleString('tr-TR')} TL/ay`,
+              title: 'Tam Borçsuz & Birikim Fonu Dönemi',
+              desc: `Artık tüm aylık net fazla (+${netGain.toLocaleString('tr-TR')} TL) doğrudan birikim fonunu büyütmeye başlıyor.`
+            });
+          }
+        }
+
+        milestones.sort((a, b) => periodOrder.indexOf(a.targetPeriod) - periodOrder.indexOf(b.targetPeriod));
+        return milestones;
+      }
+
       function renderPlan() {
         const pObj = PERIOD_PLANS[state.period] || PERIOD_PLANS['Ara 2026'];
+        const periodShortUpper = (pObj.label || state.period).toLocaleUpperCase('tr-TR');
         const initialDebt = 120952.66;
         const currentDebt = Math.max(0, roundCents(pObj.closingDebt));
         const debtFreePct = currentDebt === 0 ? 100 : Math.min(99, Math.max(2, Math.round(((initialDebt - currentDebt) / initialDebt) * 100)));
@@ -3148,12 +3225,10 @@
 
         const periodOrder = Object.keys(PERIOD_PLANS);
         const curIdx = periodOrder.indexOf(state.period);
-        const milestones = [
-          { targetPeriod: 'Şub 2027', dateLabel: 'Şubat 2027', gain: '+10.000 TL/ay', title: 'Eğitim Danışmanlığı Bitiyor', desc: 'Son ödeme tamamlanıyor; bütçeye kalıcı +10.000 TL nefes alanı açılıyor.' },
-          { targetPeriod: 'Mar 2027', dateLabel: 'Mart 2027', gain: '0 TL KMH', title: 'Avans Borcu (KMH) Sıfırlanıyor', desc: '120.952,66 TL açılış borcu kapanıyor ve aylık ~4.935 TL faiz yükü bitiyor.' },
-          { targetPeriod: 'Nis 2027', dateLabel: 'Nisan 2027', gain: '+4.400 TL/ay', title: 'Epilasyon Taksiti (5/5) Tamamlanıyor', desc: '5 taksitlik ödeme planı sona eriyor, nakit akışına +4.400 TL daha ekleniyor.' },
-          { targetPeriod: 'May 2027', dateLabel: 'Mayıs 2027+', gain: '+63.016 TL/ay', title: 'Tam Borçsuz & Birikim Fonu Dönemi', desc: 'Artık tüm aylık net fazla doğrudan birikim fonunu büyütmeye başlıyor.' }
-        ];
+        const milestones = buildDynamicMilestones(periodOrder);
+        const milestoneRangeLabel = milestones.length > 0
+          ? `${milestones[0].dateLabel.replace('+', '')} – ${milestones[milestones.length - 1].dateLabel.replace('+', '')}`
+          : 'Canlı Plan';
 
         let nextAssigned = false;
         const milestoneItemsHtml = milestones.map((m) => {
@@ -3182,7 +3257,7 @@
               <div class="hero-sync-bar ${state.isSyncingBg ? 'is-syncing' : ''}" aria-hidden="true"></div>
               <div class="hero-card-header-row">
                 <div class="hero-title-stack">
-                  <span class="hero-kicker">HEDEF KAĞIDI · MAY 2027</span>
+                  <span class="hero-kicker">HEDEF KAĞIDI · ${periodShortUpper}</span>
                 </div>
                 <div class="hero-top-actions">
                   <span class="goal-pct-badge">%${debtFreePct} Hedef</span>
@@ -3191,14 +3266,7 @@
                   </button>
                 </div>
               </div>
-              <h1 class="goal-main-title">Mayıs 2027 Borçsuz Hedefi</h1>
-              <div class="progress-track">
-                <div class="progress-fill" data-target-width="${debtFreePct}%" style="width:${deferGauges ? 0 : debtFreePct}%;background:var(--brand-blue)"></div>
-              </div>
-              <div class="goal-banner-foot">
-                <span>KMH Açılış: 120.953 TL</span>
-                <span>Hedef Kapanış: ${Math.round(currentDebt).toLocaleString('tr-TR')} TL</span>
-              </div>
+              <h1 class="goal-main-title">Durumum</h1>
 
               <div class="donut-duo-grid">
                 <div class="donut-unit">
@@ -3230,6 +3298,14 @@
               <div class="donut-net-strip">
                 <span class="donut-net-label">${currentDebt === 0 ? 'Birikim Fonuna Aktarılan Net Fazla:' : 'Borca Giden Net Fazla:'}</span>
                 <span class="donut-net-val num">${formatMoney(netDiffAmt, { decimals: true, prefix: netDiffAmt > 0 ? '+' : '' })}</span>
+              </div>
+
+              <div class="progress-track" style="margin-top:12px;">
+                <div class="progress-fill" data-target-width="${debtFreePct}%" style="width:${deferGauges ? 0 : debtFreePct}%;background:var(--brand-blue)"></div>
+              </div>
+              <div class="goal-banner-foot" style="margin-bottom:0;">
+                <span>KMH Açılış: 120.953 TL</span>
+                <span>Hedef Kapanış: ${Math.round(currentDebt).toLocaleString('tr-TR')} TL</span>
               </div>
             </div>
 
@@ -3354,7 +3430,7 @@
                   <span class="section-title-icon">${milestoneFlagOutlineSvg()}</span>
                   <h2 class="section-kicker" style="color:var(--text-primary)">Özgürlük Kilometre Taşları</h2>
                 </div>
-                <span class="page-sub" style="margin:0;">Mart – Nisan 2027</span>
+                <span class="page-sub" style="margin:0;">${escapeHtml(milestoneRangeLabel)}</span>
               </div>
               <div class="milestone-list">${milestoneItemsHtml}</div>
             </section>
