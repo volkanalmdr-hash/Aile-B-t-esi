@@ -3102,9 +3102,9 @@
           const currPlan = PERIOD_PLANS[currKey];
           if (!prevPlan || !currPlan || !Array.isArray(prevPlan.expenseItems) || !Array.isArray(currPlan.expenseItems)) continue;
 
-          const currMap = new Map(currPlan.expenseItems.map(it => [normalizeTrLower_(it.name), roundCents(it.amount)]));
+          const currMap = new Map(currPlan.expenseItems.map(it => [normalizeTrLower(it.name), roundCents(it.amount)]));
           prevPlan.expenseItems.forEach(item => {
-            const nameKey = normalizeTrLower_(item.name);
+            const nameKey = normalizeTrLower(item.name);
             const prevAmt = roundCents(item.amount);
             const currAmt = currMap.get(nameKey) || 0;
             if (prevAmt >= 1000 && currAmt <= 0.01 && nameKey.indexOf('faiz') === -1 && nameKey.indexOf('esnek') === -1) {
