@@ -2758,8 +2758,19 @@
         const pObj = PERIOD_PLANS[state.period] || PERIOD_PLANS['Ara 2026'];
         const periodShortUpper = (pObj.label || state.period).toLocaleUpperCase('tr-TR');
         const flexTxs = state.transactions.filter(t => t.period === state.period && t.source !== 'Sabit Ödeme' && normalizeTrLower(t.category) !== 'sabit giderler');
+        const weekOrder = ['W1', 'W2', 'W3', 'W4'];
+        const curWeekIdx = Math.max(0, weekOrder.indexOf(state.week));
+        const prevWeeks = weekOrder.slice(0, curWeekIdx);
+
         const weekTxs = flexTxs.filter(t => t.week === state.week);
-        const totalLimit = roundCents(state.categories.reduce((s, c) => s + (Number(c.weeklyLimit) || 0), 0)) || 10750;
+        const prevWeeksTxs = flexTxs.filter(t => prevWeeks.includes(t.week));
+
+        const baseWeeklyLimit = roundCents(state.categories.reduce((s, c) => s + (Number(c.weeklyLimit) || 0), 0)) || 10750;
+        const prevWeeksBaseLimit = roundCents(baseWeeklyLimit * prevWeeks.length);
+        const prevWeeksSpent = roundCents(prevWeeksTxs.reduce((s, t) => s + (Number(t.amount) || 0), 0));
+        const carryoverTotal = roundCents(prevWeeksBaseLimit - prevWeeksSpent);
+
+        const totalLimit = roundCents(baseWeeklyLimit + carryoverTotal);
         const totalSpent = roundCents(weekTxs.reduce((s, t) => s + (Number(t.amount) || 0), 0));
         const todaySpent = roundCents(weekTxs.filter(t => isTodayTransaction(t)).reduce((s, t) => s + (Number(t.amount) || 0), 0));
         const monthlyCeiling = roundCents(pObj.flexCeiling) || 43000;
@@ -2770,8 +2781,11 @@
 
         const overCategories = state.categories.map(cat => {
           const catNorm = normalizeTrLower(cat.name);
+          const catPrevSpent = roundCents(prevWeeksTxs.filter(t => normalizeTrLower(t.category) === catNorm).reduce((s, t) => s + (Number(t.amount) || 0), 0));
+          const catCarry = roundCents((cat.weeklyLimit * prevWeeks.length) - catPrevSpent);
+          const catEffectiveLimit = roundCents(cat.weeklyLimit + catCarry);
           const spent = roundCents(weekTxs.filter(t => normalizeTrLower(t.category) === catNorm).reduce((s, t) => s + (Number(t.amount) || 0), 0));
-          return { name: normalizeCategoryDisplayName(cat.shortName || cat.name), overAmount: roundCents(spent - cat.weeklyLimit) };
+          return { name: normalizeCategoryDisplayName(cat.shortName || cat.name), overAmount: roundCents(spent - catEffectiveLimit) };
         }).filter(item => item.overAmount > 0.009).sort((a, b) => b.overAmount - a.overAmount);
 
         const weekNumText = `${state.week.replace('W', '')}. Hafta bitimine ${pace.daysLeftAfterToday} gün kaldı`;
@@ -2800,11 +2814,14 @@
 
         const catCardsHtml = state.categories.map(cat => {
           const catNorm = normalizeTrLower(cat.name);
+          const catPrevSpent = roundCents(prevWeeksTxs.filter(t => normalizeTrLower(t.category) === catNorm).reduce((s, t) => s + (Number(t.amount) || 0), 0));
+          const catCarry = roundCents((cat.weeklyLimit * prevWeeks.length) - catPrevSpent);
+          const effectiveCatLimit = roundCents(cat.weeklyLimit + catCarry);
           const catTxs = weekTxs.filter(t => normalizeTrLower(t.category) === catNorm);
           const spent = roundCents(catTxs.reduce((s, t) => s + (Number(t.amount) || 0), 0));
-          const rem = roundCents(cat.weeklyLimit - spent);
+          const rem = roundCents(effectiveCatLimit - spent);
           const isOver = rem < -0.009;
-          const pct = cat.weeklyLimit > 0 ? Math.min(100, Math.round((spent / cat.weeklyLimit) * 100)) : 0;
+          const pct = effectiveCatLimit > 0 ? Math.min(100, Math.round((spent / effectiveCatLimit) * 100)) : 0;
           const isExpanded = state.expandedCat === cat.name;
           const fillCol = isOver ? barRed : barBlue;
           const st = resolveCatStyle(cat.name);
@@ -2822,7 +2839,7 @@
                 </div>
                 <div class="cat-compact-right">
                   <span class="cat-rem-big num ${isOver ? 'text-rose' : ''}">${formatMoney(rem, { decimals: true })}</span>
-                  <span class="cat-ratio-sub num">${Math.round(spent).toLocaleString('tr-TR')} / ${Math.round(cat.weeklyLimit).toLocaleString('tr-TR')} TL ${isExpanded ? '▴' : '›'}</span>
+                  <span class="cat-ratio-sub num">${Math.round(spent).toLocaleString('tr-TR')} / ${Math.round(effectiveCatLimit).toLocaleString('tr-TR')} TL ${isExpanded ? '▴' : '›'}</span>
                 </div>
               </button>
               <div class="cat-drawer-wrap ${isExpanded ? 'is-open' : ''}">
@@ -2883,7 +2900,7 @@
                 <div class="dual-pill-card">
                   <span class="dual-pill-label">Günlük Limit</span>
                   <span class="dual-pill-val num ${pace.remaining < 0 ? 'is-warn' : ''}">${formatMoney(pace.todayAllowance, { decimals: true })}</span>
-                  <span class="dual-pill-sub num">Haftalık Tavan: ${Math.round(totalLimit).toLocaleString('tr-TR')} TL</span>
+                  <span class="dual-pill-sub num">Haftalık Tavan: ${Math.round(totalLimit).toLocaleString('tr-TR')} TL${prevWeeks.length > 0 && Math.abs(carryoverTotal) > 0.01 ? ` (${carryoverTotal > 0 ? '+' : ''}${Math.round(carryoverTotal).toLocaleString('tr-TR')} devir)` : ''}</span>
                 </div>
                 <div class="dual-pill-card is-right">
                   <span class="dual-pill-label">Bugün Harcanan</span>
@@ -3085,9 +3102,9 @@
           const currPlan = PERIOD_PLANS[currKey];
           if (!prevPlan || !currPlan || !Array.isArray(prevPlan.expenseItems) || !Array.isArray(currPlan.expenseItems)) continue;
 
-          const currMap = new Map(currPlan.expenseItems.map(it => [normalizeTrLower(it.name), roundCents(it.amount)]));
+          const currMap = new Map(currPlan.expenseItems.map(it => [normalizeTrLower_(it.name), roundCents(it.amount)]));
           prevPlan.expenseItems.forEach(item => {
-            const nameKey = normalizeTrLower(item.name);
+            const nameKey = normalizeTrLower_(item.name);
             const prevAmt = roundCents(item.amount);
             const currAmt = currMap.get(nameKey) || 0;
             if (prevAmt >= 1000 && currAmt <= 0.01 && nameKey.indexOf('faiz') === -1 && nameKey.indexOf('esnek') === -1) {
