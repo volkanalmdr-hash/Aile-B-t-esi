@@ -3190,6 +3190,7 @@
 
         const periodFixedLive = state.liveFixedPaymentsByPeriod[state.period];
         const useLiveSheetFixed = periodFixedLive && Array.isArray(periodFixedLive.items) && periodFixedLive.items.length > 0;
+        const usePlanExpenseItems = !useLiveSheetFixed && Array.isArray(pObj.expenseItems) && pObj.expenseItems.length > 0;
 
         const fixedItems = useLiveSheetFixed
           ? periodFixedLive.items.map((it, i) => ({
@@ -3199,7 +3200,14 @@
               amount: roundCents(it.planned),
               sheetPaid: roundCents(it.paid)
             }))
-          : getFixedChecklistForPeriod(state.period);
+          : (usePlanExpenseItems
+            ? pObj.expenseItems.map((it, i) => ({
+                id: 'plan-f-' + (i + 1),
+                name: it.name,
+                due: 'Plan',
+                amount: roundCents(it.amount)
+              }))
+            : getFixedChecklistForPeriod(state.period));
 
         const periodTxs = state.transactions.filter(t => t.period === state.period);
         const fixedTxs = periodTxs.filter(t => t.source === 'Sabit Ödeme' || normalizeTrLower(t.category) === 'sabit giderler');
