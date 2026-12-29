@@ -12,6 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <title>Aile Bütçesi · Mobil Kokpit</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     *, *::before, *::after {
       box-sizing: border-box;
@@ -1841,7 +1842,72 @@
         </div>
 
         <div class="receipt-actions-wrap">
+          <button type="button" class="btn-secondary" data-action="open-statement-import">📄 Ekstre Yükle (CSV / Excel)</button>
           <button type="button" class="btn-secondary" data-action="open-connection-settings">⚙️ Google E-Tablo Bağlantı Ayarları</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="statement-import-modal" class="slide-page" aria-hidden="true" role="dialog" aria-labelledby="statement-import-title">
+    <div class="tx-detail-shell">
+      <header class="tx-detail-topbar">
+        <button type="button" class="tx-detail-back-btn" data-action="close-modal" data-modal="statement-import-modal" aria-label="Geri dön">
+          <svg viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+        </button>
+        <h2 id="statement-import-title" class="tx-detail-topbar-title">Ekstre Yükle (CSV / Excel)</h2>
+      </header>
+      <div class="tx-detail-scroll">
+        <div class="receipt-form-card">
+          <div class="receipt-edit-grid">
+            <div class="receipt-field-group">
+              <label class="form-label" for="stmt-type">Kart / Hesap</label>
+              <select id="stmt-type" class="receipt-select">
+                <option value="garanti_kk">Garanti Kredi Kartı</option>
+                <option value="garanti_kmh">Garanti Avans / KMH</option>
+              </select>
+            </div>
+            <div class="receipt-field-group">
+              <label class="form-label" for="stmt-period">Hedef Dönem</label>
+              <select id="stmt-period" class="receipt-select"></select>
+            </div>
+          </div>
+
+          <div class="receipt-field-group" style="margin-bottom:0;">
+            <label class="form-label" for="stmt-file-input">CSV / XLS / XLSX Dosyası Seç</label>
+            <input id="stmt-file-input" type="file" accept=".csv,.xls,.xlsx,.txt" class="receipt-input" style="padding:9px 10px;height:auto;" />
+            <p id="stmt-file-summary" class="page-sub" style="margin-top:6px;">Dosya seçildiğinde satırlar telefonunuzda ayrıştırılır.</p>
+          </div>
+        </div>
+
+        <div class="receipt-form-card">
+          <div class="receipt-field-group">
+            <label class="form-label" for="stmt-debt">Dönem Borcu (Kredi Kartı Ekstresi - TL)</label>
+            <input id="stmt-debt" type="number" step="0.01" inputmode="decimal" class="receipt-input num" placeholder="Örn: 21401.36" />
+          </div>
+          <div class="receipt-edit-grid">
+            <div class="receipt-field-group">
+              <label class="form-label" for="stmt-interest">Faiz Tutarı (KMH - TL)</label>
+              <input id="stmt-interest" type="number" step="0.01" inputmode="decimal" class="receipt-input num" placeholder="Örn: 4934.87" />
+            </div>
+            <div class="receipt-field-group">
+              <label class="form-label" for="stmt-kmh-closing">KMH Kapanış Borcu</label>
+              <input id="stmt-kmh-closing" type="number" step="0.01" inputmode="decimal" class="receipt-input num" placeholder="Örn: 111648.89" />
+            </div>
+          </div>
+
+          <label class="receipt-learn-row">
+            <input id="stmt-sync-txs" type="checkbox" checked />
+            <span>Ekstredeki satırları Günlük Defter'e ekle (mükerrer kontrolü ile)</span>
+          </label>
+          <label class="receipt-learn-row">
+            <input id="stmt-reset-paid" type="checkbox" />
+            <span>Yeni dönem geçişi: formülsüz "Ödenen" hücrelerini 0 yap</span>
+          </label>
+        </div>
+
+        <div class="receipt-actions-wrap">
+          <button type="button" id="stmt-submit-btn" class="btn-receipt-save" data-action="submit-statement-import">Ekstreyi E-Tablo'ya Yükle</button>
         </div>
       </div>
     </div>
@@ -3527,7 +3593,7 @@
       function isAnyOverlayOpen() {
         const txPage = document.getElementById('tx-detail-page');
         if (txPage && txPage.classList.contains('is-open')) return true;
-        return ['menu-modal', 'period-picker-modal', 'add-modal', 'debt-pay-modal', 'income-add-modal', 'edit-fixed-modal', 'settings-modal'].some((id) => {
+        return ['menu-modal', 'statement-import-modal', 'period-picker-modal', 'add-modal', 'debt-pay-modal', 'income-add-modal', 'edit-fixed-modal', 'settings-modal'].some((id) => {
           const el = document.getElementById(id);
           return Boolean(el && el.classList.contains('is-open'));
         });
@@ -3926,7 +3992,7 @@
 
       window.addEventListener('popstate', () => {
         const activeModal = history.state && history.state.activeModal;
-        const overlayOrder = ['period-picker-modal', 'settings-modal', 'tx-detail-page', 'edit-fixed-modal', 'income-add-modal', 'debt-pay-modal', 'add-modal', 'menu-modal'];
+        const overlayOrder = ['period-picker-modal', 'settings-modal', 'statement-import-modal', 'tx-detail-page', 'edit-fixed-modal', 'income-add-modal', 'debt-pay-modal', 'add-modal', 'menu-modal'];
 
         if (activeModal) {
           overlayOrder.forEach((id) => {
@@ -3941,10 +4007,110 @@
 
         const txPage = document.getElementById('tx-detail-page');
         if (txPage && txPage.classList.contains('is-open')) closeTxDetailPage(true);
-        ['menu-modal', 'period-picker-modal', 'add-modal', 'debt-pay-modal', 'income-add-modal', 'edit-fixed-modal', 'settings-modal'].forEach((id) => {
+        ['menu-modal', 'statement-import-modal', 'period-picker-modal', 'add-modal', 'debt-pay-modal', 'income-add-modal', 'edit-fixed-modal', 'settings-modal'].forEach((id) => {
           const el = document.getElementById(id);
           if (el && el.classList.contains('is-open')) closeModalById(id, true);
         });
+      });
+
+      let parsedStatementRows = [];
+      let parsedStatementFileName = '';
+
+      function populateStatementPeriods() {
+        const sel = document.getElementById('stmt-period');
+        if (!sel) return;
+        sel.innerHTML = Object.keys(PERIOD_PLANS).map((k) => {
+          const p = PERIOD_PLANS[k];
+          return `<option value="${escapeHtml(k)}" ${k === state.period ? 'selected' : ''}>${escapeHtml(p.title)} (${escapeHtml(p.range)})</option>`;
+        }).join('');
+      }
+
+      function parseStatementAmount(raw) {
+        if (typeof raw === 'number') return raw;
+        const s = String(raw || '').replace(/[^\d.,-]/g, '').trim();
+        if (!s) return 0;
+        if (s.indexOf(',') !== -1 && s.indexOf('.') !== -1) {
+          return parseFloat(s.replace(/\./g, '').replace(',', '.')) || 0;
+        }
+        if (s.indexOf(',') !== -1) return parseFloat(s.replace(',', '.')) || 0;
+        return parseFloat(s) || 0;
+      }
+
+      function extractRowsFromMatrix(matrix) {
+        if (!Array.isArray(matrix) || matrix.length === 0) return [];
+        let headerRow = -1;
+        let colDate = -1;
+        let colDesc = -1;
+        let colAmt = -1;
+
+        for (let r = 0; r < Math.min(matrix.length, 25); r++) {
+          const row = (matrix[r] || []).map((c) => normalizeTrLower(c));
+          const dIdx = row.findIndex((x) => x.indexOf('tarih') !== -1 || x.indexOf('date') !== -1);
+          const mIdx = row.findIndex((x) => x.indexOf('açıklama') !== -1 || x.indexOf('aciklama') !== -1 || x.indexOf('iş yeri') !== -1 || x.indexOf('is yeri') !== -1 || x.indexOf('detay') !== -1);
+          const aIdx = row.findIndex((x) => x.indexOf('tutar') !== -1 || x.indexOf('borç') !== -1 || x.indexOf('amount') !== -1);
+          if (dIdx !== -1 && aIdx !== -1) {
+            headerRow = r;
+            colDate = dIdx;
+            colDesc = mIdx !== -1 ? mIdx : (dIdx + 1);
+            colAmt = aIdx;
+            break;
+          }
+        }
+
+        const out = [];
+        const start = headerRow !== -1 ? headerRow + 1 : 0;
+        for (let r = start; r < matrix.length; r++) {
+          const row = matrix[r] || [];
+          const rawDate = row[colDate !== -1 ? colDate : 0];
+          const rawDesc = row[colDesc !== -1 ? colDesc : 1];
+          const rawAmt = row[colAmt !== -1 ? colAmt : 2];
+          const amt = Math.abs(parseStatementAmount(rawAmt));
+          const desc = String(rawDesc || '').trim();
+          if (!amt || amt <= 0 || desc.length < 2) continue;
+          if (/toplam|devir|bakiye|limit/i.test(desc)) continue;
+          out.push({
+            date: String(rawDate || '').trim(),
+            merchant: desc.slice(0, 80),
+            amount: roundCents(amt)
+          });
+        }
+        return out;
+      }
+
+      document.addEventListener('change', (e) => {
+        if (!e.target || e.target.id !== 'stmt-file-input') return;
+        const file = e.target.files && e.target.files[0];
+        const summaryEl = document.getElementById('stmt-file-summary');
+        if (!file) return;
+        parsedStatementFileName = file.name;
+
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            let matrix = [];
+            if (typeof XLSX !== 'undefined') {
+              const wb = XLSX.read(ev.target.result, { type: 'array' });
+              const firstSheet = wb.Sheets[wb.SheetNames[0]];
+              matrix = XLSX.utils.sheet_to_json(firstSheet, { header: 1, raw: false });
+            } else {
+              const text = new TextDecoder('utf-8').decode(ev.target.result);
+              matrix = text.split(/\r?\n/).map((line) => line.split(/[;,]/));
+            }
+            parsedStatementRows = extractRowsFromMatrix(matrix);
+            const totalAmt = roundCents(parsedStatementRows.reduce((s, r) => s + r.amount, 0));
+            const debtInput = document.getElementById('stmt-debt');
+            if (debtInput && !debtInput.value && totalAmt > 0) debtInput.value = String(totalAmt);
+            if (summaryEl) {
+              summaryEl.textContent = parsedStatementRows.length > 0
+                ? `✓ ${file.name}: ${parsedStatementRows.length} işlem satırı okundu (Toplam: ${totalAmt.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TL).`
+                : `${file.name} okundu ancak uygun tarih/tutar satırı bulunamadı. Özet alanları elle girip yükleyebilirsiniz.`;
+            }
+          } catch (err) {
+            parsedStatementRows = [];
+            if (summaryEl) summaryEl.textContent = 'Dosya okunamadı: ' + (err.message || 'Desteklenmeyen biçim');
+          }
+        };
+        reader.readAsArrayBuffer(file);
       });
 
       document.addEventListener('click', async (e) => {
@@ -4279,6 +4445,58 @@
           document.getElementById('settings-url').value = state.apiUrl;
           document.getElementById('settings-secret').value = state.apiSecret;
           openModalById('settings-modal');
+        } else if (act === 'open-statement-import') {
+          parsedStatementRows = [];
+          parsedStatementFileName = '';
+          populateStatementPeriods();
+          const fIn = document.getElementById('stmt-file-input');
+          if (fIn) fIn.value = '';
+          const sEl = document.getElementById('stmt-file-summary');
+          if (sEl) sEl.textContent = 'Dosya seçildiğinde satırlar telefonunuzda ayrıştırılır.';
+          document.getElementById('stmt-debt').value = '';
+          document.getElementById('stmt-interest').value = '';
+          document.getElementById('stmt-kmh-closing').value = '';
+          openModalById('statement-import-modal');
+        } else if (act === 'submit-statement-import') {
+          if (btn.disabled) return;
+          if (!state.apiUrl || !state.apiSecret) {
+            showToast('Önce Google E-Tablo Bağlantı Ayarlarını kaydedin.');
+            return;
+          }
+          const stmtType = document.getElementById('stmt-type').value;
+          const period = document.getElementById('stmt-period').value || state.period;
+          const statementDebt = parseFloat(document.getElementById('stmt-debt').value) || 0;
+          const interestAmount = parseFloat(document.getElementById('stmt-interest').value) || 0;
+          const closingKmhDebt = parseFloat(document.getElementById('stmt-kmh-closing').value) || 0;
+          const syncTransactions = document.getElementById('stmt-sync-txs').checked;
+          const resetPaidCells = document.getElementById('stmt-reset-paid').checked;
+
+          if (parsedStatementRows.length === 0 && statementDebt <= 0 && interestAmount <= 0 && closingKmhDebt <= 0) {
+            showToast('Lütfen bir CSV/Excel dosyası seçin veya en az bir özet tutar girin.');
+            return;
+          }
+
+          const origText = btn.textContent;
+          setSubmitButtonLoading(btn, true, origText);
+          try {
+            const res = await apiCall('import_statement', {
+              statementType: stmtType,
+              period: period,
+              fileName: parsedStatementFileName || 'ekstre.csv',
+              syncTransactions: syncTransactions,
+              resetPaidCells: resetPaidCells,
+              summary: { statementDebt, interestAmount, closingKmhDebt },
+              rows: parsedStatementRows
+            });
+            closeModalById('statement-import-modal', false, true);
+            closeModalById('menu-modal', false, true);
+            await syncLiveData(true);
+            showToast(`✓ Ekstre yüklendi (+${res.addedCount || 0} yeni, ${res.skippedCount || 0} mükerrer atlandı)`);
+          } catch (err) {
+            showToast(err.message);
+          } finally {
+            setSubmitButtonLoading(btn, false, origText);
+          }
         } else if (act === 'sync-now') {
           closeModalById('menu-modal', false);
           await syncLiveData(false);
